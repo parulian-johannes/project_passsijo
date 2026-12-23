@@ -1,13 +1,12 @@
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
-import { colors, minTouchSize, radius, space } from '../../theme';
-import { TRADING_STATUS_LABEL } from '../../utils/market';
+import { texts } from '../../i18n/texts';
+import { minTouchSize, radius, space, useTheme } from '../../theme';
 import { formatPrice } from '../../utils/money';
-import { texts } from '../../utils/texts';
 import AppText from '../atoms/AppText';
 import Icon from '../atoms/Icon';
 
 /**
- * Baris saham (komponen "Pantau=Tanpa/Ya", tinggi 68). Dipakai di Pantauan Beranda dan Pasar.
+ * Baris saham (komponen "Pantau=Tanpa/Ya", tinggi 68). Dipakai di Pasar dan pemilih saham.
  * Ditekan membuka Detail saham. Bila `watch` diisi, ada tombol bintang 44 di kanan (frame I1).
  * Mode Pasar (`market`): harga berangka tabular, persen harian di bawah harga (keputusan pemilik
  * 22 Des 2026), label kuning untuk saham disuspensi/dihentikan, dan ikon jam bila harga terlambat.
@@ -22,12 +21,13 @@ import Icon from '../atoms/Icon';
  * @returns {JSX.Element}
  */
 export default function StockRow({ item, onPress, watch, market = false, change = null, isDelayed = false }) {
+  const { colors, styles } = useTheme(makeStyles);
   const price = formatPrice(item.quote?.lastPrice);
   const tradingStatus = item.quote?.tradingStatus;
   const isPaused =
     market && (item.status === 'SUSPENDED' || tradingStatus === 'SUSPENDED' || tradingStatus === 'HALTED');
-  const pausedLabel = isPaused ? TRADING_STATUS_LABEL[tradingStatus === 'HALTED' ? 'HALTED' : 'SUSPENDED'] : null;
-  const changeColor = change?.sign === 1 ? colors.gain : change?.sign === -1 ? colors.loss : colors.textSubtle;
+  const pausedLabel = isPaused ? texts.tradingStatus[tradingStatus === 'HALTED' ? 'HALTED' : 'SUSPENDED'] : null;
+  const changeColor = change?.sign === 1 ? colors.gain : change?.sign === -1 ? colors.loss : colors.ink3;
   const label = [
     item.symbol,
     item.name,
@@ -53,26 +53,26 @@ export default function StockRow({ item, onPress, watch, market = false, change 
             </AppText>
             {pausedLabel ? (
               <View style={styles.paused}>
-                <AppText variant="captionStrong" color={colors.amber}>
+                <AppText variant="captionStrong" color={colors.warning}>
                   {pausedLabel}
                 </AppText>
               </View>
             ) : null}
           </View>
-          <AppText variant="small" color={colors.textSubtle} numberOfLines={1}>
+          <AppText variant="small" color={colors.ink3} numberOfLines={1}>
             {item.name}
           </AppText>
         </View>
         <View style={styles.priceCol}>
           {price ? (
             <View style={styles.priceRow}>
-              {isDelayed ? <Icon name="clock-counter-clockwise" size={14} color={colors.amber} /> : null}
-              <AppText align="right" tabular={market} color={isPaused ? colors.textSubtle : colors.text}>
+              {isDelayed ? <Icon name="clock-counter-clockwise" size={14} color={colors.warning} /> : null}
+              <AppText align="right" tabular={market} color={isPaused ? colors.ink3 : colors.ink}>
                 {price}
               </AppText>
             </View>
           ) : (
-            <AppText variant="small" color={colors.textSubtle} align="right">
+            <AppText variant="small" color={colors.ink3} align="right">
               {texts.priceNotAvailable}
             </AppText>
           )}
@@ -93,12 +93,12 @@ export default function StockRow({ item, onPress, watch, market = false, change 
           style={({ pressed }) => [styles.star, pressed && styles.starPressed]}
         >
           {watch.isBusy ? (
-            <ActivityIndicator color={colors.tealDark} />
+            <ActivityIndicator color={colors.primaryInk} />
           ) : (
             <Icon
               name={watch.isSaved ? 'star-fill' : 'star'}
               size={24}
-              color={watch.isSaved ? colors.primary : colors.textMuted}
+              color={watch.isSaved ? colors.orange : colors.ink2}
             />
           )}
         </Pressable>
@@ -107,11 +107,11 @@ export default function StockRow({ item, onPress, watch, market = false, change 
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   wrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.surface,
+    backgroundColor: colors.panel,
   },
   row: {
     flex: 1,
@@ -126,7 +126,7 @@ const styles = StyleSheet.create({
     paddingRight: space.s4,
   },
   pressed: {
-    backgroundColor: colors.canvas,
+    backgroundColor: colors.bg,
   },
   identity: {
     flex: 1,
@@ -141,7 +141,7 @@ const styles = StyleSheet.create({
     paddingVertical: 1,
     paddingHorizontal: space.s8,
     borderRadius: radius.r8,
-    backgroundColor: colors.amberTint,
+    backgroundColor: colors.warningSoft,
   },
   priceCol: {
     alignItems: 'flex-end',

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 process.env.EXPO_PUBLIC_API_BASE_URL = 'http://api.test';
 const { toInitials } = await import('../src/utils/user.js');
-const { texts } = await import('../src/utils/texts.js');
+const { texts } = await import('../src/i18n/texts.js');
 const { useAuthStore } = await import('../src/store/useAuthStore.js');
 const { useAccountStore } = await import('../src/store/useAccountStore.js');
 

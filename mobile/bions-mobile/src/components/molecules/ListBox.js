@@ -1,5 +1,5 @@
 import { StyleSheet, View } from 'react-native';
-import { colors, radius, space } from '../../theme';
+import { cardMargin, radius, space, useTheme } from '../../theme';
 import AppText from '../atoms/AppText';
 
 /**
@@ -14,13 +14,14 @@ import AppText from '../atoms/AppText';
  * @returns {JSX.Element}
  */
 export function ListBoxTop({ title = null, meta = null }) {
+  const { colors, styles } = useTheme(makeStyles);
   return (
     <View style={[styles.box, styles.top]}>
       {title ? (
         <View style={styles.head} accessibilityRole="header">
-          <AppText variant="label">{title}</AppText>
+          <AppText variant="section">{title}</AppText>
           {meta ? (
-            <AppText variant="caption" color={colors.textSubtle}>
+            <AppText variant="caption" color={colors.ink3}>
               {meta}
             </AppText>
           ) : null}
@@ -32,11 +33,13 @@ export function ListBoxTop({ title = null, meta = null }) {
 
 /** @param {{ children: import('react').ReactNode }} props */
 export function ListBoxRow({ children }) {
+  const { styles } = useTheme(makeStyles);
   return <View style={styles.box}>{children}</View>;
 }
 
 /** Garis antarbaris, menjorok 20 dari kiri. */
 export function ListBoxLine() {
+  const { styles } = useTheme(makeStyles);
   return (
     <View style={styles.box}>
       <View style={styles.line} />
@@ -45,28 +48,25 @@ export function ListBoxLine() {
 }
 
 export function ListBoxBottom() {
+  const { styles } = useTheme(makeStyles);
   return <View style={[styles.box, styles.bottom]} />;
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   box: {
-    marginHorizontal: space.s20,
-    borderLeftWidth: 1,
-    borderRightWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
+    marginHorizontal: cardMargin,
+    backgroundColor: colors.panel,
   },
   top: {
-    minHeight: space.s4,
-    borderTopWidth: 1,
-    borderTopLeftRadius: radius.r16,
-    borderTopRightRadius: radius.r16,
+    minHeight: space.s16,
+    borderTopLeftRadius: radius.card,
+    borderTopRightRadius: radius.card,
   },
   head: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingTop: space.s12,
+    paddingTop: space.s20,
     paddingBottom: space.s4,
     paddingHorizontal: space.s20,
   },
@@ -76,10 +76,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.line,
   },
   bottom: {
-    height: space.s4,
-    borderBottomWidth: 1,
-    borderBottomLeftRadius: radius.r16,
-    borderBottomRightRadius: radius.r16,
-    marginBottom: space.s8,
+    height: space.s16,
+    borderBottomLeftRadius: radius.card,
+    borderBottomRightRadius: radius.card,
+    marginBottom: space.s12,
   },
 });

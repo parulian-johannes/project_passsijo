@@ -8,7 +8,7 @@ const { submitCancel, confirmCancel } = await import('../src/services/orderCance
 const { listOrders } = await import('../src/services/orderService.js');
 const { listInstruments } = await import('../src/services/instrumentService.js');
 const { errorMessage } = await import('../src/utils/errors.js');
-const { texts } = await import('../src/utils/texts.js');
+const { texts } = await import('../src/i18n/texts.js');
 
 const realFetch = globalThis.fetch;
 const respond = (status, body) => new Response(JSON.stringify(body), { status });

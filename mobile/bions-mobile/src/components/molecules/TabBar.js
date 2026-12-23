@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, space } from '../../theme';
+import { space, useTheme } from '../../theme';
 import AppText from '../atoms/AppText';
 import Icon from '../atoms/Icon';
 
@@ -13,6 +13,7 @@ import Icon from '../atoms/Icon';
  * @returns {JSX.Element}
  */
 export default function TabBar({ state, descriptors, navigation }) {
+  const { colors, styles } = useTheme(makeStyles);
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.bar, { paddingBottom: insets.bottom }]} accessibilityRole="tablist">
@@ -21,7 +22,7 @@ export default function TabBar({ state, descriptors, navigation }) {
         const isActive = state.index === index;
         const label = options.title ?? route.name;
         const iconName = options.tabBarIconName ?? 'house';
-        const color = isActive ? colors.tealDark : colors.textSubtle;
+        const color = isActive ? colors.primaryInk : colors.ink3;
 
         function handlePress() {
           const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
@@ -38,7 +39,7 @@ export default function TabBar({ state, descriptors, navigation }) {
             style={({ pressed }) => [styles.item, pressed && styles.pressed]}
           >
             <Icon name={isActive ? `${iconName}-fill` : iconName} size={24} color={color} />
-            <AppText variant={isActive ? 'captionStrong' : 'caption'} color={color} align="center" numberOfLines={1}>
+            <AppText variant={isActive ? 'captionStrong' : 'caption'} color={color} align="center" fit>
               {label}
             </AppText>
           </Pressable>
@@ -48,10 +49,10 @@ export default function TabBar({ state, descriptors, navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   bar: {
     flexDirection: 'row',
-    backgroundColor: colors.surface,
+    backgroundColor: colors.panel,
     borderTopWidth: 1,
     borderTopColor: colors.line,
   },

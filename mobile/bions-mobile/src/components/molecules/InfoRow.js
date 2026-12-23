@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
-import { colors, space } from '../../theme';
-import { texts } from '../../utils/texts';
+import { texts } from '../../i18n/texts';
+import { space, useTheme } from '../../theme';
 import AppText from '../atoms/AppText';
 
 /**
@@ -14,15 +14,16 @@ import AppText from '../atoms/AppText';
  * @returns {JSX.Element}
  */
 export default function InfoRow({ label, value, valueColor, strong = false }) {
+  const { colors } = useTheme();
   return (
     <View style={styles.row}>
       <View style={styles.label}>
-        <AppText color={colors.textSubtle}>{label}</AppText>
+        <AppText color={colors.ink3}>{label}</AppText>
       </View>
       <AppText
         variant={strong ? 'bodyStrong' : 'body'}
         align="right"
-        color={value ? (valueColor ?? colors.text) : colors.textSubtle}
+        color={value ? (valueColor ?? colors.ink) : colors.ink3}
       >
         {value || texts.notAvailable}
       </AppText>

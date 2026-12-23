@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, View } from 'react-native';
-import { colors, space } from '../../theme';
+import { space, useTheme } from '../../theme';
 import AppText from '../atoms/AppText';
 
 /**
@@ -14,6 +14,7 @@ import AppText from '../atoms/AppText';
  * @returns {JSX.Element}
  */
 export default function TopTabs({ label, items, value, onChange }) {
+  const { colors, styles } = useTheme(makeStyles);
   return (
     <View style={styles.bar} accessibilityRole="tablist" accessibilityLabel={label}>
       {items.map((item) => {
@@ -29,7 +30,7 @@ export default function TopTabs({ label, items, value, onChange }) {
             <View style={styles.label}>
               <AppText
                 variant={isActive ? 'bodyStrong' : 'body'}
-                color={isActive ? colors.tealDark : colors.textSubtle}
+                color={isActive ? colors.ink : colors.ink2}
               >
                 {item.label}
               </AppText>
@@ -42,11 +43,11 @@ export default function TopTabs({ label, items, value, onChange }) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   bar: {
     flexDirection: 'row',
     paddingHorizontal: space.s12,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.panel,
     borderBottomWidth: 1,
     borderBottomColor: colors.line,
   },
@@ -65,6 +66,6 @@ const styles = StyleSheet.create({
     height: 3,
   },
   indicatorActive: {
-    backgroundColor: colors.tealDark,
+    backgroundColor: colors.primary,
   },
 });

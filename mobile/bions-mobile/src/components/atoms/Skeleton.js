@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { colors, radius } from '../../theme';
+import { radius, useTheme } from '../../theme';
 
 /**
  * Kerangka pemuat (komponen "Umpan balik/Kerangka" di file v2). Hanya bentuk; teks
@@ -8,9 +8,9 @@ import { colors, radius } from '../../theme';
  * @param {object} props
  * @param {number|`${number}%`} props.width
  * @param {number} props.height
- * @param {string} [props.color=colors.sunken]
  * @returns {JSX.Element}
  */
-export default function Skeleton({ width, height, color = colors.sunken }) {
-  return <View style={{ width, height, borderRadius: radius.r8 / 2, backgroundColor: color }} />;
+export default function Skeleton({ width, height }) {
+  const { colors } = useTheme();
+  return <View style={{ width, height, borderRadius: radius.badge, backgroundColor: colors.disabled }} />;
 }

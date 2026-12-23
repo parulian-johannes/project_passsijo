@@ -1,5 +1,5 @@
+import { texts } from '../i18n/texts';
 import { formatDateWib } from './datetime';
-import { texts } from './texts';
 
 /** Kategori kasus baru (POST /support/cases). AI tidak ditawarkan karena fitur AI tidak ada di app. */
 export const SUPPORT_CATEGORIES = ['TRADING', 'FUNDING', 'ACCOUNT', 'TECHNICAL', 'COMMUNITY', 'OTHER'];

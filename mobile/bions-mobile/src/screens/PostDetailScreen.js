@@ -1,34 +1,39 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 import AppText from '../components/atoms/AppText';
 import Skeleton from '../components/atoms/Skeleton';
 import AppHeader from '../components/molecules/AppHeader';
-import Divider from '../components/molecules/Divider';
+import { ListBoxBottom, ListBoxLine, ListBoxRow, ListBoxTop } from '../components/molecules/ListBox';
 import FollowButton from '../components/molecules/FollowButton';
 import InlineError from '../components/molecules/InlineError';
+import Pager from '../components/molecules/Pager';
 import PostCard from '../components/molecules/PostCard';
 import ReplyRow from '../components/molecules/ReplyRow';
 import ReportSheet from '../components/molecules/ReportSheet';
 import Screen from '../components/molecules/Screen';
 import StaleNotice from '../components/molecules/StaleNotice';
 import Toast from '../components/molecules/Toast';
-import { useInstrumentDirectory, usePost, useReplies } from '../hooks/useCommunityData';
+import { usePost, useReplies } from '../hooks/useCommunityData';
 import { useFocusReload } from '../hooks/useFocusReload';
 import { usePostActions } from '../hooks/usePostActions';
+import { usePostLinks } from '../hooks/usePostLinks';
+import { texts } from '../i18n/texts';
 import { useCommunityStore } from '../store/useCommunityStore';
-import { colors, radius, space } from '../theme';
-import { texts } from '../utils/texts';
+import { cardMargin, radius, space, useTheme } from '../theme';
 
 /**
- * Detail postingan (frame C2, C2c, C3, C3b): postingan dengan versi, tombol Ikuti, balasan (yang disembunyikan
- * moderator tampil sebagai keterangan), lalu kolom "Tulis balasan" yang menempel di bawah.
- * Params: { postId, toast? }.
+ * Detail postingan (frame C2, C2c, C3, C3b): postingan dengan versi, tombol Ikuti, balasan per halaman dengan
+ * Suka dan Laporkan (yang disembunyikan moderator tampil sebagai keterangan), lalu kolom "Tulis balasan" yang
+ * menempel di bawah. Pesan singkat ada di atas daftar supaya terlihat dari posisi gulir mana pun.
+ * Params: { postId, toast?, repliesPage?: number|'last' }.
  *
  * @returns {JSX.Element}
  */
 export default function PostDetailScreen({ navigation, route }) {
+  const { colors, styles } = useTheme(makeStyles);
   const { postId } = route.params;
   const toast = route.params?.toast ?? null;
+  const repliesPage = route.params?.repliesPage ?? 1;
   const focusTick = useFocusReload();
   const [pullTick, setPullTick] = useState(0);
   const [reportTarget, setReportTarget] = useState(null);
@@ -36,21 +41,28 @@ export default function PostDetailScreen({ navigation, route }) {
   const reloadKey = focusTick + pullTick;
   const profileStatus = useCommunityStore((s) => s.status);
   const postQuery = usePost(postId, reloadKey);
-  const replies = useReplies(postId, reloadKey);
-  const directory = useInstrumentDirectory();
+  const replies = useReplies(postId, repliesPage, reloadKey);
+  const links = usePostLinks(navigation);
   const actions = usePostActions(navigation, postQuery.data);
+  const replyActions = usePostActions(navigation, replies.data);
+  const list = useRef(null);
+  const shownPage = replies.data?.page ?? null;
+  const lastShownPage = useRef(null);
+  const repliesTop = useRef(0);
+
+  // Setelah pindah halaman, mulai lagi dari judul balasan. (scrollToIndex belum tahu letak baris yang baru datang.)
+  useEffect(() => {
+    if (lastShownPage.current != null && shownPage !== lastShownPage.current) {
+      list.current?.scrollToOffset({ offset: repliesTop.current, animated: false });
+    }
+    lastShownPage.current = shownPage;
+  }, [shownPage]);
 
   const post = postQuery.data ? actions.apply(postQuery.data) : null;
   const canReply = post?.status === 'PUBLISHED';
   const replyParams = { mode: 'reply', postId };
   const writeReply = () =>
     actions.withProfile(() => navigation.navigate('Compose', replyParams), { screen: 'Compose', params: replyParams });
-  const symbolAction = (symbol) => {
-    const instrument = directory.data?.find((item) => item.symbol === symbol);
-    return instrument
-      ? () => navigation.navigate('StockDetail', { instrumentId: instrument.instrumentId, symbol })
-      : null;
-  };
   const hideToast = useCallback(() => {
     setLocalToast(null);
     navigation.setParams({ toast: undefined });
@@ -92,17 +104,15 @@ export default function PostDetailScreen({ navigation, route }) {
   const replyList = replies.data?.data ?? [];
   const listHeader = (
     <View>
-      {shownToast || postQuery.error ? (
+      {postQuery.error ? (
         <View style={styles.notices}>
-          {shownToast ? <Toast message={shownToast} onHide={hideToast} /> : null}
-          {postQuery.error ? (
-            <StaleNotice updatedAt={postQuery.updatedAt} error={postQuery.error} onRetry={postQuery.refetch} />
-          ) : null}
+          <StaleNotice updatedAt={postQuery.updatedAt} error={postQuery.error} onRetry={postQuery.refetch} />
         </View>
       ) : null}
       <PostCard
         post={post}
         variant="detail"
+        onOpenAuthor={links.openAuthor}
         authorAction={
           <FollowButton
             author={post.author}
@@ -116,11 +126,16 @@ export default function PostDetailScreen({ navigation, route }) {
         likeBusy={actions.isLikeBusy(post.postId)}
         onReply={writeReply}
         onReport={() => setReportTarget({ postId, revisionNo: post.revisionNo })}
-        symbolAction={symbolAction}
+        symbolAction={links.symbolAction}
+        onOpenResearch={links.openResearch}
       />
-      <Divider kind="section" />
-      <View style={styles.repliesTitle} accessibilityRole="header">
-        <AppText variant="sectionTitle">{texts.repliesTitle(replies.data?.total ?? post.replyCount ?? 0)}</AppText>
+      <View style={styles.gap} />
+      <View
+        onLayout={({ nativeEvent }) => {
+          repliesTop.current = nativeEvent.layout.y;
+        }}
+      >
+        {replies.data ? <ListBoxTop title={texts.repliesTitle(replies.data.total ?? post.replyCount ?? 0)} /> : null}
       </View>
       {replies.error && !replies.data ? (
         <View style={styles.padded}>
@@ -130,6 +145,23 @@ export default function PostDetailScreen({ navigation, route }) {
     </View>
   );
 
+  const listFooter = replies.data ? (
+    <View>
+      <ListBoxBottom />
+      {replies.error ? (
+        <View style={styles.notices}>
+          <StaleNotice updatedAt={replies.updatedAt} error={replies.error} onRetry={replies.refetch} />
+        </View>
+      ) : null}
+      <Pager
+        page={replies.data.page}
+        pageSize={replies.data.pageSize}
+        total={replies.data.total}
+        onChange={(next) => navigation.setParams({ repliesPage: next })}
+      />
+    </View>
+  ) : null;
+
   const footer = canReply ? (
     <View style={styles.replyBar}>
       <Pressable
@@ -138,26 +170,48 @@ export default function PostDetailScreen({ navigation, route }) {
         accessibilityLabel={texts.writeReply}
         style={({ pressed }) => [styles.replyField, pressed && styles.pressed]}
       >
-        <AppText color={colors.textSubtle}>{texts.writeReply}</AppText>
+        <AppText color={colors.ink3}>{texts.writeReply}</AppText>
       </Pressable>
     </View>
   ) : null;
 
   return (
     <Screen header={header} scroll={false} footer={footer}>
+      {shownToast ? (
+        <View style={styles.toast}>
+          <Toast message={shownToast} onHide={hideToast} />
+        </View>
+      ) : null}
       <FlatList
+        ref={list}
         data={replyList}
         keyExtractor={(item) => String(item.postId)}
-        renderItem={({ item }) => <ReplyRow reply={item} />}
-        ItemSeparatorComponent={() => <View style={styles.separator} />}
+        renderItem={({ item }) => {
+          const reply = replyActions.apply(item);
+          return (
+            <ListBoxRow>
+              <ReplyRow
+                reply={reply}
+                onLike={() => replyActions.toggleLike(reply)}
+                likeBusy={replyActions.isLikeBusy(reply.postId)}
+                onReport={() => setReportTarget({ postId: reply.postId, revisionNo: reply.revisionNo, isReply: true })}
+                onOpenAuthor={links.openAuthor}
+              />
+            </ListBoxRow>
+          );
+        }}
+        ItemSeparatorComponent={ListBoxLine}
+        ListFooterComponent={listFooter}
         ListHeaderComponent={listHeader}
         ListEmptyComponent={
           replies.data ? (
-            <View style={styles.padded}>
-              <AppText variant="small" color={colors.textSubtle}>
-                {texts.repliesEmpty}
-              </AppText>
-            </View>
+            <ListBoxRow>
+              <View style={styles.padded}>
+                <AppText variant="small" color={colors.ink3}>
+                  {texts.repliesEmpty}
+                </AppText>
+              </View>
+            </ListBoxRow>
           ) : null
         }
         contentContainerStyle={styles.list}
@@ -165,7 +219,7 @@ export default function PostDetailScreen({ navigation, route }) {
           <RefreshControl
             refreshing={pullTick > 0 && postQuery.isLoading}
             onRefresh={() => setPullTick((tick) => tick + 1)}
-            tintColor={colors.tealDark}
+            tintColor={colors.primaryInk}
           />
         }
       />
@@ -181,32 +235,29 @@ export default function PostDetailScreen({ navigation, route }) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   skeleton: {
     gap: space.s8,
   },
   notices: {
-    paddingTop: space.s8,
-    paddingHorizontal: space.s20,
+    paddingBottom: space.s12,
+    paddingHorizontal: cardMargin,
     gap: space.s8,
   },
-  repliesTitle: {
-    paddingTop: space.s16,
-    paddingBottom: space.s4,
-    paddingHorizontal: space.s20,
+  toast: {
+    paddingVertical: space.s12,
+    paddingHorizontal: cardMargin,
+  },
+  gap: {
+    height: space.s12,
   },
   padded: {
     paddingHorizontal: space.s20,
     paddingVertical: space.s12,
   },
   list: {
+    paddingTop: space.s12,
     paddingBottom: space.s24,
-  },
-  /** Balasan dipisah garis tipis yang sejajar margin layar (frame C2). */
-  separator: {
-    height: 1,
-    marginHorizontal: space.s20,
-    backgroundColor: colors.line,
   },
   /** Frame C2 "Tulis balasan": kolom kapsul 48 yang menempel di bawah, garis atas. */
   replyBar: {
@@ -214,14 +265,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.s20,
     borderTopWidth: 1,
     borderTopColor: colors.line,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.panel,
   },
   replyField: {
     minHeight: 48,
     justifyContent: 'center',
     paddingHorizontal: space.s16,
     borderRadius: radius.pill,
-    backgroundColor: colors.canvas,
+    backgroundColor: colors.bg,
   },
   pressed: {
     opacity: 0.7,

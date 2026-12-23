@@ -1,7 +1,7 @@
 import { Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, radius, screenMargin, space } from '../../theme';
-import { texts } from '../../utils/texts';
+import { texts } from '../../i18n/texts';
+import { radius, screenMargin, space, useTheme } from '../../theme';
 import AppText from '../atoms/AppText';
 import Button from '../atoms/Button';
 
@@ -17,7 +17,8 @@ import Button from '../atoms/Button';
  * @param {import('react').ReactNode} props.children
  * @returns {JSX.Element}
  */
-export default function BottomSheet({ visible, onClose, title, closeLabel = texts.close, children }) {
+export default function BottomSheet({ visible, onClose, title, closeLabel, children }) {
+  const { styles } = useTheme(makeStyles);
   const insets = useSafeAreaInsets();
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
@@ -28,7 +29,7 @@ export default function BottomSheet({ visible, onClose, title, closeLabel = text
           <View style={styles.body}>
             <AppText variant="title">{title}</AppText>
             {children}
-            <Button title={closeLabel} variant="secondary" onPress={onClose} />
+            <Button title={closeLabel ?? texts.close} variant="secondary" onPress={onClose} />
           </View>
         </View>
       </View>
@@ -36,22 +37,22 @@ export default function BottomSheet({ visible, onClose, title, closeLabel = text
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   root: {
     flex: 1,
     justifyContent: 'flex-end',
   },
   scrim: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: colors.text,
-    opacity: 0.4,
+    backgroundColor: colors.scrim,
+    opacity: 0.5,
   },
   sheet: {
-    backgroundColor: colors.surface,
+    backgroundColor: colors.panel,
     borderTopLeftRadius: radius.r20,
     borderTopRightRadius: radius.r20,
     ...Platform.select({
-      ios: { shadowColor: colors.text, shadowOpacity: 0.18, shadowRadius: 24, shadowOffset: { width: 0, height: -4 } },
+      ios: { shadowColor: colors.scrim, shadowOpacity: 0.18, shadowRadius: 24, shadowOffset: { width: 0, height: -4 } },
       android: { elevation: 12 },
     }),
   },
@@ -62,7 +63,7 @@ const styles = StyleSheet.create({
     borderRadius: 3,
     marginTop: space.s8,
     marginBottom: space.s4,
-    backgroundColor: colors.lineStrong,
+    backgroundColor: colors.line,
   },
   body: {
     paddingHorizontal: screenMargin,

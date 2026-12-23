@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
-import { colors, fontFamily, minTouchSize, radius, space, typeScale } from '../../theme';
-import { texts } from '../../utils/texts';
+import { texts } from '../../i18n/texts';
+import { minTouchSize, radius, space, textStyle, useTheme } from '../../theme';
 import AppText from '../atoms/AppText';
 import Icon from '../atoms/Icon';
 import PresetChips from './PresetChips';
@@ -44,17 +44,18 @@ export default function StepperField({
   error,
   editable = true,
 }) {
+  const { colors, styles, textScale } = useTheme(makeStyles);
   const [isFocused, setFocused] = useState(false);
-  const borderColor = error ? colors.loss : isFocused ? colors.tealLine : colors.canvas;
+  const borderColor = error ? colors.loss : isFocused ? colors.primary : colors.line;
 
   return (
     <View style={styles.wrapper}>
       <View style={styles.labelRow}>
-        <AppText variant="label" color={colors.text}>
+        <AppText variant="label" color={colors.ink}>
           {label}
         </AppText>
         {aside ? (
-          <AppText variant="caption" color={colors.textSubtle} align="right">
+          <AppText variant="caption" color={colors.ink3} align="right">
             {aside}
           </AppText>
         ) : null}
@@ -72,12 +73,12 @@ export default function StepperField({
             editable={editable}
             selectTextOnFocus
             placeholder="0"
-            placeholderTextColor={colors.textSubtle}
+            placeholderTextColor={colors.ink3}
             accessibilityLabel={`${label}, ${unit}`}
             accessibilityHint={error ?? help ?? undefined}
-            style={styles.input}
+            style={[textStyle('title', textScale), styles.input]}
           />
-          <AppText variant="caption" color={colors.textSubtle} align="center">
+          <AppText variant="caption" color={colors.ink3} align="center">
             {unit}
           </AppText>
         </View>
@@ -96,7 +97,7 @@ export default function StepperField({
           </View>
         </View>
       ) : help ? (
-        <AppText variant="caption" color={colors.textSubtle}>
+        <AppText variant="caption" color={colors.ink3}>
           {help}
         </AppText>
       ) : null}
@@ -106,6 +107,7 @@ export default function StepperField({
 
 /** Tombol bulat 40 dp berlatar teal muda; area tekan 48 dp lewat hitSlop. */
 function StepButton({ icon, label, onPress, disabled }) {
+  const { colors, styles } = useTheme(makeStyles);
   return (
     <Pressable
       onPress={onPress}
@@ -116,12 +118,12 @@ function StepButton({ icon, label, onPress, disabled }) {
       accessibilityState={{ disabled: Boolean(disabled) }}
       style={({ pressed }) => [styles.stepButton, (pressed || disabled) && styles.pressed]}
     >
-      <Icon name={icon} size={20} color={colors.tealDark} />
+      <Icon name={icon} size={20} color={colors.primaryInk} />
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   wrapper: {
     gap: space.s8,
   },
@@ -138,7 +140,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.s12,
     borderWidth: 1.5,
     borderRadius: radius.r12,
-    backgroundColor: colors.canvas,
+    backgroundColor: colors.bg,
   },
   center: {
     flex: 1,
@@ -148,11 +150,7 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
     padding: 0,
     textAlign: 'center',
-    color: colors.text,
-    fontFamily,
-    fontSize: typeScale.title.fontSize + 2,
-    lineHeight: typeScale.figure.lineHeight - 4,
-    fontWeight: typeScale.title.fontWeight,
+    color: colors.ink,
   },
   stepButton: {
     width: STEP_SIZE,
@@ -160,7 +158,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.pill,
-    backgroundColor: colors.tealTint,
+    backgroundColor: colors.primarySoft,
   },
   pressed: {
     opacity: 0.5,

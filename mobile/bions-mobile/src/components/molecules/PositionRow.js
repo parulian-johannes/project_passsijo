@@ -1,9 +1,9 @@
 import { Pressable, StyleSheet, View } from 'react-native';
-import { colors, radius, space } from '../../theme';
+import { texts } from '../../i18n/texts';
+import { radius, space, useTheme } from '../../theme';
 import { formatDateWib } from '../../utils/datetime';
 import { formatPrice, formatRupiah, HIDDEN_MONEY, moneySign, percentOf } from '../../utils/money';
 import { formatLots } from '../../utils/orders';
-import { texts } from '../../utils/texts';
 import AppText from '../atoms/AppText';
 import Button from '../atoms/Button';
 import Icon from '../atoms/Icon';
@@ -22,10 +22,11 @@ import Icon from '../atoms/Icon';
  * @returns {JSX.Element}
  */
 export default function PositionRow({ position, holding, hidden, onViewStock, onSell }) {
+  const { colors, styles } = useTheme(makeStyles);
   const pnl = holding?.unrealizedProfitLoss ?? null;
   const sign = moneySign(pnl);
-  const pnlColor = sign === 1 ? colors.gain : sign === -1 ? colors.loss : colors.textMuted;
-  const pnlTint = sign === 1 ? colors.gainTint : sign === -1 ? colors.lossTint : colors.sunken;
+  const pnlColor = sign === 1 ? colors.gain : sign === -1 ? colors.loss : colors.ink2;
+  const pnlTint = sign === 1 ? colors.gainSoft : sign === -1 ? colors.lossSoft : colors.disabled;
   const percent = percentOf(pnl, holding?.carryingCost ?? null);
   const average = formatPrice(position.averageCost);
   const price = formatPrice(holding?.price);
@@ -51,7 +52,7 @@ export default function PositionRow({ position, holding, hidden, onViewStock, on
             <AppText variant="bodyStrong" numberOfLines={1}>
               {position.symbol}
             </AppText>
-            <AppText variant="small" color={colors.textSubtle} numberOfLines={1}>
+            <AppText variant="small" color={colors.ink3} numberOfLines={1}>
               {lots}
             </AppText>
           </View>
@@ -60,7 +61,7 @@ export default function PositionRow({ position, holding, hidden, onViewStock, on
               {hidden ? HIDDEN_MONEY : marketValue}
             </AppText>
             {price ? (
-              <AppText variant="caption" color={colors.textSubtle} align="right">
+              <AppText variant="caption" color={colors.ink3} align="right">
                 {texts.priceLine(price)}
               </AppText>
             ) : null}
@@ -70,7 +71,7 @@ export default function PositionRow({ position, holding, hidden, onViewStock, on
         <View style={styles.row}>
           <View style={styles.flex}>
             {average ? (
-              <AppText variant="caption" color={colors.textSubtle}>
+              <AppText variant="caption" color={colors.ink3}>
                 {texts.averagePrice(average)}
               </AppText>
             ) : null}
@@ -88,7 +89,7 @@ export default function PositionRow({ position, holding, hidden, onViewStock, on
         </View>
 
         {pendingBuys.map((item) => (
-          <AppText key={`${item.dueAt}-${item.quantity}`} variant="caption" color={colors.amber}>
+          <AppText key={`${item.dueAt}-${item.quantity}`} variant="caption" color={colors.warning}>
             {texts.pendingSettle(formatLots(item.quantity), formatDateWib(item.dueAt))}
           </AppText>
         ))}
@@ -96,12 +97,12 @@ export default function PositionRow({ position, holding, hidden, onViewStock, on
 
       <View style={styles.bottom}>
         <View style={styles.flex}>
-          <AppText variant="small" color={colors.textMuted}>
+          <AppText variant="small" color={colors.ink2}>
             {sellable}
           </AppText>
         </View>
         <Button
-          variant="danger"
+          variant="secondary"
           title={texts.sell}
           accessibilityLabel={`${texts.sell} ${position.symbol}`}
           disabled={position.sellableQuantity === 0}
@@ -112,20 +113,18 @@ export default function PositionRow({ position, holding, hidden, onViewStock, on
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   card: {
-    borderRadius: radius.r16,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
+    borderRadius: radius.card,
+    backgroundColor: colors.panel,
     overflow: 'hidden',
   },
   main: {
     gap: space.s12,
-    padding: space.s16,
+    padding: space.s20,
   },
   pressed: {
-    backgroundColor: colors.canvas,
+    backgroundColor: colors.bg,
   },
   row: {
     flexDirection: 'row',
@@ -153,7 +152,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: space.s12,
     paddingVertical: space.s8,
-    paddingHorizontal: space.s16,
+    paddingHorizontal: space.s20,
     borderTopWidth: 1,
     borderTopColor: colors.line,
   },

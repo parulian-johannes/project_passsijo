@@ -9,13 +9,13 @@ import Screen from '../components/molecules/Screen';
 import TransferHero from '../components/molecules/TransferHero';
 import { useFocusReload } from '../hooks/useFocusReload';
 import { useCash } from '../hooks/useOrderData';
+import { texts } from '../i18n/texts';
 import { submitTransfer } from '../services/transferSubmission';
 import { useAccountStore } from '../store/useAccountStore';
 import { useAuthStore } from '../store/useAuthStore';
-import { space } from '../theme';
+import { cardMargin, space, useLanguage } from '../theme';
 import { plainError, transferErrorMessage } from '../utils/errors';
 import { formatRupiah } from '../utils/money';
-import { texts } from '../utils/texts';
 import { cashAfter } from '../utils/transferValidation';
 
 /**
@@ -27,6 +27,7 @@ import { cashAfter } from '../utils/transferValidation';
  * @returns {JSX.Element}
  */
 export default function FundsReviewScreen({ navigation, route }) {
+  useLanguage();
   const { amount } = route.params;
   const direction = route.params.direction === 'WITHDRAW' ? 'WITHDRAW' : 'TOP_UP';
   const accountId = useAccountStore((s) => s.activeAccountId);
@@ -140,15 +141,15 @@ export default function FundsReviewScreen({ navigation, route }) {
 const styles = StyleSheet.create({
   hero: {
     paddingTop: space.s12,
-    paddingHorizontal: space.s20,
+    paddingHorizontal: cardMargin,
   },
   padded: {
     paddingTop: space.s16,
-    paddingHorizontal: space.s20,
+    paddingHorizontal: cardMargin,
   },
   details: {
     paddingTop: space.s20,
     paddingBottom: space.s24,
-    paddingHorizontal: space.s20,
+    paddingHorizontal: cardMargin,
   },
 });

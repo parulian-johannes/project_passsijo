@@ -4,11 +4,11 @@ import AppText from '../components/atoms/AppText';
 import Button from '../components/atoms/Button';
 import CodeInput from '../components/molecules/CodeInput';
 import Screen from '../components/molecules/Screen';
+import { texts } from '../i18n/texts';
 import { useAuthStore } from '../store/useAuthStore';
-import { colors } from '../theme';
+import { useTheme } from '../theme';
 import { formatCountdown, formatTimeWib } from '../utils/datetime';
 import { CHALLENGE_OVER_CODES, errorMessage } from '../utils/errors';
-import { texts } from '../utils/texts';
 
 /**
  * Frame A2. API tidak punya "kirim ulang": kode baru diminta dengan masuk ulang.
@@ -19,6 +19,7 @@ import { texts } from '../utils/texts';
  * @returns {JSX.Element}
  */
 export default function VerifyCodeScreen({ navigation, route }) {
+  const { colors } = useTheme();
   const { challenge } = route.params;
   const verifyCode = useAuthStore((s) => s.verifyCode);
   const [code, setCode] = useState('');
@@ -64,9 +65,9 @@ export default function VerifyCodeScreen({ navigation, route }) {
   }
 
   return (
-    <Screen title={texts.verifyHeader} onBack={requestNewCode} contentTop={24}>
+    <Screen title={texts.verifyHeader} onBack={requestNewCode} card>
       <AppText variant="title">{texts.verifyTitle}</AppText>
-      <AppText color={colors.textMuted}>{texts.verifyBody(challenge.sentTo)}</AppText>
+      <AppText color={colors.ink2}>{texts.verifyBody(challenge.sentTo)}</AppText>
 
       {isOver ? null : (
         <CodeInput value={code} onChangeText={setCode} accessibilityLabel={texts.codeLabel} />
@@ -82,7 +83,7 @@ export default function VerifyCodeScreen({ navigation, route }) {
         <>
           {error ? null : (
             <View accessibilityRole="alert">
-              <AppText color={colors.amber}>{texts.codeExpiredNow}</AppText>
+              <AppText color={colors.warning}>{texts.codeExpiredNow}</AppText>
             </View>
           )}
           <Button title={texts.requestNewCode} onPress={requestNewCode} />
@@ -90,7 +91,7 @@ export default function VerifyCodeScreen({ navigation, route }) {
       ) : (
         <>
           {remaining === null ? null : (
-            <AppText variant="small" color={colors.textSubtle}>
+            <AppText variant="small" color={colors.ink3}>
               {texts.codeExpires(formatTimeWib(challenge.expiresAt), formatCountdown(remaining))}
             </AppText>
           )}

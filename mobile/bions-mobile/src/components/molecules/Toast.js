@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { colors, radius, space } from '../../theme';
+import { radius, space, useTheme } from '../../theme';
 import AppText from '../atoms/AppText';
 import Icon from '../atoms/Icon';
 
@@ -16,6 +16,7 @@ const DURATION_MS = 3000;
  * @returns {JSX.Element | null}
  */
 export default function Toast({ message, onHide }) {
+  const { colors, styles } = useTheme(makeStyles);
   useEffect(() => {
     if (!message) return undefined;
     const timer = setTimeout(onHide, DURATION_MS);
@@ -25,9 +26,9 @@ export default function Toast({ message, onHide }) {
   if (!message) return null;
   return (
     <View style={styles.toast} accessibilityLiveRegion="polite" accessibilityRole="alert">
-      <Icon name="check-circle" size={20} color={colors.onPrimary} />
+      <Icon name="check-circle" size={20} color={colors.panel} />
       <View style={styles.flex}>
-        <AppText variant="small" color={colors.onPrimary}>
+        <AppText variant="small" color={colors.panel}>
           {message}
         </AppText>
       </View>
@@ -35,7 +36,7 @@ export default function Toast({ message, onHide }) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   toast: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -43,7 +44,7 @@ const styles = StyleSheet.create({
     paddingVertical: space.s12,
     paddingHorizontal: space.s16,
     borderRadius: radius.r12,
-    backgroundColor: colors.text,
+    backgroundColor: colors.ink,
   },
   flex: {
     flex: 1,

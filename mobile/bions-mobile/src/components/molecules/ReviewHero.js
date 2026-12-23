@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
-import { colors, radius, space } from '../../theme';
+import { texts } from '../../i18n/texts';
+import { radius, space, useTheme } from '../../theme';
 import { formatInteger, formatPrice, formatRupiah } from '../../utils/money';
-import { texts } from '../../utils/texts';
 import AppText from '../atoms/AppText';
 import Badge from '../atoms/Badge';
 import Skeleton from '../atoms/Skeleton';
@@ -22,6 +22,7 @@ import Skeleton from '../atoms/Skeleton';
  * @returns {JSX.Element}
  */
 export default function ReviewHero({ side, symbol, name = null, lots, limitPrice, total, isLoading = false }) {
+  const { colors, styles } = useTheme(makeStyles);
   const isSell = side === 'SELL';
   const totalLabel = isSell ? texts.netProceeds : texts.reservedCash;
   const totalText = formatRupiah(total);
@@ -33,16 +34,16 @@ export default function ReviewHero({ side, symbol, name = null, lots, limitPrice
         <AppText variant="title">{symbol}</AppText>
       </View>
       {name ? (
-        <AppText variant="small" color={colors.textSubtle} numberOfLines={1}>
+        <AppText variant="small" color={colors.ink3} numberOfLines={1}>
           {name}
         </AppText>
       ) : null}
-      <AppText color={colors.textMuted}>{texts.orderHeadline(formatInteger(lots), formatPrice(limitPrice))}</AppText>
+      <AppText color={colors.ink2}>{texts.orderHeadline(formatInteger(lots), formatPrice(limitPrice))}</AppText>
 
       <View style={styles.rule} />
 
       <View style={styles.total} accessible accessibilityLabel={`${totalLabel}: ${totalText ?? texts.notAvailable}`}>
-        <AppText variant="caption" color={colors.textSubtle}>
+        <AppText variant="caption" color={colors.ink3}>
           {totalLabel}
         </AppText>
         {isLoading && !total ? (
@@ -52,19 +53,19 @@ export default function ReviewHero({ side, symbol, name = null, lots, limitPrice
             {totalText}
           </AppText>
         ) : (
-          <AppText color={colors.textSubtle}>{texts.notAvailable}</AppText>
+          <AppText color={colors.ink3}>{texts.notAvailable}</AppText>
         )}
       </View>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   card: {
     gap: space.s8,
-    padding: space.s16,
-    borderRadius: radius.r16,
-    backgroundColor: colors.canvas,
+    padding: space.s20,
+    borderRadius: radius.card,
+    backgroundColor: colors.panel,
   },
   titleRow: {
     flexDirection: 'row',

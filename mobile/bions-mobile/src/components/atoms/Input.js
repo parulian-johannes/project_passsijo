@@ -1,6 +1,9 @@
-import { StyleSheet, TextInput, View } from 'react-native';
-import { colors, fontFamily, inputHeight, radius, space, typeScale } from '../../theme';
+import { useState } from 'react';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { texts } from '../../i18n/texts';
+import { inputHeight, radius, space, textStyle, useTheme } from '../../theme';
 import AppText from './AppText';
+import Icon from './Icon';
 
 /**
  * Kolom isian dengan label dan pesan error. Tinggi minimal 52 dp.
@@ -12,7 +15,7 @@ import AppText from './AppText';
  * @param {(text: string) => void} props.onChangeText Dipanggil saat teks berubah.
  * @param {'default'|'numeric'} [props.keyboardType='default'] Gunakan numeric untuk harga dan lot.
  * @param {string} [props.placeholder] Teks petunjuk.
- * @param {boolean} [props.secureTextEntry=false] Sembunyikan isi (password).
+ * @param {boolean} [props.secureTextEntry=false] Sembunyikan isi (password), dengan tombol mata untuk melihatnya.
  * @param {'none'|'sentences'} [props.autoCapitalize='sentences'] Huruf besar otomatis.
  * @param {boolean} [props.editable=true] Matikan isian saat mengirim.
  * @param {() => void} [props.onSubmitEditing] Tombol selesai di keyboard.
@@ -31,25 +34,44 @@ export default function Input({
   onSubmitEditing,
   error,
 }) {
+  const { colors, styles, textScale } = useTheme(makeStyles);
+  const [isShown, setShown] = useState(false);
   return (
     <View style={styles.wrapper}>
-      <AppText variant="small" color={colors.textMuted}>
+      <AppText variant="small" color={colors.ink2}>
         {label}
       </AppText>
-      <TextInput
-        value={value}
-        onChangeText={onChangeText}
-        keyboardType={keyboardType}
-        placeholder={placeholder}
-        secureTextEntry={secureTextEntry}
-        autoCapitalize={autoCapitalize}
-        autoCorrect={false}
-        editable={editable}
-        onSubmitEditing={onSubmitEditing}
-        placeholderTextColor={colors.textSubtle}
-        accessibilityLabel={label}
-        style={[styles.input, error ? styles.inputError : null]}
-      />
+      <View>
+        <TextInput
+          value={value}
+          onChangeText={onChangeText}
+          keyboardType={keyboardType}
+          placeholder={placeholder}
+          secureTextEntry={secureTextEntry && !isShown}
+          autoCapitalize={autoCapitalize}
+          autoCorrect={false}
+          editable={editable}
+          onSubmitEditing={onSubmitEditing}
+          placeholderTextColor={colors.ink3}
+          accessibilityLabel={label}
+          style={[
+            textStyle('body', textScale),
+            styles.input,
+            secureTextEntry && styles.inputWithEye,
+            error ? styles.inputError : null,
+          ]}
+        />
+        {secureTextEntry ? (
+          <Pressable
+            onPress={() => setShown((shown) => !shown)}
+            accessibilityRole="button"
+            accessibilityLabel={isShown ? texts.hidePassword : texts.showPassword}
+            style={({ pressed }) => [styles.eye, pressed && styles.pressed]}
+          >
+            <Icon name={isShown ? 'eye-slash' : 'eye'} size={24} color={colors.ink2} />
+          </Pressable>
+        ) : null}
+      </View>
       {error ? (
         <View accessibilityRole="alert">
           <AppText variant="caption" color={colors.loss}>
@@ -61,7 +83,7 @@ export default function Input({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   /** Frame A1: jarak label ke kotak 8. */
   wrapper: {
     gap: space.s8,
@@ -70,12 +92,26 @@ const styles = StyleSheet.create({
     minHeight: inputHeight,
     paddingHorizontal: space.s16,
     borderWidth: 1,
-    borderColor: colors.lineStrong,
+    borderColor: colors.ink3,
     borderRadius: radius.r12,
-    backgroundColor: colors.surface,
-    color: colors.text,
-    fontFamily,
-    fontSize: typeScale.body.fontSize,
+    backgroundColor: colors.panel,
+    color: colors.ink,
+  },
+  inputWithEye: {
+    paddingRight: inputHeight,
+  },
+  /** Di dalam tepi kanan kolom, setinggi kolom. */
+  eye: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    width: inputHeight,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pressed: {
+    opacity: 0.6,
   },
   inputError: {
     borderColor: colors.loss,

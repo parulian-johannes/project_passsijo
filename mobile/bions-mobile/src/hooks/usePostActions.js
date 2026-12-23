@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert } from 'react-native';
+import { texts } from '../i18n/texts';
 import { setLike } from '../services/communityService';
 import { useCommunityStore } from '../store/useCommunityStore';
 import { errorMessage } from '../utils/errors';
-import { texts } from '../utils/texts';
 
 /**
  * Aksi kartu postingan yang dipakai feed (C1) dan detail (C2).

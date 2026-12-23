@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import AppText from '../components/atoms/AppText';
 import Skeleton from '../components/atoms/Skeleton';
@@ -8,22 +8,19 @@ import InfoNote from '../components/molecules/InfoNote';
 import InlineError from '../components/molecules/InlineError';
 import OrderRow from '../components/molecules/OrderRow';
 import OrdersOpenStrip from '../components/molecules/OrdersOpenStrip';
+import PageHero from '../components/molecules/PageHero';
 import Pager from '../components/molecules/Pager';
 import StaleNotice from '../components/molecules/StaleNotice';
+import { useAutoRefresh } from '../hooks/useAutoRefresh';
 import { ORDER_PAGE_SIZE, useOrderList } from '../hooks/useInvestData';
 import { useCash } from '../hooks/useOrderData';
+import { texts } from '../i18n/texts';
 import { useAccountStore } from '../store/useAccountStore';
 import { usePrivacyStore } from '../store/usePrivacyStore';
-import { colors, space } from '../theme';
+import { useShownAccount } from '../hooks/useShownAccount';
+import { cardMargin, space, useTheme } from '../theme';
 import { formatDayHeading } from '../utils/datetime';
-import { groupOrdersByDay, orderCounts } from '../utils/orders';
-import { texts } from '../utils/texts';
-
-const FILTERS = [
-  { key: 'all', label: texts.filterAll },
-  { key: 'open', label: texts.filterOpen },
-  { key: 'done', label: texts.filterDone },
-];
+import { canStillChange, groupOrdersByDay, orderCounts, ordersProgress } from '../utils/orders';
 
 /**
  * Bagian Order di tab Investasi (frame I14 Daftar order, S9 Order kosong).
@@ -31,6 +28,7 @@ const FILTERS = [
  * dan jumlahnya dari server, jadi berlaku untuk seluruh run, bukan hanya halaman yang dimuat.
  * Tanggal settle per order tidak ada di daftar; tampil di Detail order. Tampilan: chip saring dengan jumlah,
  * strip order terbuka (+ dana ditahan dari /cash), kartu order dikelompokkan per tanggal WIB.
+ * Selama ada order terbuka, daftar dimuat ulang otomatis; dana ditahan ikut dimuat ulang bila ada order yang berubah.
  *
  * @param {object} props
  * @param {any} props.navigation
@@ -41,6 +39,7 @@ const FILTERS = [
  * @returns {JSX.Element}
  */
 export default function OrdersTab({ navigation, filter, page, onChangeParams, reloadKey }) {
+  const { colors, styles } = useTheme(makeStyles);
   const accountStatus = useAccountStore((s) => s.status);
   const accountId = useAccountStore((s) => s.activeAccountId);
   const paperRunId = useAccountStore((s) => s.activePaperRunId);
@@ -52,10 +51,28 @@ export default function OrdersTab({ navigation, filter, page, onChangeParams, re
   const orders = useOrderList(accountId, paperRunId, filter, page, reloadKey + pullTick);
   const cash = useCash(accountId, reloadKey + pullTick);
   const isRevealed = usePrivacyStore((s) => s.isRevealed);
+  const shownAccount = useShownAccount();
+  const filters = [
+    { key: 'all', label: texts.filterAll },
+    { key: 'open', label: texts.filterOpen },
+    { key: 'done', label: texts.filterDone },
+  ];
 
   // Data run lain tidak ditampilkan. Data saringan lain hanya dipakai untuk jumlah di chip.
   const loaded = orders.data?.paperRunId === paperRunId ? orders.data : null;
   const data = loaded?.filter === filter ? loaded : null;
+  const hasOpenOrders = loaded?.counts?.open > 0 || Boolean(data?.data.some(canStillChange));
+  useAutoRefresh(orders, hasOpenOrders);
+
+  const view = `${filter}:${data?.page}`;
+  const progress = ordersProgress(data?.data);
+  const last = useRef({ view: null, progress: null });
+  const reloadCash = cash.refreshQuietly;
+  useEffect(() => {
+    if (progress == null) return;
+    if (last.current.view === view && last.current.progress !== progress) reloadCash();
+    last.current = { view, progress };
+  }, [view, progress, reloadCash]);
 
   // Halaman ini sudah tidak ada (mis. order terbuka berkurang): kembali ke halaman 1.
   const isPastEnd = data != null && page > 1 && data.page === page && data.data.length === 0 && data.total > 0;
@@ -76,13 +93,13 @@ export default function OrdersTab({ navigation, filter, page, onChangeParams, re
 
   const rows = groupOrdersByDay(data?.data);
   const counts = orderCounts(loaded?.counts);
-  const chips = FILTERS.map((item) => ({
+  const chips = filters.map((item) => ({
     ...item,
     label: counts ? texts.filterWithCount(item.label, counts[item.key]) : item.label,
   }));
-  const filterLabel = FILTERS.find((item) => item.key === filter)?.label ?? texts.filterAll;
+  const filterLabel = filters.find((item) => item.key === filter)?.label ?? texts.filterAll;
 
-  const header = (
+  const controls = (
     <View style={styles.header}>
       <ChipGroup
         label={texts.orderFilterLabel}
@@ -100,6 +117,13 @@ export default function OrdersTab({ navigation, filter, page, onChangeParams, re
       {data && orders.error ? (
         <StaleNotice updatedAt={orders.updatedAt} error={orders.error} onRetry={orders.refetch} />
       ) : null}
+    </View>
+  );
+
+  const header = (
+    <View>
+      <PageHero title={texts.tabOrders} intro={texts.heroOrders} surface="surfacePeach" account={shownAccount} />
+      {controls}
     </View>
   );
 
@@ -128,7 +152,7 @@ export default function OrdersTab({ navigation, filter, page, onChangeParams, re
         icon="receipt"
         title={texts.ordersEmptyTitle}
         body={texts.ordersEmptyBody}
-        actionLabel={texts.shortcutMarket}
+        actionLabel={texts.exploreMarket}
         onAction={() => onChangeParams({ tab: 'market' })}
       />
     );
@@ -152,7 +176,13 @@ export default function OrdersTab({ navigation, filter, page, onChangeParams, re
       />
       {paperRunId != null ? (
         <View style={styles.note}>
-          <InfoNote text={texts.ordersNote(runNumber)} />
+          <InfoNote
+            text={
+              hasOpenOrders
+                ? `${texts.ordersNote(runNumber)} ${texts.ordersAutoRefresh}`
+                : texts.ordersNote(runNumber)
+            }
+          />
         </View>
       ) : null}
     </View>
@@ -166,7 +196,7 @@ export default function OrdersTab({ navigation, filter, page, onChangeParams, re
       renderItem={({ item }) =>
         item.type === 'day' ? (
           <View style={styles.day} accessibilityRole="header">
-            <AppText variant="label" color={colors.textMuted}>
+            <AppText variant="label" color={colors.ink2}>
               {formatDayHeading(item.day, texts.ordersToday) || texts.notAvailable}
             </AppText>
           </View>
@@ -189,28 +219,28 @@ export default function OrdersTab({ navigation, filter, page, onChangeParams, re
             loadAccount(); // run baru bisa dimulai dari web
             setPullTick((tick) => tick + 1);
           }}
-          tintColor={colors.tealDark}
+          tintColor={colors.primaryInk}
         />
       }
     />
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   list: {
-    backgroundColor: colors.canvas,
+    backgroundColor: colors.bg,
   },
   header: {
     gap: space.s12,
     paddingTop: space.s12,
     paddingBottom: space.s4,
-    paddingHorizontal: space.s20,
+    paddingHorizontal: cardMargin,
   },
   padded: {
-    padding: space.s20,
+    padding: cardMargin,
   },
   inset: {
-    paddingHorizontal: space.s20,
+    paddingHorizontal: cardMargin,
   },
   cardGap: {
     paddingBottom: space.s12,
@@ -218,15 +248,16 @@ const styles = StyleSheet.create({
   day: {
     paddingTop: space.s12,
     paddingBottom: space.s8,
-    paddingHorizontal: space.s24,
+    paddingHorizontal: space.s20,
   },
   skeletonCard: {
     gap: space.s8,
     paddingVertical: space.s16,
+    paddingHorizontal: space.s20,
   },
   note: {
     paddingTop: space.s8,
     paddingBottom: space.s32,
-    paddingHorizontal: space.s20,
+    paddingHorizontal: cardMargin,
   },
 });

@@ -1,22 +1,25 @@
 import { StyleSheet, View } from 'react-native';
-import { colors, space } from '../../theme';
+import { texts } from '../../i18n/texts';
+import { space, useTheme } from '../../theme';
 import { formatPriceTimeWib } from '../../utils/datetime';
 import { formatPrice } from '../../utils/money';
-import { texts } from '../../utils/texts';
 import AppText from '../atoms/AppText';
 import Icon from '../atoms/Icon';
 
 const CHANGE_STYLE = {
-  1: { color: colors.gain, icon: 'caret-up-fill' },
-  [-1]: { color: colors.loss, icon: 'caret-down-fill' },
-  0: { color: colors.textMuted, icon: null },
+  1: { color: 'gain', icon: 'caret-up-fill' },
+  [-1]: { color: 'loss', icon: 'caret-down-fill' },
+  0: { color: 'ink2', icon: null },
 };
 
 /**
- * Ringkasan harga (frame I3): nama, harga terakhir 28, perubahan di hari bursa terakhir, jam data.
+ * Ringkasan harga seperti di web: inisial, kode dan nama saham, harga terakhir, perubahan di hari bursa terakhir, jam
+ * data.
  * Saat data lama (offline/terlambat), jam ditulis "Data 14.05 WIB" dengan warna amber (frame S4).
  *
  * @param {object} props
+ * @param {import('react').ReactNode} props.avatar
+ * @param {string} props.symbol
  * @param {string} props.name
  * @param {string|null} props.lastPrice
  * @param {{ sign: 1|-1|0, absolute: string, percent: string } | null} props.change Dari dayChange().
@@ -25,37 +28,44 @@ const CHANGE_STYLE = {
  * @param {boolean} props.isOld Data lama: harga terlambat (isPriceDelayed) atau muat ulang gagal.
  * @returns {JSX.Element}
  */
-export default function StockSummary({ name, lastPrice, change, changeDay, observedAt, isOld }) {
+export default function StockSummary({ avatar, symbol, name, lastPrice, change, changeDay, observedAt, isOld }) {
+  const { colors } = useTheme();
   const time = observedAt ? formatPriceTimeWib(observedAt) : '';
   const style = change ? CHANGE_STYLE[change.sign] : null;
   return (
     <View style={styles.wrapper}>
-      <AppText variant="small" color={colors.textSubtle} numberOfLines={1}>
-        {name}
-      </AppText>
-      <AppText variant="figure">{formatPrice(lastPrice) ?? texts.notAvailable}</AppText>
+      <View style={styles.head}>
+        {avatar}
+        <View style={styles.flex}>
+          <AppText variant="section">{symbol}</AppText>
+          <AppText variant="small" color={colors.ink2}>
+            {name}
+          </AppText>
+        </View>
+      </View>
+      <AppText variant="page">{formatPrice(lastPrice) ?? texts.notAvailable}</AppText>
       <View style={styles.changeRow}>
         {change ? (
           <View style={styles.change}>
-            {style.icon ? <Icon name={style.icon} size={14} color={style.color} /> : null}
-            <AppText variant="small" color={style.color}>
+            {style.icon ? <Icon name={style.icon} size={14} color={colors[style.color]} /> : null}
+            <AppText variant="small" color={colors[style.color]}>
               {`${change.absolute} (${change.percent})`}
             </AppText>
-            <AppText variant="small" color={colors.textSubtle}>
+            <AppText variant="small" color={colors.ink3}>
               {changeDay}
             </AppText>
           </View>
         ) : (
           <View style={styles.change}>
-            <AppText variant="small" color={colors.textSubtle}>
+            <AppText variant="small" color={colors.ink3}>
               {texts.changeNotAvailable}
             </AppText>
           </View>
         )}
         {time ? (
           <View style={styles.time}>
-            <Icon name="clock" size={12} color={isOld ? colors.amber : colors.textSubtle} />
-            <AppText variant="caption" color={isOld ? colors.amber : colors.textSubtle}>
+            <Icon name="clock" size={12} color={isOld ? colors.warning : colors.ink3} />
+            <AppText variant="caption" color={isOld ? colors.warning : colors.ink3}>
               {isOld ? texts.dataAt(time) : time}
             </AppText>
           </View>
@@ -67,10 +77,16 @@ export default function StockSummary({ name, lastPrice, change, changeDay, obser
 
 const styles = StyleSheet.create({
   wrapper: {
-    gap: space.s4,
-    paddingTop: space.s16,
-    paddingBottom: space.s8,
-    paddingHorizontal: space.s20,
+    gap: space.s8,
+  },
+  head: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.s12,
+    paddingBottom: space.s4,
+  },
+  flex: {
+    flex: 1,
   },
   changeRow: {
     flexDirection: 'row',

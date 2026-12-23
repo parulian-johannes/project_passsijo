@@ -1,8 +1,9 @@
 import { StyleSheet, View } from 'react-native';
-import { colors, space } from '../../theme';
+import { texts } from '../../i18n/texts';
+import { space, useTheme } from '../../theme';
 import { formatDayHeading, jakartaDayKey } from '../../utils/datetime';
-import { texts } from '../../utils/texts';
 import AppText from '../atoms/AppText';
+import Card from '../atoms/Card';
 import Skeleton from '../atoms/Skeleton';
 import InlineError from './InlineError';
 import TransferRow from './TransferRow';
@@ -19,6 +20,7 @@ import TransferRow from './TransferRow';
  * @returns {JSX.Element}
  */
 export default function TransferHistory({ query }) {
+  const { colors, styles } = useTheme(makeStyles);
   let body;
   if (!query.data && query.isLoading) {
     body = [0, 1].map((row) => (
@@ -31,7 +33,7 @@ export default function TransferHistory({ query }) {
     body = <InlineError title={texts.transferHistoryErrorTitle} error={query.error} onRetry={query.refetch} />;
   } else if (!query.data?.length) {
     body = (
-      <AppText variant="small" color={colors.textSubtle}>
+      <AppText variant="small" color={colors.ink3}>
         {texts.transferHistoryEmpty}
       </AppText>
     );
@@ -49,12 +51,12 @@ export default function TransferHistory({ query }) {
   }
 
   return (
-    <View style={styles.wrapper}>
+    <Card>
       <View accessibilityRole="header">
-        <AppText variant="sectionTitle">{texts.transferHistoryTitle}</AppText>
+        <AppText variant="section">{texts.transferHistoryTitle}</AppText>
       </View>
       <View>{body}</View>
-    </View>
+    </Card>
   );
 }
 
@@ -74,12 +76,7 @@ function groupByDay(transfers) {
   return groups;
 }
 
-const styles = StyleSheet.create({
-  wrapper: {
-    paddingTop: space.s20,
-    paddingHorizontal: space.s20,
-    gap: space.s8,
-  },
+const makeStyles = (colors) => StyleSheet.create({
   group: {
     paddingTop: space.s8,
   },

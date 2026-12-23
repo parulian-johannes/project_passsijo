@@ -1,8 +1,8 @@
 import { Pressable, StyleSheet, View } from 'react-native';
-import { colors, minTouchSize, radius, space } from '../../theme';
+import { texts } from '../../i18n/texts';
+import { minTouchSize, radius, space, useTheme } from '../../theme';
 import { consentLine, isRequired } from '../../utils/consents';
 import { formatDateWib } from '../../utils/datetime';
-import { texts } from '../../utils/texts';
 import AppText from '../atoms/AppText';
 import Icon from '../atoms/Icon';
 
@@ -18,6 +18,7 @@ import Icon from '../atoms/Icon';
  * @returns {JSX.Element}
  */
 export default function ConsentRow({ consent, checked, onChange, disabled = false }) {
+  const { colors, styles } = useTheme(makeStyles);
   const required = isRequired(consent);
   const title = texts.consentTitles[consent.purposeCode] ?? consent.purposeCode;
   const help = texts.consentHelp[consent.purposeCode];
@@ -32,18 +33,18 @@ export default function ConsentRow({ consent, checked, onChange, disabled = fals
       style={({ pressed }) => [styles.row, (pressed || disabled) && styles.dim]}
     >
       <View style={[styles.box, checked && styles.boxChecked]}>
-        {checked ? <Icon name="check" size={16} color={colors.onPrimary} /> : null}
+        {checked ? <Icon name="check" size={16} color={colors.panel} /> : null}
       </View>
       <View style={styles.text}>
         <View style={styles.titleRow}>
           <View style={styles.flex}>
             <AppText variant="bodyStrong">{title}</AppText>
           </View>
-          <AppText variant="caption" color={colors.textSubtle}>
+          <AppText variant="caption" color={colors.ink3}>
             {required ? texts.consentRequired : texts.consentOptional}
           </AppText>
         </View>
-        <AppText variant="small" color={colors.textMuted}>
+        <AppText variant="small" color={colors.ink2}>
           {help ? `${line} ${help}` : line}
         </AppText>
       </View>
@@ -51,7 +52,7 @@ export default function ConsentRow({ consent, checked, onChange, disabled = fals
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   /** Frame A3: kotak 24 di kiri, judul 15 tebal, label Wajib/Opsional 12 di kanan, garis antar baris. */
   row: {
     minHeight: minTouchSize,
@@ -68,13 +69,13 @@ const styles = StyleSheet.create({
     marginTop: space.s4,
     borderRadius: radius.r8 - 2,
     borderWidth: 2,
-    borderColor: colors.textMuted,
+    borderColor: colors.ink2,
     alignItems: 'center',
     justifyContent: 'center',
   },
   boxChecked: {
-    borderColor: colors.tealDark,
-    backgroundColor: colors.tealDark,
+    borderColor: colors.primary,
+    backgroundColor: colors.primary,
   },
   text: {
     flex: 1,

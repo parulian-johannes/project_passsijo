@@ -1,10 +1,13 @@
 import * as communityService from '../services/communityService';
 import { listInstruments } from '../services/instrumentService';
+import { loadPostPicture } from '../services/postPicture';
 import { useCommunityStore } from '../store/useCommunityStore';
 import { useRequest } from './useRequest';
 
 /** Satu halaman feed (frame C1). */
 export const COMMUNITY_PAGE_SIZE = 20;
+/** Postingan di kartu "Diskusi komunitas" Beranda. */
+const LATEST_COUNT = 3;
 /** Pemilih saham dan chip saham memakai satu halaman besar /instruments, supaya tidak mencari per kode. */
 const INSTRUMENT_DIRECTORY_SIZE = 100;
 
@@ -37,14 +40,49 @@ export function useFeed(scope, page, reloadKey) {
   );
 }
 
+/**
+ * Postingan terbit terbaru untuk Beranda.
+ * @param {number} reloadKey
+ */
+export function useLatestPosts(reloadKey) {
+  return useRequest(
+    async (signal) =>
+      (await communityService.getFeed({ scope: 'all', page: 1, pageSize: LATEST_COUNT }, signal)).data,
+    'feed:latest',
+    { reloadKey },
+  );
+}
+
 /** @param {number} postId @param {number} reloadKey */
 export function usePost(postId, reloadKey) {
   return useRequest((signal) => communityService.getPost(postId, signal), `post:${postId}`, { reloadKey });
 }
 
-/** Balasan, terlama dulu (frame C2). Satu halaman 50 sudah cukup untuk MVP. */
-export function useReplies(postId, reloadKey) {
-  return useRequest((signal) => communityService.getReplies(postId, {}, signal), `replies:${postId}`, { reloadKey });
+/**
+ * Satu halaman balasan, terlama dulu (frame C2).
+ * @param {number} postId
+ * @param {number|'last'} page 'last' setelah menulis balasan: yang terbaru ada di halaman terakhir.
+ * @param {number} reloadKey
+ */
+export function useReplies(postId, page, reloadKey) {
+  return useRequest((signal) => communityService.getRepliesPage(postId, page, signal), `replies:${postId}:${page}`, {
+    reloadKey,
+  });
+}
+
+/**
+ * URI file gambar sebuah postingan.
+ * @param {number} postId
+ * @param {import('../services/communityService').PostAttachment} picture
+ * @param {boolean} enabled false selama gambar belum boleh ditampilkan.
+ * @returns {ReturnType<typeof useRequest<string>>}
+ */
+export function usePostPicture(postId, picture, enabled) {
+  return useRequest(
+    (signal) => loadPostPicture(postId, picture, signal),
+    `picture:${postId}:${picture.attachmentId}`,
+    { enabled },
+  );
 }
 
 /**

@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { texts } from '../../i18n/texts';
 import { reportPost } from '../../services/communityService';
-import { colors, space } from '../../theme';
+import { space, useTheme } from '../../theme';
 import { REPORT_REASONS } from '../../utils/community';
 import { errorMessage } from '../../utils/errors';
-import { texts } from '../../utils/texts';
 import AppText from '../atoms/AppText';
 import Button from '../atoms/Button';
 import BottomSheet from './BottomSheet';
@@ -22,6 +22,7 @@ import RadioRow from './RadioRow';
  * @returns {JSX.Element}
  */
 export default function ReportSheet({ target, onClose, onReported }) {
+  const { colors } = useTheme();
   const [reasonKey, setReasonKey] = useState(null);
   const [isSending, setSending] = useState(false);
   const [error, setError] = useState(null);
@@ -70,7 +71,7 @@ export default function ReportSheet({ target, onClose, onReported }) {
         {REPORT_REASONS.map((reason) => (
           <RadioRow
             key={reason.key}
-            label={reason.label}
+            label={texts.reportReasons[reason.key]}
             selected={reason.key === reasonKey}
             onPress={() => setReasonKey(reason.key)}
             disabled={isSending}
@@ -78,7 +79,7 @@ export default function ReportSheet({ target, onClose, onReported }) {
         ))}
       </View>
       {target ? (
-        <AppText variant="caption" color={colors.textSubtle}>
+        <AppText variant="caption" color={colors.ink3}>
           {texts.reportRevisionNote(target.revisionNo)}
         </AppText>
       ) : null}

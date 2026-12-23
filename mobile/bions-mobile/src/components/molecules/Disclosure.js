@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { colors, minTouchSize, space } from '../../theme';
+import { minTouchSize, space, useTheme } from '../../theme';
 import AppText from '../atoms/AppText';
 import Icon from '../atoms/Icon';
 
@@ -14,6 +14,7 @@ import Icon from '../atoms/Icon';
  * @returns {JSX.Element}
  */
 export default function Disclosure({ title, items = [], onPress }) {
+  const { colors } = useTheme();
   const [isOpen, setOpen] = useState(false);
   return (
     <View>
@@ -24,20 +25,20 @@ export default function Disclosure({ title, items = [], onPress }) {
         style={({ pressed }) => [styles.header, pressed && styles.pressed]}
       >
         <View style={styles.flex}>
-          <AppText color={colors.link}>{title}</AppText>
+          <AppText color={colors.ink}>{title}</AppText>
         </View>
         {/* File desain tidak punya caret-up: caret-down diputar. */}
         <View style={isOpen ? styles.flipped : null}>
-          <Icon name="caret-down" size={20} color={colors.link} />
+          <Icon name="caret-down" size={20} color={colors.ink} />
         </View>
       </Pressable>
       {isOpen ? (
         <View style={styles.body}>
           {items.map((item, index) => (
             <View key={item} style={styles.item}>
-              <AppText variant="small" color={colors.textSubtle}>{`${index + 1}.`}</AppText>
+              <AppText variant="small" color={colors.ink3}>{`${index + 1}.`}</AppText>
               <View style={styles.flex}>
-                <AppText variant="small" color={colors.textMuted}>
+                <AppText variant="small" color={colors.ink2}>
                   {item}
                 </AppText>
               </View>

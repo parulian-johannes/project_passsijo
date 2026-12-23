@@ -1,22 +1,17 @@
 import { Pressable, StyleSheet, View } from 'react-native';
-import { colors, radius, space } from '../../theme';
+import { texts } from '../../i18n/texts';
+import { radius, space, useTheme } from '../../theme';
 import { formatTimeWib } from '../../utils/datetime';
 import { formatPrice, formatRupiah } from '../../utils/money';
 import { fillProgress, formatLots, OPEN_STATUSES, orderValue } from '../../utils/orders';
-import { texts } from '../../utils/texts';
 import AppText from '../atoms/AppText';
 import Icon from '../atoms/Icon';
 import OrderStatusBadge from '../atoms/OrderStatusBadge';
 import FillProgress from './FillProgress';
 
-/** Label sisi: Beli teal lembut, Jual merah lembut. Teks selalu tampil, tidak hanya warna. */
-const SIDE_TONES = {
-  BUY: { bg: colors.tealTint, fg: colors.tealDark },
-  SELL: { bg: colors.lossTint, fg: colors.loss },
-};
-
 /**
- * Kartu daftar order (frame I14). Kiri: label sisi + kode, "1 lot · limit 6.150,00", jam kirim.
+ * Kartu daftar order (frame I14). Kiri: "Beli DEMO-A" (jingga) atau "Jual DEMO-A" (hijau) seperti di web,
+ * "1 lot · limit 6.150,00", jam kirim.
  * Kanan: nilai order (limit × jumlah, BigInt) dan badge status (ikon + teks). Terisi sebagian →
  * bilah progres; Ditolak → alasan di baris merah. Order selesai memakai teks lebih redup supaya order
  * yang masih berjalan menonjol. Ditekan membuka Detail order. Tanggal ada di judul kelompok.
@@ -27,8 +22,9 @@ const SIDE_TONES = {
  * @returns {JSX.Element}
  */
 export default function OrderRow({ order, onPress }) {
+  const { colors, styles } = useTheme(makeStyles);
   const isOpen = OPEN_STATUSES.includes(order.status);
-  const side = SIDE_TONES[order.side] ?? SIDE_TONES.BUY;
+  const sideColor = order.side === 'SELL' ? colors.primaryInk : colors.orangeInk;
   const sideLabel = texts.orderSide(order.side);
   const line = texts.orderLotsLine(formatLots(order.quantity), formatPrice(order.limitPrice) ?? texts.notAvailable);
   const value = formatRupiah(orderValue(order.limitPrice, order.quantity));
@@ -39,7 +35,7 @@ export default function OrderRow({ order, onPress }) {
       ? fillProgress(order.quantity, order.filledQuantity)
       : null;
   const reason = order.status === 'REJECTED' ? texts.orderReason[order.terminalReasonCode] : null;
-  const mainColor = isOpen ? colors.text : colors.textMuted;
+  const mainColor = isOpen ? colors.ink : colors.ink2;
 
   return (
     <Pressable
@@ -51,22 +47,17 @@ export default function OrderRow({ order, onPress }) {
       <View style={styles.row}>
         <View style={styles.flex}>
           <View style={styles.titleRow}>
-            <View style={[styles.side, { backgroundColor: side.bg }]}>
-              <AppText variant="captionStrong" color={side.fg}>
-                {sideLabel}
-              </AppText>
-            </View>
-            <AppText variant="bodyStrong" color={mainColor} numberOfLines={1}>
-              {order.symbol}
+            <AppText variant="bodyStrong" color={sideColor} numberOfLines={1}>
+              {`${sideLabel} ${order.symbol}`}
             </AppText>
           </View>
-          <AppText variant="small" color={colors.textSubtle}>
+          <AppText variant="small" color={colors.ink3}>
             {line}
           </AppText>
           {time ? (
             <View style={styles.time}>
-              <Icon name="clock" size={14} color={colors.textSubtle} />
-              <AppText variant="caption" color={colors.textSubtle}>
+              <Icon name="clock" size={14} color={colors.ink3} />
+              <AppText variant="caption" color={colors.ink3}>
                 {time}
               </AppText>
             </View>
@@ -100,17 +91,15 @@ export default function OrderRow({ order, onPress }) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   card: {
     gap: space.s8,
-    padding: space.s16,
-    borderRadius: radius.r16,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
+    padding: space.s20,
+    borderRadius: radius.card,
+    backgroundColor: colors.panel,
   },
   pressed: {
-    backgroundColor: colors.canvas,
+    backgroundColor: colors.bg,
   },
   row: {
     flexDirection: 'row',
@@ -125,11 +114,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.s8,
-  },
-  side: {
-    paddingVertical: 2,
-    paddingHorizontal: space.s8,
-    borderRadius: radius.r8,
   },
   right: {
     alignItems: 'flex-end',

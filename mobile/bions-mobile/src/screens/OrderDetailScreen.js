@@ -14,15 +14,25 @@ import OrderDetailHero from '../components/molecules/OrderDetailHero';
 import Screen from '../components/molecules/Screen';
 import StaleNotice from '../components/molecules/StaleNotice';
 import Toast from '../components/molecules/Toast';
+import { useAutoRefresh } from '../hooks/useAutoRefresh';
 import { useFocusReload } from '../hooks/useFocusReload';
 import { useOrderDetail } from '../hooks/useInvestData';
+import { texts } from '../i18n/texts';
 import { confirmCancel, submitCancel } from '../services/orderCancel';
-import { colors, space } from '../theme';
+import { cardMargin, space, useTheme } from '../theme';
 import { formatDateTimeWib, formatWhenWib } from '../utils/datetime';
 import { errorMessage, orderErrorMessage, plainError } from '../utils/errors';
 import { formatPrice, formatRupiah } from '../utils/money';
-import { canCancel, fillProgress, fillTotals, formatLots, LOT_SIZE, orderHold, orderTimeline } from '../utils/orders';
-import { texts } from '../utils/texts';
+import {
+  canCancel,
+  canStillChange,
+  fillProgress,
+  fillTotals,
+  formatLots,
+  LOT_SIZE,
+  orderHold,
+  orderTimeline,
+} from '../utils/orders';
 
 /** Pemeriksaan ulang setelah batal dikirim: tiap 5 detik, paling lama 2 menit. */
 const POLL_MS = 5000;
@@ -32,13 +42,15 @@ const IDLE = { phase: 'idle', pending: null, error: null, attempts: 0 };
 
 /**
  * Detail order (frame I13) dengan batal sisa (I13b) dan pembatalan diproses (I13c).
- * Data: GET /orders/{orderId}. Batal: POST /orders/{orderId}/cancel + Idempotency-Key (guide §12.3).
+ * Data: GET /orders/{orderId}, dimuat ulang otomatis selama order belum selesai.
+ * Batal: POST /orders/{orderId}/cancel + Idempotency-Key (guide §12.3).
  * Tidak menulis "dibatalkan" dan tidak melepas dana di layar sebelum server mengonfirmasi.
  * Params: { orderId }.
  *
  * @returns {JSX.Element}
  */
 export default function OrderDetailScreen({ navigation, route }) {
+  const { colors } = useTheme();
   const { orderId } = route.params;
   const focusTick = useFocusReload();
   const [checkTick, setCheckTick] = useState(0);
@@ -51,6 +63,10 @@ export default function OrderDetailScreen({ navigation, route }) {
   const isSubmitting = useRef(false);
 
   const reload = () => setCheckTick((tick) => tick + 1);
+
+  // Pembatalan yang belum pasti punya pemeriksaan sendiri di bawah; setelah batasnya habis, yang ini melanjutkan.
+  const isCheckingCancel = cancel.phase === 'processing' && cancel.attempts < POLL_LIMIT;
+  useAutoRefresh(detail, canStillChange(order) && cancel.phase !== 'sending' && !isCheckingCancel);
 
   // Setelah server memproses batal, order tidak lagi terbuka: hentikan pemeriksaan.
   useEffect(() => {
@@ -210,7 +226,7 @@ export default function OrderDetailScreen({ navigation, route }) {
       fullWidth
       noBottomInset
       footer={footer}
-      refreshControl={<RefreshControl refreshing={false} onRefresh={reload} tintColor={colors.tealDark} />}
+      refreshControl={<RefreshControl refreshing={false} onRefresh={reload} tintColor={colors.primaryInk} />}
     >
       <View style={styles.hero}>
         <OrderDetailHero
@@ -252,12 +268,12 @@ export default function OrderDetailScreen({ navigation, route }) {
       />
 
       <BottomSheet
-        visible={isSheetOpen}
+        visible={isSheetOpen && isOpen}
         onClose={() => (cancel.phase === 'sending' ? undefined : setSheetOpen(false))}
         title={texts.cancelConfirmTitle(progress.remainingLots)}
         closeLabel={texts.cancelKeep}
       >
-        <AppText color={colors.textMuted}>{texts.cancelConfirmBody(progress.filledLots)}</AppText>
+        <AppText color={colors.ink2}>{texts.cancelConfirmBody(progress.filledLots)}</AppText>
         <Button
           variant="danger"
           title={texts.cancelConfirmYes(progress.remainingLots)}
@@ -280,11 +296,11 @@ const styles = StyleSheet.create({
   },
   hero: {
     paddingTop: space.s16,
-    paddingHorizontal: space.s20,
+    paddingHorizontal: cardMargin,
   },
   notices: {
     gap: space.s8,
     paddingTop: space.s12,
-    paddingHorizontal: space.s20,
+    paddingHorizontal: cardMargin,
   },
 });

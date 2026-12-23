@@ -2,7 +2,8 @@
 import { request } from './apiClient';
 
 /**
- * @typedef {{ userId: number, username: string, role: string, status: string, email: string|null }} User
+ * @typedef {{ userId: number, username: string, role: string, status: string, email: string|null,
+ *   emailVerified?: boolean }} User
  * @typedef {{ accessToken: string, refreshToken: string, accessTokenExpiresAt: string, user: User }} Tokens
  * @typedef {{ status: 'CODE_REQUIRED', challengeId: string, sentTo: string, expiresAt: string, attemptsLeft: number }} CodeRequired
  */

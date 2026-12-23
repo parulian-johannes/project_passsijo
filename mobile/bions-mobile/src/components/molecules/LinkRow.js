@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, View } from 'react-native';
-import { colors, space } from '../../theme';
+import { radius, space, useTheme } from '../../theme';
 import AppText from '../atoms/AppText';
 import Icon from '../atoms/Icon';
 
@@ -14,6 +14,7 @@ import Icon from '../atoms/Icon';
  * @returns {JSX.Element}
  */
 export default function LinkRow({ title, subtitle, onPress }) {
+  const { colors, styles } = useTheme(makeStyles);
   return (
     <Pressable
       onPress={onPress}
@@ -24,17 +25,17 @@ export default function LinkRow({ title, subtitle, onPress }) {
       <View style={styles.text}>
         <AppText>{title}</AppText>
         {subtitle ? (
-          <AppText variant="small" color={colors.textSubtle}>
+          <AppText variant="small" color={colors.ink3}>
             {subtitle}
           </AppText>
         ) : null}
       </View>
-      <Icon name="caret-right" size={20} color={colors.textSubtle} />
+      <Icon name="caret-right" size={20} color={colors.ink3} />
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   row: {
     minHeight: 76,
     flexDirection: 'row',
@@ -42,11 +43,10 @@ const styles = StyleSheet.create({
     gap: space.s12,
     paddingVertical: space.s16,
     paddingHorizontal: space.s20,
-    borderTopWidth: 1,
-    borderTopColor: colors.line,
+    borderRadius: radius.card,
   },
   pressed: {
-    backgroundColor: colors.canvas,
+    backgroundColor: colors.bg,
   },
   text: {
     flex: 1,

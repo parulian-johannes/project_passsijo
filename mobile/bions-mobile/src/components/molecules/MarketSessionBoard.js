@@ -1,19 +1,19 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { colors, radius, space } from '../../theme';
+import { texts } from '../../i18n/texts';
+import { radius, space, useTheme } from '../../theme';
 import { formatTimeWib } from '../../utils/datetime';
 import { formatDuration, sessionState } from '../../utils/market';
-import { texts } from '../../utils/texts';
 import AppText from '../atoms/AppText';
 import Skeleton from '../atoms/Skeleton';
 
 /** Warna titik per keadaan sesi. Keadaan selalu juga tertulis. */
 const DOT = {
-  open: colors.gain,
-  before: colors.amber,
-  break: colors.amber,
-  after: colors.textSubtle,
-  holiday: colors.textSubtle,
+  open: 'gain',
+  before: 'warning',
+  break: 'warning',
+  after: 'ink3',
+  holiday: 'ink3',
 };
 
 /**
@@ -26,6 +26,7 @@ const DOT = {
  * @returns {JSX.Element}
  */
 export default function MarketSessionBoard({ session }) {
+  const { colors, styles } = useTheme(makeStyles);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 30000);
@@ -73,12 +74,12 @@ export default function MarketSessionBoard({ session }) {
   return (
     <View style={styles.board} accessible accessibilityLabel={[title, side, caption].filter(Boolean).join(', ')}>
       <View style={styles.top}>
-        <View style={[styles.dot, { backgroundColor: DOT[state.kind] ?? colors.lineStrong }]} />
+        <View style={[styles.dot, { backgroundColor: colors[DOT[state.kind]] ?? colors.line }]} />
         <View style={styles.flex}>
           <AppText variant="sectionTitle">{title}</AppText>
         </View>
         {side ? (
-          <AppText variant="small" color={colors.textMuted}>
+          <AppText variant="small" color={colors.ink2}>
             {side}
           </AppText>
         ) : null}
@@ -96,21 +97,21 @@ export default function MarketSessionBoard({ session }) {
             <View style={{ flex: 1000 - state.progress }} />
           </View>
           <View style={styles.ends}>
-            <AppText variant="caption" color={colors.textSubtle} tabular>
+            <AppText variant="caption" color={colors.ink3} tabular>
               {opens}
             </AppText>
             {caption ? (
-              <AppText variant="captionStrong" color={state.kind === 'open' ? colors.gain : colors.amber}>
+              <AppText variant="captionStrong" color={state.kind === 'open' ? colors.gain : colors.warning}>
                 {caption}
               </AppText>
             ) : null}
-            <AppText variant="caption" color={colors.textSubtle} tabular>
+            <AppText variant="caption" color={colors.ink3} tabular>
               {closes}
             </AppText>
           </View>
         </View>
       ) : caption ? (
-        <AppText variant="small" color={colors.textMuted}>
+        <AppText variant="small" color={colors.ink2}>
           {caption}
         </AppText>
       ) : null}
@@ -118,14 +119,12 @@ export default function MarketSessionBoard({ session }) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   board: {
     gap: space.s12,
-    padding: space.s16,
-    borderRadius: radius.r16,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
+    padding: space.s20,
+    borderRadius: radius.card,
+    backgroundColor: colors.panel,
   },
   top: {
     flexDirection: 'row',
@@ -148,13 +147,13 @@ const styles = StyleSheet.create({
     height: 6,
     borderRadius: radius.pill,
     overflow: 'hidden',
-    backgroundColor: colors.sunken,
+    backgroundColor: colors.disabled,
   },
   fill: {
-    backgroundColor: colors.tealDark,
+    backgroundColor: colors.primary,
   },
   fillDone: {
-    backgroundColor: colors.lineStrong,
+    backgroundColor: colors.ink3,
   },
   ends: {
     flexDirection: 'row',

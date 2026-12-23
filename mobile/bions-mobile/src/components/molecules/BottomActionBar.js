@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, space } from '../../theme';
+import { space, useTheme } from '../../theme';
 import AppText from '../atoms/AppText';
 
 /**
@@ -13,11 +13,12 @@ import AppText from '../atoms/AppText';
  * @returns {JSX.Element}
  */
 export default function BottomActionBar({ reason, stacked = false, children }) {
+  const { colors, styles } = useTheme(makeStyles);
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.bar, { paddingBottom: insets.bottom + space.s8 }]}>
       {reason ? (
-        <AppText variant="caption" color={colors.textSubtle}>
+        <AppText variant="caption" color={colors.ink3}>
           {reason}
         </AppText>
       ) : null}
@@ -26,11 +27,11 @@ export default function BottomActionBar({ reason, stacked = false, children }) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   bar: {
     borderTopWidth: 1,
     borderTopColor: colors.line,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.panel,
     paddingTop: space.s12,
     paddingHorizontal: space.s20,
     gap: space.s12,

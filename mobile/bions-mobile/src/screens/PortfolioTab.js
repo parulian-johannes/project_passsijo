@@ -3,7 +3,8 @@ import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import Skeleton from '../components/atoms/Skeleton';
 import EmptyState from '../components/molecules/EmptyState';
 import InlineError from '../components/molecules/InlineError';
-import PortfolioDetails from '../components/molecules/PortfolioDetails';
+import InfoNote from '../components/molecules/InfoNote';
+import PageHero from '../components/molecules/PageHero';
 import PortfolioSummary from '../components/molecules/PortfolioSummary';
 import PositionRow from '../components/molecules/PositionRow';
 import SectionHeader from '../components/molecules/SectionHeader';
@@ -11,20 +12,22 @@ import StaleNotice from '../components/molecules/StaleNotice';
 import { useBalanceVisibility } from '../hooks/useBalanceVisibility';
 import { usePerformance, usePositions } from '../hooks/useInvestData';
 import { useCash } from '../hooks/useOrderData';
+import { texts } from '../i18n/texts';
 import { useAccountStore } from '../store/useAccountStore';
-import { colors, space } from '../theme';
-import { texts } from '../utils/texts';
+import { useShownAccount } from '../hooks/useShownAccount';
+import { cardMargin, space, useTheme } from '../theme';
 
 /** Jarak antarkartu saham. */
 function Gap() {
+  const { styles } = useTheme(makeStyles);
   return <View style={styles.gap} />;
 }
 
 /**
  * Bagian Portofolio di tab Investasi (frame I11). Data: GET /accounts/{id}/performance (ekuitas,
  * laba/rugi, nilai per saham), /positions (saham), /cash (kas dan daya beli). Satu sumber gagal tidak
- * mengosongkan bagian lain (guide §10.1). Imbal hasil (%) selalu "Belum tersedia" (§13.6).
- * Tampilan: ringkasan (PortfolioSummary), kartu saham (PositionRow), kas dan laba/rugi (PortfolioDetails).
+ * mengosongkan bagian lain (guide §10.1). Tampilan seperti web: panel judul, Total ekuitas dan Komposisi aset
+ * (PortfolioSummary), lalu satu kartu per saham (PositionRow) sebagai pengganti tabel "Posisi saham".
  * Semua nilai rupiah milik pengguna ikut tertutup bersama saldo Beranda; tombol matanya ada di ringkasan.
  *
  * @param {object} props
@@ -34,10 +37,9 @@ function Gap() {
  * @returns {JSX.Element}
  */
 export default function PortfolioTab({ navigation, onChangeParams, reloadKey }) {
+  const { colors, styles } = useTheme(makeStyles);
   const accountStatus = useAccountStore((s) => s.status);
   const accountId = useAccountStore((s) => s.activeAccountId);
-  const runNumber = useAccountStore((s) => s.activeRunNumber);
-  const accountLabel = useAccountStore((s) => s.accountLabel);
   const accountError = useAccountStore((s) => s.error);
   const loadAccount = useAccountStore((s) => s.load);
 
@@ -47,6 +49,7 @@ export default function PortfolioTab({ navigation, onChangeParams, reloadKey }) 
   const positions = usePositions(accountId, key);
   const cash = useCash(accountId, key);
   const { hidden, toggle } = useBalanceVisibility();
+  const shownAccount = useShownAccount();
 
   if (accountStatus === 'error') {
     return (
@@ -65,8 +68,20 @@ export default function PortfolioTab({ navigation, onChangeParams, reloadKey }) 
 
   const header = (
     <View>
-      <PortfolioSummary performance={performance} cash={cash.data} hidden={hidden} onToggleHidden={toggle} />
-      <SectionHeader title={texts.stocksTitle} meta={count > 0 ? texts.stocksCount(count) : undefined} />
+      <PageHero
+        title={texts.tabPortfolio}
+        intro={texts.heroPortfolio}
+        surface="surfaceButter"
+        account={shownAccount}
+      />
+      <PortfolioSummary
+        performance={performance}
+        cash={cash}
+        hidden={hidden}
+        onToggleHidden={toggle}
+        onMoveFunds={(direction) => navigation.navigate('Funds', { direction })}
+      />
+      <SectionHeader title={texts.positionsTitle} meta={count > 0 ? texts.stocksCount(count) : undefined} />
       {positions.data && positions.error ? (
         <View style={styles.staleGap}>
           <StaleNotice updatedAt={positions.updatedAt} error={positions.error} onRetry={positions.refetch} />
@@ -95,19 +110,16 @@ export default function PortfolioTab({ navigation, onChangeParams, reloadKey }) 
         icon="wallet"
         title={texts.positionsEmptyTitle}
         body={texts.positionsEmptyBody}
-        actionLabel={texts.shortcutMarket}
+        actionLabel={texts.exploreMarket}
         onAction={() => onChangeParams({ tab: 'market' })}
       />
     );
   }
 
   const footer = (
-    <PortfolioDetails
-      cash={cash}
-      perf={perf}
-      hidden={hidden}
-      runLine={accountStatus === 'ready' ? texts.accountLine(accountLabel, runNumber) : null}
-    />
+    <View style={styles.footer}>
+      <InfoNote text={texts.portfolioSettleNote} />
+    </View>
   );
 
   return (
@@ -143,28 +155,33 @@ export default function PortfolioTab({ navigation, onChangeParams, reloadKey }) 
             loadAccount(); // run baru bisa dimulai dari web
             setPullTick((tick) => tick + 1);
           }}
-          tintColor={colors.tealDark}
+          tintColor={colors.primaryInk}
         />
       }
     />
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   padded: {
-    padding: space.s20,
+    padding: cardMargin,
   },
   list: {
-    backgroundColor: colors.canvas,
+    backgroundColor: colors.bg,
   },
   content: {
     flexGrow: 1,
   },
+  footer: {
+    paddingTop: space.s12,
+    paddingBottom: space.s32,
+    paddingHorizontal: cardMargin,
+  },
   inset: {
-    paddingHorizontal: space.s20,
+    paddingHorizontal: cardMargin,
   },
   staleGap: {
-    paddingHorizontal: space.s20,
+    paddingHorizontal: cardMargin,
     paddingBottom: space.s12,
   },
   gap: {

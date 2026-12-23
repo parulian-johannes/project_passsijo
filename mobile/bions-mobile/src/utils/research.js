@@ -1,19 +1,10 @@
 /** Teks turunan untuk riset (frame L1, L2, H1). Tanggal dalam WIB. */
+import { texts } from '../i18n/texts';
 import { formatDateWib } from './datetime';
-import { texts } from './texts';
-
-const TYPE_LABELS = {
-  TRADING_IDEA: 'Ide trading',
-  MARKET_BRIEF: 'Ringkasan pasar',
-  COMPANY: 'Perusahaan',
-  SECTOR: 'Sektor',
-  DISCLOSURE: 'Keterbukaan informasi',
-  EDUCATION: 'Edukasi',
-};
 
 /** Label jenis riset, mis. EDUCATION → "Edukasi". Jenis baru tampil apa adanya. */
 export function researchTypeLabel(documentType) {
-  return TYPE_LABELS[documentType] ?? documentType ?? '';
+  return texts.researchTypes[documentType] ?? documentType ?? '';
 }
 
 /**
@@ -50,5 +41,5 @@ export function researchVersionLine(doc) {
 export function formatFileSize(bytes) {
   if (!Number.isInteger(bytes) || bytes < 0) return null;
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1).replace('.', ',')} MB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1).replace('.', texts.decimalMark)} MB`;
 }

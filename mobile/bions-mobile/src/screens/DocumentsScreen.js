@@ -5,7 +5,8 @@ import Button from '../components/atoms/Button';
 import Skeleton from '../components/atoms/Skeleton';
 import AppHeader from '../components/molecules/AppHeader';
 import ChipGroup from '../components/molecules/ChipGroup';
-import Divider from '../components/molecules/Divider';
+import { ListBoxBottom, ListBoxLine, ListBoxRow, ListBoxTop } from '../components/molecules/ListBox';
+import PageIntro from '../components/molecules/PageIntro';
 import DocumentRow from '../components/molecules/DocumentRow';
 import EmptyState from '../components/molecules/EmptyState';
 import InlineError from '../components/molecules/InlineError';
@@ -16,12 +17,12 @@ import StaleNotice from '../components/molecules/StaleNotice';
 import Toast from '../components/molecules/Toast';
 import { DOCUMENT_PAGE_SIZE, useAccountRuns, useDocument, useDocuments } from '../hooks/useAccountData';
 import { useFocusReload } from '../hooks/useFocusReload';
+import { texts } from '../i18n/texts';
 import { openDocumentPdf, requestStatement } from '../services/documentService';
 import { useAccountStore } from '../store/useAccountStore';
-import { colors, space } from '../theme';
+import { cardMargin, radius, space, useTheme } from '../theme';
 import { DOCUMENT_FILTERS, documentTitle, lastFinishedMonth, monthLabel, runNumberOf } from '../utils/documents';
 import { errorMessage } from '../utils/errors';
-import { texts } from '../utils/texts';
 
 /** Dokumen PENDING dicek ulang tiap 5 detik, paling banyak 12 kali (1 menit), selama layar terbuka. */
 const POLL_MS = 5000;
@@ -35,6 +36,7 @@ const POLL_MAX = 12;
  * @returns {JSX.Element}
  */
 export default function DocumentsScreen({ navigation, route }) {
+  const { colors, styles } = useTheme(makeStyles);
   const filterKey = route.params?.filter ?? 'all';
   const page = route.params?.page ?? 1;
   const focusId = route.params?.documentId ?? null;
@@ -130,25 +132,31 @@ export default function DocumentsScreen({ navigation, route }) {
     />
   );
   const listHeader = (
-    <View style={styles.top}>
-      {toast ? <Toast message={toast} onHide={() => setToast(null)} /> : null}
-      <ChipGroup
-        label={texts.docFilterLabel}
-        items={DOCUMENT_FILTERS.map((item) => ({ key: item.key, label: texts.docFilters[item.key] }))}
-        value={filterKey}
-        onChange={(next) => navigation.setParams({ filter: next, page: 1 })}
-      />
-      {data && list.error ? <StaleNotice updatedAt={list.updatedAt} error={list.error} onRetry={list.refetch} /> : null}
-      {focused.data ? (
-        <View style={styles.focused}>
-          <View style={styles.focusedLabel}>
-            <AppText variant="label" color={colors.textSubtle}>
-              {texts.docFromNotification}
-            </AppText>
+    <View>
+      <PageIntro text={texts.heroDocuments} />
+      <View style={styles.top}>
+        {toast ? <Toast message={toast} onHide={() => setToast(null)} /> : null}
+        <ChipGroup
+          label={texts.docFilterLabel}
+          items={DOCUMENT_FILTERS.map((item) => ({ key: item.key, label: texts.docFilters[item.key] }))}
+          value={filterKey}
+          onChange={(next) => navigation.setParams({ filter: next, page: 1 })}
+        />
+        {data && list.error ? (
+          <StaleNotice updatedAt={list.updatedAt} error={list.error} onRetry={list.refetch} />
+        ) : null}
+        {focused.data ? (
+          <View style={styles.focused}>
+            <View style={styles.focusedLabel}>
+              <AppText variant="label" color={colors.ink3}>
+                {texts.docFromNotification}
+              </AppText>
+            </View>
+            {renderRow(focused.data)}
           </View>
-          {renderRow(focused.data)}
-        </View>
-      ) : null}
+        ) : null}
+      </View>
+      {data?.data.length ? <ListBoxTop /> : null}
     </View>
   );
 
@@ -166,30 +174,33 @@ export default function DocumentsScreen({ navigation, route }) {
       <FlatList
         data={data?.data ?? []}
         keyExtractor={(doc) => String(doc.documentId)}
-        renderItem={({ item }) => renderRow(item)}
-        ItemSeparatorComponent={Divider}
+        renderItem={({ item }) => <ListBoxRow>{renderRow(item)}</ListBoxRow>}
+        ItemSeparatorComponent={ListBoxLine}
         ListHeaderComponent={listHeader}
         ListEmptyComponent={<View style={styles.padded}>{empty}</View>}
         ListFooterComponent={
-          <View style={styles.footer}>
-            {data ? (
-              <Pager
-                page={data.page}
-                pageSize={data.pageSize ?? DOCUMENT_PAGE_SIZE}
-                total={data.total}
-                onChange={(next) => navigation.setParams({ page: next })}
+          <View>
+            {data?.data.length ? <ListBoxBottom /> : null}
+            <View style={styles.footer}>
+              {data ? (
+                <Pager
+                  page={data.page}
+                  pageSize={data.pageSize ?? DOCUMENT_PAGE_SIZE}
+                  total={data.total}
+                  onChange={(next) => navigation.setParams({ page: next })}
+                />
+              ) : null}
+              <AppText variant="caption" color={colors.ink3}>
+                {texts.docNote}
+              </AppText>
+              {failure ? <Notice kind="error" title={texts.docStatementFailed} body={errorMessage(failure)} /> : null}
+              <Button
+                variant="secondary"
+                title={texts.docAskStatement(monthLabel(month))}
+                onPress={askStatement}
+                loading={isRequesting}
               />
-            ) : null}
-            <AppText variant="caption" color={colors.textSubtle}>
-              {texts.docNote}
-            </AppText>
-            {failure ? <Notice kind="error" title={texts.docStatementFailed} body={errorMessage(failure)} /> : null}
-            <Button
-              variant="secondary"
-              title={texts.docAskStatement(monthLabel(month))}
-              onPress={askStatement}
-              loading={isRequesting}
-            />
+            </View>
           </View>
         }
         refreshControl={
@@ -199,7 +210,7 @@ export default function DocumentsScreen({ navigation, route }) {
               polls.current = 0;
               setTick((value) => value + 1);
             }}
-            tintColor={colors.tealDark}
+            tintColor={colors.primaryInk}
           />
         }
       />
@@ -207,17 +218,17 @@ export default function DocumentsScreen({ navigation, route }) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   top: {
     paddingTop: space.s16,
-    paddingHorizontal: space.s20,
-    paddingBottom: space.s8,
+    paddingHorizontal: cardMargin,
+    paddingBottom: space.s12,
     gap: space.s12,
   },
   focused: {
-    marginHorizontal: -space.s20,
-    paddingTop: space.s8,
-    backgroundColor: colors.tealTint,
+    paddingVertical: space.s12,
+    borderRadius: radius.card,
+    backgroundColor: colors.primarySoft,
   },
   focusedLabel: {
     paddingHorizontal: space.s20,
@@ -226,7 +237,7 @@ const styles = StyleSheet.create({
     padding: space.s20,
   },
   footer: {
-    paddingTop: space.s16,
+    paddingTop: space.s8,
     paddingHorizontal: space.s20,
     paddingBottom: space.s32,
     gap: space.s16,

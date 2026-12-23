@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { colors, minTouchSize, space } from '../../theme';
-import { texts } from '../../utils/texts';
+import { texts } from '../../i18n/texts';
+import { minTouchSize, space, useTheme } from '../../theme';
 import AppText from '../atoms/AppText';
 import Icon from '../atoms/Icon';
 import BottomSheet from './BottomSheet';
@@ -13,12 +13,13 @@ import BottomSheet from './BottomSheet';
  * @returns {JSX.Element}
  */
 export default function OrderTypeField() {
+  const { colors } = useTheme();
   const [isOpen, setOpen] = useState(false);
   return (
     <>
       <View style={styles.row}>
         <View style={styles.flex}>
-          <AppText variant="caption" color={colors.textSubtle}>
+          <AppText variant="caption" color={colors.ink3}>
             {texts.orderTypeLabel}
           </AppText>
           <AppText>{texts.orderTypeValue}</AppText>
@@ -29,7 +30,7 @@ export default function OrderTypeField() {
           accessibilityLabel={texts.orderTypeInfo}
           style={({ pressed }) => [styles.infoButton, pressed && styles.pressed]}
         >
-          <Icon name="info" size={20} color={colors.link} />
+          <Icon name="info" size={20} color={colors.ink} />
         </Pressable>
       </View>
 
@@ -40,8 +41,8 @@ export default function OrderTypeField() {
         closeLabel={texts.understood}
       >
         <AppText>{texts.orderTypeBody}</AppText>
-        <AppText color={colors.textMuted}>{texts.orderTypeDetail}</AppText>
-        <AppText variant="small" color={colors.textSubtle}>
+        <AppText color={colors.ink2}>{texts.orderTypeDetail}</AppText>
+        <AppText variant="small" color={colors.ink3}>
           {texts.orderTypeOnly}
         </AppText>
       </BottomSheet>

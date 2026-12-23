@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
-import { colors, radius, space } from '../../theme';
-import { texts } from '../../utils/texts';
+import { texts } from '../../i18n/texts';
+import { radius, space, useTheme } from '../../theme';
 import AppText from '../atoms/AppText';
 import Badge from '../atoms/Badge';
 import OrderStatusBadge from '../atoms/OrderStatusBadge';
@@ -20,6 +20,7 @@ import FillProgress from './FillProgress';
  * @returns {JSX.Element}
  */
 export default function OrderDetailHero({ side, symbol, status, meta, progress, note = null }) {
+  const { colors, styles } = useTheme(makeStyles);
   const isSell = side === 'SELL';
   return (
     <View style={styles.card}>
@@ -32,7 +33,7 @@ export default function OrderDetailHero({ side, symbol, status, meta, progress, 
         </View>
         <OrderStatusBadge status={status} />
       </View>
-      <AppText variant="small" color={colors.textSubtle}>
+      <AppText variant="small" color={colors.ink3}>
         {meta}
       </AppText>
       <View style={styles.rule} />
@@ -41,12 +42,12 @@ export default function OrderDetailHero({ side, symbol, status, meta, progress, 
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   card: {
     gap: space.s8,
-    padding: space.s16,
-    borderRadius: radius.r16,
-    backgroundColor: colors.canvas,
+    padding: space.s20,
+    borderRadius: radius.card,
+    backgroundColor: colors.panel,
   },
   titleRow: {
     flexDirection: 'row',

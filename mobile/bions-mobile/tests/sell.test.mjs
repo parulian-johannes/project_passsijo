@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 process.env.EXPO_PUBLIC_API_BASE_URL = 'http://api.test';
 const { checkOrder, checkBuyOrder } = await import('../src/utils/orderValidation.js');
 const { orderIssueMessage } = await import('../src/utils/errors.js');
-const { texts } = await import('../src/utils/texts.js');
+const { texts } = await import('../src/i18n/texts.js');
 
 const base = { priceDigits: '5500', lotSize: 100, stepRules: null, limits: null };
 

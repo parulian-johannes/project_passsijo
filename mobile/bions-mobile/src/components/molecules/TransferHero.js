@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
-import { colors, radius, space } from '../../theme';
+import { texts } from '../../i18n/texts';
+import { radius, space, useTheme } from '../../theme';
 import { formatRupiah } from '../../utils/money';
-import { texts } from '../../utils/texts';
 import AppText from '../atoms/AppText';
 import Icon from '../atoms/Icon';
 
@@ -16,6 +16,7 @@ import Icon from '../atoms/Icon';
  * @returns {JSX.Element}
  */
 export default function TransferHero({ direction, amount, runNumber }) {
+  const { colors, styles } = useTheme(makeStyles);
   const isTopUp = direction === 'TOP_UP';
   const amountText = formatRupiah(amount);
 
@@ -28,9 +29,9 @@ export default function TransferHero({ direction, amount, runNumber }) {
         accessibilityLabel={texts.transferConfirmTitle(direction, amountText)}
       >
         <View style={styles.circle}>
-          <Icon name={isTopUp ? 'plus' : 'minus'} size={20} color={colors.tealDark} />
+          <Icon name={isTopUp ? 'plus' : 'minus'} size={20} color={colors.primaryInk} />
         </View>
-        <AppText variant="label" color={colors.textMuted}>
+        <AppText variant="label" color={colors.ink2}>
           {isTopUp ? texts.topUpLabel : texts.withdrawLabel}
         </AppText>
       </View>
@@ -38,19 +39,19 @@ export default function TransferHero({ direction, amount, runNumber }) {
         {amountText}
       </AppText>
       <View style={styles.rule} />
-      <AppText variant="small" color={colors.textMuted}>
+      <AppText variant="small" color={colors.ink2}>
         {texts.transferConfirmBody(direction, runNumber)}
       </AppText>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   card: {
     gap: space.s8,
-    padding: space.s16,
-    borderRadius: radius.r16,
-    backgroundColor: colors.canvas,
+    padding: space.s20,
+    borderRadius: radius.card,
+    backgroundColor: colors.panel,
   },
   titleRow: {
     flexDirection: 'row',
@@ -61,7 +62,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: radius.pill,
-    backgroundColor: colors.tealTint,
+    backgroundColor: colors.primarySoft,
     alignItems: 'center',
     justifyContent: 'center',
   },

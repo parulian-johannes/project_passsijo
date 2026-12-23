@@ -11,12 +11,12 @@ import Notice from '../components/molecules/Notice';
 import Screen from '../components/molecules/Screen';
 import StepProgress from '../components/molecules/StepProgress';
 import { useConsents } from '../hooks/useAccountData';
+import { texts } from '../i18n/texts';
 import { decideConsent } from '../services/meService';
-import { colors, space } from '../theme';
+import { space, useTheme } from '../theme';
 import { consentAction, isRequired } from '../utils/consents';
 import { errorMessage } from '../utils/errors';
 import { onboardingConsents } from '../utils/onboarding';
-import { texts } from '../utils/texts';
 
 /**
  * Langkah 1 dari 3 (frame A3): syarat dan pemberitahuan wajib, email ringkasan riset opsional (tidak dicentang
@@ -25,6 +25,7 @@ import { texts } from '../utils/texts';
  * @returns {JSX.Element}
  */
 export default function OnboardingConsentScreen({ navigation }) {
+  const { colors } = useTheme();
   const [tick, setTick] = useState(0);
   const query = useConsents(tick);
   const [checked, setChecked] = useState({});
@@ -86,7 +87,7 @@ export default function OnboardingConsentScreen({ navigation }) {
     <Screen
       title={texts.onboardingTitle}
       onBack={() => navigation.goBack()}
-      contentTop={space.s16}
+      card
       noBottomInset
       footer={
         <BottomActionBar reason={query.data && !allRequired ? texts.onboardingRequiredReason : null}>
@@ -97,7 +98,7 @@ export default function OnboardingConsentScreen({ navigation }) {
       <StepProgress step={1} total={3} />
       <View style={styles.intro}>
         <AppText variant="title">{texts.onboardingBeforeStart}</AppText>
-        <AppText color={colors.textMuted}>{texts.onboardingSimulationNote}</AppText>
+        <AppText color={colors.ink2}>{texts.onboardingSimulationNote}</AppText>
       </View>
       {failure ? <Notice kind="error" title={texts.settingsSaveFailed} body={errorMessage(failure)} /> : null}
       {body}

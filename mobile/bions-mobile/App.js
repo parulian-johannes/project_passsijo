@@ -1,7 +1,38 @@
 import { StatusBar } from 'expo-status-bar';
-import { NavigationContainer } from '@react-navigation/native';
+import { DarkTheme, DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import RootNavigator from './src/navigation/RootNavigator';
+import { usePreferencesStore } from './src/store/usePreferencesStore';
+import { ThemeProvider, useTheme } from './src/theme';
+
+// Sebelum layar pertama digambar, supaya app tidak sempat tampil dengan tema atau bahasa lain.
+usePreferencesStore.getState().restoreDisplay();
+
+/** Navigasi dan status bar mengikuti tema; `key` tidak dipakai, jadi layar dan isiannya tetap saat tema berganti. */
+function ThemedApp() {
+  const { scheme, colors } = useTheme();
+  const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
+  return (
+    <>
+      <NavigationContainer
+        theme={{
+          ...base,
+          colors: {
+            primary: colors.primaryInk,
+            background: colors.bg,
+            card: colors.panel,
+            text: colors.ink,
+            border: colors.line,
+            notification: colors.orange,
+          },
+        }}
+      >
+        <RootNavigator />
+      </NavigationContainer>
+      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+    </>
+  );
+}
 
 /**
  * Root app.
@@ -10,10 +41,9 @@ import RootNavigator from './src/navigation/RootNavigator';
 export default function App() {
   return (
     <SafeAreaProvider>
-      <NavigationContainer>
-        <RootNavigator />
-      </NavigationContainer>
-      <StatusBar style="dark" />
+      <ThemeProvider>
+        <ThemedApp />
+      </ThemeProvider>
     </SafeAreaProvider>
   );
 }

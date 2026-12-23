@@ -1,5 +1,5 @@
 /** Teks Dokumen, Bantuan, Pengaturan, Persetujuan, dan Onboarding (Tahap 18–20). Digabung ke `texts`. */
-import { runName } from './runName';
+import { runName } from '../../utils/runName';
 
 export const accountTexts = {
   loadingShort: 'Memuat...',
@@ -98,6 +98,7 @@ export const accountTexts = {
   settingsSaveFailed: 'Belum tersimpan',
   notifCategories: {
     ORDER: 'Order dan settlement',
+    SETTLEMENT: 'Settlement',
     CASH: 'Dana virtual',
     COMMUNITY: 'Komunitas',
     RESEARCH: 'Riset',

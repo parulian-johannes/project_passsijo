@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, View } from 'react-native';
-import { colors, radius, space } from '../../theme';
+import { radius, space, useTheme } from '../../theme';
 import AppText from '../atoms/AppText';
 
 /**
@@ -13,6 +13,7 @@ import AppText from '../atoms/AppText';
  * @returns {JSX.Element|null}
  */
 export default function PresetChips({ label, items, disabled = false }) {
+  const { colors, styles } = useTheme(makeStyles);
   if (items.length === 0) return null;
   return (
     <View style={styles.row} accessibilityLabel={label}>
@@ -26,7 +27,7 @@ export default function PresetChips({ label, items, disabled = false }) {
           accessibilityState={{ selected: item.isActive }}
           style={({ pressed }) => [styles.chip, item.isActive && styles.active, pressed && styles.pressed]}
         >
-          <AppText variant="label" color={item.isActive ? colors.onPrimary : colors.link}>
+          <AppText variant="label" color={item.isActive ? colors.primaryInk : colors.ink}>
             {item.label}
           </AppText>
         </Pressable>
@@ -35,7 +36,7 @@ export default function PresetChips({ label, items, disabled = false }) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   row: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -47,12 +48,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.s12,
     borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
+    borderColor: colors.ink3,
+    backgroundColor: colors.panel,
   },
   active: {
-    backgroundColor: colors.tealDark,
-    borderColor: colors.tealDark,
+    backgroundColor: colors.primarySoft,
+    borderColor: colors.primary,
   },
   pressed: {
     opacity: 0.5,

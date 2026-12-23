@@ -1,5 +1,5 @@
 import { StyleSheet, TextInput, View } from 'react-native';
-import { codeBoxHeight, colors, radius, space } from '../../theme';
+import { codeBoxHeight, radius, space, useTheme } from '../../theme';
 import AppText from '../atoms/AppText';
 
 const LENGTH = 6;
@@ -14,6 +14,7 @@ const LENGTH = 6;
  * @returns {JSX.Element}
  */
 export default function CodeInput({ value, onChangeText, accessibilityLabel }) {
+  const { styles } = useTheme(makeStyles);
   return (
     <View>
       <View style={styles.row} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
@@ -40,7 +41,7 @@ export default function CodeInput({ value, onChangeText, accessibilityLabel }) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   row: {
     flexDirection: 'row',
     gap: space.s12,
@@ -49,12 +50,12 @@ const styles = StyleSheet.create({
     flex: 1,
     minHeight: codeBoxHeight,
     borderWidth: 1,
-    borderColor: colors.lineStrong,
+    borderColor: colors.ink3,
     borderRadius: radius.r8,
     justifyContent: 'center',
   },
   active: {
-    borderColor: colors.text,
+    borderColor: colors.ink,
   },
   hidden: {
     position: 'absolute',

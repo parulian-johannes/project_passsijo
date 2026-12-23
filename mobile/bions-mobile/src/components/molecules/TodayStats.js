@@ -1,14 +1,14 @@
 import { StyleSheet, View } from 'react-native';
-import { colors, radius, space } from '../../theme';
-import { TRADING_STATUS_LABEL, priceRange } from '../../utils/market';
-import { formatPrice, toCents } from '../../utils/money';
-import { formatLots } from '../../utils/orders';
-import { texts } from '../../utils/texts';
+import { texts } from '../../i18n/texts';
+import { radius, space, useTheme } from '../../theme';
+import { priceRange } from '../../utils/market';
+import { formatInteger, formatPrice, toCents } from '../../utils/money';
 import AppText from '../atoms/AppText';
+import Card from '../atoms/Card';
 import SectionHeader from './SectionHeader';
 
 /** Warna titik status perdagangan; status tetap tertulis, tidak hanya warna. */
-const STATUS_DOT = { TRADING: colors.gain, HALTED: colors.amber, SUSPENDED: colors.loss, CLOSED: colors.textSubtle };
+const STATUS_DOT = { TRADING: 'gain', HALTED: 'warning', SUSPENDED: 'loss', CLOSED: 'ink3' };
 
 /**
  * "Statistik hari ini" (frame I3b) dalam satu kartu: rentang harian (terendah–tertinggi) dengan penanda
@@ -26,29 +26,29 @@ const STATUS_DOT = { TRADING: colors.gain, HALTED: colors.amber, SUSPENDED: colo
  * @returns {JSX.Element}
  */
 export default function TodayStats({ dayBar, dayLabel, bars, periodLabel, tradingStatus, lastPrice = null }) {
-  const statusLabel = TRADING_STATUS_LABEL[tradingStatus] ?? null;
+  const { colors, styles } = useTheme(makeStyles);
+  const statusLabel = texts.tradingStatus[tradingStatus] ?? null;
   return (
-    <View>
+    <Card flush>
       <SectionHeader title={dayLabel ? texts.statsTitleOn(dayLabel) : texts.statsTitle} />
-      <View style={styles.outer}>
-        <View style={styles.card}>
-          <DayRange low={dayBar?.low ?? null} high={dayBar?.high ?? null} last={lastPrice ?? dayBar?.close} />
-          <View style={styles.rule} />
-          <View style={styles.grid}>
-            <Cell label={texts.statOpen} value={formatPrice(dayBar?.open)} />
-            <Cell label={texts.statPrevClose} value={formatPrice(dayBar?.previousClose)} />
-            <Cell label={texts.statVolume} value={dayBar ? formatLots(dayBar.volume) : null} />
-            <Cell label={texts.statTradingStatus} value={statusLabel} dot={STATUS_DOT[tradingStatus]} />
-            <Cell label={texts.statRange(periodLabel)} value={priceRange(bars)} wide />
-          </View>
+      <View style={styles.card}>
+        <DayRange low={dayBar?.low ?? null} high={dayBar?.high ?? null} last={lastPrice ?? dayBar?.close} />
+        <View style={styles.rule} />
+        <View style={styles.grid}>
+          <Cell label={texts.statOpen} value={formatPrice(dayBar?.open)} />
+          <Cell label={texts.statPrevClose} value={formatPrice(dayBar?.previousClose)} />
+          <Cell label={texts.statVolume} value={dayBar ? formatInteger(dayBar.volume) : null} />
+          <Cell label={texts.statTradingStatus} value={statusLabel} dot={colors[STATUS_DOT[tradingStatus]]} />
+          <Cell label={texts.statRange(periodLabel)} value={priceRange(bars)} wide />
         </View>
       </View>
-    </View>
+    </Card>
   );
 }
 
 /** Bilah terendah–tertinggi hari itu; penanda harga terakhir bila ketiganya terbaca dan rentangnya > 0. */
 function DayRange({ low, high, last }) {
+  const { styles } = useTheme(makeStyles);
   const lowCents = toCents(low);
   const highCents = toCents(high);
   const lastCents = toCents(last);
@@ -76,6 +76,7 @@ function DayRange({ low, high, last }) {
 }
 
 function Cell({ label, value, dot = null, wide = false, alignRight = false }) {
+  const { colors, styles } = useTheme(makeStyles);
   const align = alignRight ? 'right' : 'left';
   return (
     <View
@@ -83,12 +84,12 @@ function Cell({ label, value, dot = null, wide = false, alignRight = false }) {
       accessible
       accessibilityLabel={`${label}: ${value ?? texts.notAvailable}`}
     >
-      <AppText variant="caption" color={colors.textSubtle} align={align}>
+      <AppText variant="caption" color={colors.ink3} align={align}>
         {label}
       </AppText>
       <View style={styles.valueRow}>
         {dot && value ? <View style={[styles.dot, { backgroundColor: dot }]} /> : null}
-        <AppText variant="valueStrong" color={value ? colors.text : colors.textSubtle} align={align} fit>
+        <AppText variant="valueStrong" color={value ? colors.ink : colors.ink3} align={align} fit>
           {value ?? texts.notAvailable}
         </AppText>
       </View>
@@ -98,18 +99,12 @@ function Cell({ label, value, dot = null, wide = false, alignRight = false }) {
 
 const MARKER = 14;
 
-const styles = StyleSheet.create({
-  outer: {
-    paddingHorizontal: space.s20,
-    paddingBottom: space.s20,
-  },
+const makeStyles = (colors) => StyleSheet.create({
   card: {
-    padding: space.s16,
     gap: space.s16,
-    borderRadius: radius.r16,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
+    paddingTop: space.s8,
+    paddingBottom: space.s20,
+    paddingHorizontal: space.s20,
   },
   range: {
     gap: space.s12,
@@ -122,12 +117,12 @@ const styles = StyleSheet.create({
     height: 6,
     marginHorizontal: MARKER / 2,
     borderRadius: radius.pill,
-    backgroundColor: colors.sunken,
+    backgroundColor: colors.disabled,
   },
   fill: {
     height: 6,
     borderRadius: radius.pill,
-    backgroundColor: colors.tealSoft,
+    backgroundColor: colors.primarySoft,
   },
   marker: {
     position: 'absolute',
@@ -137,8 +132,8 @@ const styles = StyleSheet.create({
     marginLeft: -MARKER / 2,
     borderRadius: radius.pill,
     borderWidth: 2,
-    borderColor: colors.surface,
-    backgroundColor: colors.tealDark,
+    borderColor: colors.panel,
+    backgroundColor: colors.primary,
   },
   rule: {
     height: 1,

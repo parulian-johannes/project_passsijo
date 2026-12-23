@@ -8,8 +8,6 @@ import {
   getRefreshToken,
   saveRefreshToken,
 } from '../services/secureStorage';
-import { errorMessage } from '../utils/errors';
-import { texts } from '../utils/texts';
 
 /** Refresh yang sedang berjalan: hanya boleh satu. */
 let refreshInFlight = null;
@@ -93,7 +91,7 @@ export const useAuthStore = create((set, get) => {
     });
   }
 
-  async function endSession(notice = texts.sessionExpired) {
+  async function endSession(notice = 'sessionExpired') {
     await dropLocalSession(notice);
   }
 
@@ -170,7 +168,9 @@ export const useAuthStore = create((set, get) => {
     status: 'checking',
     user: null,
     accessToken: null,
+    /** Kunci di `texts` untuk pemberitahuan di layar Masuk, supaya ikut berganti bahasa. */
     notice: null,
+    /** Galat saat memulihkan sesi; kalimatnya dibuat layar lewat errorMessage(). */
     restoreError: null,
 
     /** Saat app dibuka (guide §9.1): refresh token → refresh → GET /me. */
@@ -186,7 +186,7 @@ export const useAuthStore = create((set, get) => {
         set({ status: 'signedIn', user });
       } catch (error) {
         if (get().status === 'signedOut') return;
-        set({ status: 'restoreFailed', restoreError: errorMessage(error) });
+        set({ status: 'restoreFailed', restoreError: error });
       }
     },
 
@@ -219,7 +219,7 @@ export const useAuthStore = create((set, get) => {
       const endedAt = generation;
       const refreshToken = await dropped;
       const isRevoked = await revokeSession({ accessToken, refreshToken, rotation });
-      if (!isRevoked && endedAt === generation) set({ notice: texts.logoutUnconfirmed });
+      if (!isRevoked && endedAt === generation) set({ notice: 'logoutUnconfirmed' });
     },
   };
 });

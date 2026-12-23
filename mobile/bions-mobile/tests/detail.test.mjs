@@ -28,7 +28,7 @@ import {
   tickForPrice,
 } from '../src/utils/market.js';
 import { formatPriceTimeWib, formatShortDate, formatTimeWib } from '../src/utils/datetime.js';
-import { texts } from '../src/utils/texts.js';
+import { texts } from '../src/i18n/texts.js';
 
 test('priceChange follows (last − prevClose) ÷ prevClose × 100 with BigInt', () => {
   assert.deepEqual(priceChange('5500.00', '5350.00'), { sign: 1, absolute: '+150,00', percent: '+2,80%' });

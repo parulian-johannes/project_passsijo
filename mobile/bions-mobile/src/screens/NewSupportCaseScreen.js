@@ -7,11 +7,11 @@ import TextArea from '../components/atoms/TextArea';
 import ChipGroup from '../components/molecules/ChipGroup';
 import Notice from '../components/molecules/Notice';
 import Screen from '../components/molecules/Screen';
+import { texts } from '../i18n/texts';
 import { createCase } from '../services/supportService';
-import { colors, space } from '../theme';
+import { space, useTheme } from '../theme';
 import { errorMessage, isUncertainSend } from '../utils/errors';
 import { checkNewCase, SUPPORT_CATEGORIES } from '../utils/support';
-import { texts } from '../utils/texts';
 
 /**
  * Buka kasus baru (frame A8 "Buka kasus baru"): topik, subjek, dan pesan. Satu ketukan = satu kasus;
@@ -20,6 +20,7 @@ import { texts } from '../utils/texts';
  * @returns {JSX.Element}
  */
 export default function NewSupportCaseScreen({ navigation, route }) {
+  const { colors } = useTheme();
   const orderId = route.params?.orderId;
   const [category, setCategory] = useState(orderId ? 'TRADING' : null);
   const [subject, setSubject] = useState('');
@@ -55,8 +56,8 @@ export default function NewSupportCaseScreen({ navigation, route }) {
 
   const uncertain = failure && isUncertainSend(failure);
   return (
-    <Screen title={texts.supportNewCase} onBack={() => navigation.goBack()} contentTop={space.s20}>
-      <AppText color={colors.textMuted}>{texts.supportNewIntro}</AppText>
+    <Screen title={texts.supportNewCase} onBack={() => navigation.goBack()} card>
+      <AppText color={colors.ink2}>{texts.supportNewIntro}</AppText>
       {failure ? (
         uncertain ? (
           <Notice
@@ -70,7 +71,7 @@ export default function NewSupportCaseScreen({ navigation, route }) {
         )
       ) : null}
       <View style={styles.field}>
-        <AppText variant="small" color={colors.textMuted}>
+        <AppText variant="small" color={colors.ink2}>
           {texts.supportCategoryLabel}
         </AppText>
         <ChipGroup
@@ -102,7 +103,7 @@ export default function NewSupportCaseScreen({ navigation, route }) {
         error={issues.message}
         showLabel
       />
-      <AppText variant="caption" color={colors.textSubtle}>
+      <AppText variant="caption" color={colors.ink3}>
         {texts.supportPrivacyNote}
       </AppText>
       <Button title={texts.supportSubmit} onPress={send} loading={isSending} loadingTitle={texts.composeSending} />

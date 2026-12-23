@@ -1,4 +1,4 @@
-import { texts } from './texts';
+import { texts } from '../i18n/texts';
 
 /**
  * Kebijakan yang relevan untuk app ini. Persetujuan fitur yang tidak ada di app (wondr, AI portofolio,

@@ -1,5 +1,5 @@
+import { texts } from '../i18n/texts';
 import { formatDateTimeWib, formatDateWib } from './datetime';
-import { texts } from './texts';
 
 /** Batas karakter isi postingan/balasan di app (frame C2b/C4: "62 / 1.000 karakter"). API membolehkan 3.000. */
 export const POST_MAX_CHARS = 1000;
@@ -55,6 +55,75 @@ export function postDetailLine(post) {
   return post.edited ? texts.postEditedLong(when, post.revisionNo) : when;
 }
 
+/** Bagian postingan yang ditampilkan terpisah dari isinya, dengan urutan yang sama seperti di web. */
+const SECTIONS = ['thesis', 'evidenceText', 'riskStatement', 'investmentHorizon', 'conflictDisclosure'];
+
+/**
+ * Tesis, bukti, risiko, jangka waktu, dan kepentingan penulis yang diisi.
+ * @param {{ content: import('../services/communityService').PostContent }} post
+ * @returns {Array<{ key: string, label: string, text: string }>}
+ */
+export function postSections(post) {
+  return SECTIONS.filter((key) => post.content[key]).map((key) => ({
+    key,
+    label: texts.postSection[key],
+    text: post.content[key],
+  }));
+}
+
+/**
+ * Label postingan bersponsor. Selalu ditampilkan bila ada, juga di Beranda.
+ * @param {{ sponsorship?: { sponsored: boolean, sponsorName: string|null } }} post
+ * @returns {string|null}
+ */
+export function sponsorLabel(post) {
+  if (!post.sponsorship?.sponsored) return null;
+  return post.sponsorship.sponsorName ? texts.postSponsoredBy(post.sponsorship.sponsorName) : texts.postSponsored;
+}
+
+/** Label penulis resmi atau analis; null untuk anggota biasa. */
+export function authorBadge(post) {
+  return texts.postAuthorBadge[post.author.badge] ?? null;
+}
+
+/**
+ * Gambar yang ditampilkan (paling banyak satu, seperti di web) dan jumlah lampiran lainnya.
+ * @param {{ attachments?: import('../services/communityService').PostAttachment[] }} post
+ * @returns {{ picture: import('../services/communityService').PostAttachment|null, otherFiles: number }}
+ */
+export function postFiles(post) {
+  const files = (post.attachments ?? []).filter((file) => file.status !== 'DELETED');
+  const picture = files.find((file) => file.type?.startsWith('image/')) ?? null;
+  return { picture, otherFiles: files.length - (picture ? 1 : 0) };
+}
+
+/**
+ * Keadaan gambar. Hanya penulisnya yang pernah melihat 'scanning' dan 'refused'.
+ * @param {{ status?: string }} picture
+ * @returns {'ready'|'scanning'|'refused'}
+ */
+export function pictureState(picture) {
+  if (picture.status === undefined || picture.status === 'CLEAN') return 'ready';
+  return picture.status === 'PENDING' ? 'scanning' : 'refused';
+}
+
+/** Baris penulis untuk pembaca layar: nama, label, waktu, dan sponsor. */
+export function authorSpokenLabel(post, name, when) {
+  return [name, authorBadge(post), when, sponsorLabel(post)].filter(Boolean).join(', ');
+}
+
+/**
+ * Isi postingan untuk pembaca layar: di feed seluruh isi kartu adalah satu tombol, di bawah baris penulis.
+ * @param {import('../services/communityService').CommunityPost} post
+ */
+export function postSpokenLabel(post) {
+  const sections = postSections(post).map((section) => `${section.label}: ${section.text}`);
+  return [post.content.title, post.content.body, ...sections]
+    .filter(Boolean)
+    .map((part) => (/[.!?]$/.test(part) ? part : `${part}.`))
+    .join(' ');
+}
+
 /** Label tombol suka: "Suka (12)" atau "Disukai (8)" bila saya sudah menyukai. */
 export function likeLabel(post) {
   const count = post.reactions?.LIKE ?? 0;
@@ -63,15 +132,16 @@ export function likeLabel(post) {
 
 /**
  * Alasan laporan (frame C3). Empat pertama sesuai desain; "Membagikan data pribadi" tidak punya kode
- * sendiri di API, jadi dikirim sebagai OTHER dengan keterangan.
+ * sendiri di API, jadi dikirim sebagai OTHER dengan keterangan. `detail` dibaca moderator, jadi tetap Indonesia.
+ * Labelnya di `texts.reportReasons`.
  */
 export const REPORT_REASONS = [
-  { key: 'spam', code: 'SPAM', label: 'Spam atau iklan' },
-  { key: 'profit', code: 'GUARANTEED_PROFIT', label: 'Menjanjikan untung pasti' },
-  { key: 'abuse', code: 'ABUSE', label: 'Menyerang pribadi' },
-  { key: 'privacy', code: 'OTHER', label: 'Membagikan data pribadi', detail: 'Membagikan data pribadi' },
-  { key: 'misleading', code: 'MISLEADING', label: 'Informasi menyesatkan' },
-  { key: 'manipulation', code: 'MANIPULATION', label: 'Ajakan menggoreng saham' },
+  { key: 'spam', code: 'SPAM' },
+  { key: 'profit', code: 'GUARANTEED_PROFIT' },
+  { key: 'abuse', code: 'ABUSE' },
+  { key: 'privacy', code: 'OTHER', detail: 'Membagikan data pribadi' },
+  { key: 'misleading', code: 'MISLEADING' },
+  { key: 'manipulation', code: 'MANIPULATION' },
 ];
 
 /**

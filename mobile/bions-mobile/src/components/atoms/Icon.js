@@ -1,5 +1,5 @@
 import Svg, { Path } from 'react-native-svg';
-import { colors } from '../../theme';
+import { useTheme } from '../../theme';
 import { iconPaths } from './iconPaths';
 
 /**
@@ -10,15 +10,16 @@ import { iconPaths } from './iconPaths';
  * @param {object} props
  * @param {keyof typeof iconPaths} props.name
  * @param {number} [props.size=24] Ukuran gambar sesuai FigCraft.
- * @param {string} [props.color=colors.text]
+ * @param {string} [props.color] Warna dari useTheme(). Default: `ink`.
  * @returns {JSX.Element | null}
  */
-export default function Icon({ name, size = 24, color = colors.text }) {
+export default function Icon({ name, size = 24, color }) {
+  const { colors } = useTheme();
   const icon = iconPaths[name];
   if (!icon) return null;
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" accessible={false} importantForAccessibility="no">
-      <Path d={icon.d} fill={color} fillRule={icon.evenOdd ? 'evenodd' : 'nonzero'} />
+      <Path d={icon.d} fill={color ?? colors.ink} fillRule={icon.evenOdd ? 'evenodd' : 'nonzero'} />
     </Svg>
   );
 }

@@ -1,4 +1,4 @@
-import { texts } from './texts';
+import { texts } from '../i18n/texts';
 
 /** PASSWORD_MIN_LENGTH bawaan backend (OpenAPI /auth/register: minimal 15 karakter, maksimal 72 byte). */
 export const PASSWORD_MIN = 15;

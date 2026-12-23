@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
-import { colors, radius, space } from '../../theme';
+import { texts } from '../../i18n/texts';
+import { radius, space, useTheme } from '../../theme';
 import { HIDDEN_MONEY } from '../../utils/money';
-import { texts } from '../../utils/texts';
 import AppText from '../atoms/AppText';
 import Skeleton from '../atoms/Skeleton';
 
@@ -15,11 +15,12 @@ import Skeleton from '../atoms/Skeleton';
  * @returns {JSX.Element}
  */
 export default function DetailCard({ title = null, children }) {
+  const { colors, styles } = useTheme(makeStyles);
   return (
     <View style={styles.section}>
       {title ? (
         <View accessibilityRole="header" style={styles.title}>
-          <AppText variant="label" color={colors.textMuted}>
+          <AppText variant="label" color={colors.ink2}>
             {title}
           </AppText>
         </View>
@@ -49,8 +50,9 @@ export function DetailRow({
   pending = false,
   divided = false,
   hidden = false,
-  color = colors.text,
+  color,
 }) {
+  const { colors, styles } = useTheme(makeStyles);
   return (
     <View
       style={[styles.row, divided && styles.divided]}
@@ -58,13 +60,13 @@ export function DetailRow({
       accessibilityLabel={`${label}: ${hidden ? texts.balanceHidden : (value ?? texts.notAvailable)}`}
     >
       <View style={styles.label}>
-        <AppText color={colors.textSubtle}>{label}</AppText>
+        <AppText color={colors.ink3}>{label}</AppText>
       </View>
       {pending ? (
         <Skeleton width={112} height={16} />
       ) : (
         <View style={styles.value}>
-          <AppText variant={strong ? 'bodyStrong' : 'body'} align="right" color={value ? color : colors.textSubtle}>
+          <AppText variant={strong ? 'bodyStrong' : 'body'} align="right" color={value ? color : colors.ink3}>
             {hidden ? HIDDEN_MONEY : (value ?? texts.notAvailable)}
           </AppText>
         </View>
@@ -73,7 +75,7 @@ export function DetailRow({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   section: {
     gap: space.s8,
   },
@@ -81,12 +83,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.s4,
   },
   card: {
-    paddingHorizontal: space.s16,
-    paddingVertical: space.s4,
-    borderRadius: radius.r16,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
+    paddingHorizontal: space.s20,
+    paddingVertical: space.s8,
+    borderRadius: radius.card,
+    backgroundColor: colors.panel,
   },
   row: {
     minHeight: 44,

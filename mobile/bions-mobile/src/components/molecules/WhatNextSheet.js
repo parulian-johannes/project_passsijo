@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
-import { colors, space } from '../../theme';
-import { texts } from '../../utils/texts';
+import { texts } from '../../i18n/texts';
+import { space, useTheme } from '../../theme';
 import AppText from '../atoms/AppText';
 import Icon from '../atoms/Icon';
 import BottomSheet from './BottomSheet';
@@ -18,15 +18,16 @@ const STEP_ICONS = ['paper-plane-right', 'check-circle', 'calendar-blank'];
  * @returns {JSX.Element}
  */
 export default function WhatNextSheet({ visible, onClose, steps }) {
+  const { colors } = useTheme();
   return (
     <BottomSheet visible={visible} onClose={onClose} title={texts.whatNextSheetTitle}>
       <View style={styles.list}>
         {steps.map((step, index) => (
           <View key={step.text} style={styles.step} accessible accessibilityLabel={`${step.text} ${step.when}`}>
-            <Icon name={STEP_ICONS[index] ?? 'check-circle'} size={20} color={colors.text} />
+            <Icon name={STEP_ICONS[index] ?? 'check-circle'} size={20} color={colors.ink} />
             <View style={styles.text}>
               <AppText>{step.text}</AppText>
-              <AppText variant="caption" color={colors.textSubtle}>
+              <AppText variant="caption" color={colors.ink3}>
                 {step.when}
               </AppText>
             </View>

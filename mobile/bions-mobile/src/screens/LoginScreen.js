@@ -1,23 +1,25 @@
 import { useEffect, useRef, useState } from 'react';
-import { Image, Platform, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import AppText from '../components/atoms/AppText';
 import Button from '../components/atoms/Button';
+import Card from '../components/atoms/Card';
 import Input from '../components/atoms/Input';
+import Logo from '../components/atoms/Logo';
+import DisplaySwitcher from '../components/molecules/DisplaySwitcher';
 import Screen from '../components/molecules/Screen';
+import { texts } from '../i18n/texts';
 import { useAuthStore } from '../store/useAuthStore';
-import { colors } from '../theme';
+import { cardMargin, space, useTheme } from '../theme';
 import { errorMessage } from '../utils/errors';
-import { texts } from '../utils/texts';
-
-const logoFull = require('../../assets/bions-logo-full.png');
-
 
 /**
- * Frame A1. Backend memakai nama pengguna, bukan email seperti di desain.
+ * Masuk, dengan logo, pilihan bahasa dan tema, dan formulir di dalam kartu seperti di web. Backend memakai nama
+ * pengguna, bukan email seperti di desain.
  * "Belum punya akun? Daftar" membuka pendaftaran (Tahap 20, fase 2 atas permintaan pemilik).
  * @returns {JSX.Element}
  */
 export default function LoginScreen({ navigation, route }) {
+  const { colors } = useTheme();
   const needsNewCode = route.params?.reason === 'newCode';
   const login = useAuthStore((s) => s.login);
   const notice = useAuthStore((s) => s.notice);
@@ -53,52 +55,71 @@ export default function LoginScreen({ navigation, route }) {
   }
 
   return (
-    <Screen>
-      <Image
-        source={logoFull}
-        style={{ width: 112, height: 44 }}
-        resizeMode="contain"
-        accessibilityLabel={texts.appName}
-      />
-      <AppText variant="title">{texts.loginTitle}</AppText>
-      <AppText color={colors.textMuted}>{texts.loginSubtitle}</AppText>
-      {needsNewCode ? (
-        <View accessibilityRole="alert">
-          <AppText color={colors.textMuted}>{texts.newCodeHint}</AppText>
-        </View>
-      ) : null}
-      {notice ? (
-        <View accessibilityRole="alert">
-          <AppText color={colors.amber}>{notice}</AppText>
-        </View>
-      ) : null}
-      <Input
-        label={texts.username}
-        value={username}
-        onChangeText={setUsername}
-        autoCapitalize="none"
-        editable={!isSubmitting}
-      />
-      <Input
-        label={texts.password}
-        value={password}
-        onChangeText={setPassword}
-        secureTextEntry
-        autoCapitalize="none"
-        editable={!isSubmitting}
-        onSubmitEditing={handleSubmit}
-        error={error}
-      />
-      <Button title={texts.loginButton} onPress={handleSubmit} disabled={!canSubmit} loading={isSubmitting} />
-      <Button
-        variant="link"
-        title={texts.registerLink}
-        onPress={() => navigation.navigate('Register')}
-        disabled={isSubmitting}
-      />
-      <AppText variant="small" color={colors.textSubtle}>
-        {texts.noRecovery}
-      </AppText>
+    <Screen fullWidth>
+      <View style={styles.top}>
+        <Logo height={36} />
+        <DisplaySwitcher />
+      </View>
+      <View style={styles.form}>
+        <Card>
+          <View accessibilityRole="header">
+            <AppText variant="section">{texts.loginTitle}</AppText>
+          </View>
+          <AppText color={colors.ink2}>{texts.loginSubtitle}</AppText>
+          {needsNewCode ? (
+            <View accessibilityRole="alert">
+              <AppText color={colors.ink2}>{texts.newCodeHint}</AppText>
+            </View>
+          ) : null}
+          {notice ? (
+            <View accessibilityRole="alert">
+              <AppText color={colors.warning}>{texts[notice]}</AppText>
+            </View>
+          ) : null}
+          <Input
+            label={texts.username}
+            value={username}
+            onChangeText={setUsername}
+            autoCapitalize="none"
+            editable={!isSubmitting}
+          />
+          <Input
+            label={texts.password}
+            value={password}
+            onChangeText={setPassword}
+            secureTextEntry
+            autoCapitalize="none"
+            editable={!isSubmitting}
+            onSubmitEditing={handleSubmit}
+            error={error}
+          />
+          <Button title={texts.loginButton} onPress={handleSubmit} disabled={!canSubmit} loading={isSubmitting} />
+          <Button
+            variant="link"
+            title={texts.registerLink}
+            onPress={() => navigation.navigate('Register')}
+            disabled={isSubmitting}
+          />
+          <AppText variant="small" color={colors.ink3}>
+            {texts.noRecovery}
+          </AppText>
+        </Card>
+      </View>
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  top: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: space.s12,
+    paddingLeft: space.s20,
+    paddingRight: space.s8,
+  },
+  form: {
+    paddingTop: space.s12,
+    paddingHorizontal: cardMargin,
+  },
+});

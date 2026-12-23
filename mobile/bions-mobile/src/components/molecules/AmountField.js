@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
-import { colors, fontFamily, radius, space, typeScale } from '../../theme';
+import { radius, space, textStyle, useTheme } from '../../theme';
 import { formatPrice } from '../../utils/money';
 import AppText from '../atoms/AppText';
 import Icon from '../atoms/Icon';
@@ -37,10 +37,11 @@ export default function AmountField({
   error,
   editable = true,
 }) {
+  const { colors, styles, textScale } = useTheme(makeStyles);
   const [isFocused, setFocused] = useState(false);
-  let borderColor = colors.canvas;
+  let borderColor = colors.line;
   if (error) borderColor = colors.loss;
-  else if (isFocused) borderColor = colors.tealLine;
+  else if (isFocused) borderColor = colors.primary;
   const shown = value ? formatPrice(`${value}.00`, { cents: false }) : '';
 
   return (
@@ -48,13 +49,13 @@ export default function AmountField({
       <View style={styles.labelRow}>
         <AppText variant="label">{label}</AppText>
         {aside ? (
-          <AppText variant="caption" color={colors.textSubtle} align="right">
+          <AppText variant="caption" color={colors.ink3} align="right">
             {aside}
           </AppText>
         ) : null}
       </View>
       <View style={[styles.box, { borderColor }]}>
-        <AppText variant="heading" color={colors.textMuted}>
+        <AppText variant="heading" color={colors.ink2}>
           Rp
         </AppText>
         <TextInput
@@ -65,10 +66,10 @@ export default function AmountField({
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           placeholder="0"
-          placeholderTextColor={colors.textSubtle}
+          placeholderTextColor={colors.ink3}
           accessibilityLabel={label}
           accessibilityHint={error ?? help ?? undefined}
-          style={styles.input}
+          style={[textStyle('title', textScale), styles.input]}
         />
       </View>
       <PresetChips label={presetsLabel} items={presets} disabled={!editable} />
@@ -82,7 +83,7 @@ export default function AmountField({
           </View>
         </View>
       ) : help ? (
-        <AppText variant="caption" color={colors.textSubtle}>
+        <AppText variant="caption" color={colors.ink3}>
           {help}
         </AppText>
       ) : null}
@@ -90,7 +91,7 @@ export default function AmountField({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   wrapper: {
     gap: space.s8,
   },
@@ -108,16 +109,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.s16,
     borderWidth: 1.5,
     borderRadius: radius.r12,
-    backgroundColor: colors.canvas,
+    backgroundColor: colors.bg,
   },
   input: {
     flex: 1,
     minHeight: BOX_HEIGHT - 4,
     padding: 0,
-    color: colors.text,
-    fontFamily,
-    fontSize: typeScale.title.fontSize + 2,
-    fontWeight: typeScale.title.fontWeight,
+    color: colors.ink,
   },
   message: {
     flexDirection: 'row',

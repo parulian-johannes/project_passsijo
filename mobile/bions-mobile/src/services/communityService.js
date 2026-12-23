@@ -11,15 +11,26 @@ import { request } from './apiClient';
 
 /**
  * @typedef {{ handle: string, displayName: string, badge?: string }} PostAuthor
- * @typedef {{ title: string|null, body: string, conflictDisclosure: string }} PostContent
+ * @typedef {{ title?: string|null, body: string, thesis?: string|null, evidenceText?: string|null,
+ *   riskStatement?: string|null, investmentHorizon?: string|null, conflictDisclosure: string }} PostContent
+ * @typedef {{ attachmentId: number, type: string, sizeBytes: number|null,
+ *   status?: 'PENDING'|'CLEAN'|'BLOCKED'|'FAILED'|'DELETED' }} PostAttachment `status` hanya dikirim ke penulisnya;
+ *   orang lain hanya menerima lampiran CLEAN.
+ * @typedef {{ relationship: 'SUPPORTS'|'DISCUSSES'|'DISPUTES', available: boolean, documentId?: number,
+ *   versionNo?: number, title?: string }} ResearchLink
  * @typedef {{ postId: number, parentPostId: number|null, status: 'PUBLISHED'|'HELD_FOR_REVIEW'|'HIDDEN'|'REMOVED',
  *   author: PostAuthor, isMine: boolean, revisionNo: number, edited: boolean, publishedAt: string|null,
  *   updatedAt: string, content: PostContent, symbols: string[], topics: Array<{ slug: string, name: string }>,
+ *   sponsorship?: { sponsored: boolean, sponsorName: string|null }, attachments?: PostAttachment[],
+ *   researchLinks?: ResearchLink[],
  *   replyCount: number, reactions: { LIKE: number, USEFUL: number }, myReaction: 'LIKE'|'USEFUL'|null,
  *   moderation?: { action: string, reason: string } | null }} CommunityPost
  * @typedef {{ data: CommunityPost[], page: number, pageSize: number, total: number }} PostPage
  * @typedef {{ handle: string, displayName: string, bio: string|null, badge: string }} MyProfile
  * @typedef {{ handle: string, following: boolean, followedBy: boolean, blocking: boolean }} Relation
+ * @typedef {{ handle: string, displayName: string, bio: string|null, badge: string, coverCode?: string|null,
+ *   joinedAt: string, stats: { followers: number, following: number, posts: number }, isMe: boolean,
+ *   relation: Relation|null }} PublicProfile `relation` null untuk profil saya, atau bila saya belum punya profil.
  */
 
 /**
@@ -36,10 +47,40 @@ export function getPost(postId, signal) {
   return request(`/posts/${postId}`, { signal });
 }
 
+/**
+ * Isi gambar sebuah postingan. Butuh token, jadi diunduh lewat apiClient, bukan langsung oleh komponen Image.
+ *
+ * @param {number} postId
+ * @param {PostAttachment} picture
+ * @param {AbortSignal} [signal]
+ * @returns {Promise<{ bytes: Uint8Array, headers: Headers }>}
+ */
+export function downloadPostPicture(postId, picture, signal) {
+  return request(`/posts/${postId}/attachments/${picture.attachmentId}`, {
+    signal,
+    binary: picture.type,
+    timeoutMs: 60000,
+  });
+}
+
 /** @returns {Promise<PostPage>} Balasan terlama dulu; termasuk balasan saya dalam status apa pun. */
-export function getReplies(postId, { page = 1, pageSize = 50 } = {}, signal) {
+export function getReplies(postId, { page = 1, pageSize = 10 } = {}, signal) {
   const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
   return request(`/posts/${postId}/replies?${params}`, { signal });
+}
+
+/**
+ * Satu halaman balasan yang pasti ada: 'last' dan halaman yang sudah lewat (balasan dihapus) menjadi halaman terakhir.
+ * @param {number} postId
+ * @param {number|'last'} page
+ * @returns {Promise<PostPage>}
+ */
+export async function getRepliesPage(postId, page, signal) {
+  const asked = page === 'last' ? 1 : page;
+  const result = await getReplies(postId, { page: asked }, signal);
+  const last = Math.max(1, Math.ceil(result.total / result.pageSize));
+  if (page === 'last' ? last === 1 : asked <= last) return result;
+  return getReplies(postId, { page: last }, signal);
 }
 
 /**
@@ -97,12 +138,27 @@ export function saveMyProfile(profile, signal) {
   return request('/me/profile', { method: 'PUT', body: profile, signal });
 }
 
-/** @returns {Promise<{ handle: string, displayName: string, relation: Relation|null, isMe: boolean }>} */
+/** @returns {Promise<PublicProfile>} 404 PROFILE_NOT_FOUND juga bila pemiliknya sudah mengganti handle. */
 export function getProfile(handle, signal) {
   return request(`/profiles/${encodeURIComponent(handle)}`, { signal });
+}
+
+/**
+ * @param {string} handle
+ * @param {{ page?: number, pageSize?: number }} query
+ * @returns {Promise<PostPage>} Postingan terbit, terbaru dulu. Kosong bila salah satu memblokir yang lain.
+ */
+export function getProfilePosts(handle, { page = 1, pageSize = 10 } = {}, signal) {
+  const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
+  return request(`/profiles/${encodeURIComponent(handle)}/posts?${params}`, { signal });
 }
 
 /** @returns {Promise<Relation>} Ikuti (PUT) atau berhenti mengikuti (DELETE); keduanya aman diulang. */
 export function setFollow(handle, follow, signal) {
   return request(`/profiles/${encodeURIComponent(handle)}/follow`, { method: follow ? 'PUT' : 'DELETE', signal });
+}
+
+/** @returns {Promise<Relation>} Blokir (PUT, mengakhiri saling mengikuti) atau buka blokir (DELETE); aman diulang. */
+export function setBlock(handle, block, signal) {
+  return request(`/profiles/${encodeURIComponent(handle)}/block`, { method: block ? 'PUT' : 'DELETE', signal });
 }

@@ -80,6 +80,9 @@ Tab aktif hanya **Beranda** dan **Investasi** (guide §6.1). Riset, Komunitas, d
 | 20 | Onboarding | A3, A4, A5 + Daftar | Selesai (18 Des), belum dites di HP dan belum dites ke backend asli. Daftar akun dari Login; persetujuan → profil risiko satu pertanyaan per layar → akun simulasi siap (Idempotency-Key). Dibuka dari Beranda/Profil bila belum punya akun. |
 | 21 | Tes dan catatan | — | Selesai (18 Des) kecuali commit. 102 tes `node:test` di `tests/` (`npm test`), tanpa `jest-expo`; `expo` diperbarui ke 58.1.4; `expo-doctor` 20/20. Commit masuk lewat PR #31. |
 | 22 | Uji alur penuh | — | Belum. Daftar uji ada di `docs/UJI-ALUR.md`; butuh HP + backend + worker jalan. |
+| 23 | Tampilan selaras dengan web, dua bahasa, tema terang/gelap | Halaman nasabah di web | Selesai (23 Des), belum dites di HP dan belum dites ke backend asli. Sudah dibandingkan dengan web di browser memakai server tiruan. |
+| 24 | Lima kekurangan dibanding web: isi postingan, balasan, pembaruan order, daftar pantauan, tombol mata password | Halaman nasabah di web | Selesai (23 Des), belum dites di HP dan belum dites ke backend asli. Sudah dicek di browser memakai server tiruan. |
+| 25 | Halaman profil komunitas | Halaman profil di web | Selesai (23 Des), belum dites di HP dan belum dites ke backend asli. Sudah dicek di browser memakai server tiruan. |
 
 ## 6. Tahapan berikutnya
 
@@ -302,6 +305,33 @@ FlatList untuk daftar, tidak ada hex di luar `theme/`. Endpoint di bawah sudah a
 4. Pastikan tidak ada layar merah (red box) atau `console.error`.
 5. Pastikan backend **dan** worker jalan sebelum demo.
 
+### Tahap 23 — Tampilan selaras dengan web
+
+**Acuan:** halaman nasabah di `frontend/`, `frontend/docs/decisions/0006-theme-and-language.md`, guide v1.3 §5.2, §5.3, §9.1.
+
+1. **Warna dan tema.** `src/theme/colors.js` berisi palet terang dan gelap dengan nilai yang sama dengan token web. Komponen mengambil warna dan style lewat `useTheme(makeStyles)`; jangan menulis hex di komponen. Pilihan: Terang, Gelap, Perangkat (bawaan: Perangkat).
+2. **Bahasa.** Teks ada di `src/i18n/id/` dan `src/i18n/en/` dengan kunci yang sama; dibaca lewat `texts` di dalam komponen atau fungsi, tidak disalin ke konstanta tingkat modul. Bawaan: Indonesia. Harga dan uang tetap ditulis gaya Indonesia (`5.500,50`) di kedua bahasa, seperti di web. Isi dari server (judul riset, notifikasi, postingan) tidak diterjemahkan.
+3. **Menyimpan pilihan.** Tema, bahasa, dan ukuran teks disimpan di akun (`PUT /me/preferences`), jadi ikut ke HP lain. Web belum membacanya; di sana pilihan masih disimpan per browser (ADR 0006). Salinannya ada di HP untuk layar sebelum masuk. Bila server menolak, tampilan kembali ke pilihan semula dan pengguna diberi tahu. Pilihan di layar Masuk disimpan ke akun yang masuk berikutnya.
+4. **Susunan layar.** Panel judul berwarna per halaman, satu kartu per bagian, tombol kapsul, Beranda dengan bagian yang sama seperti web, dan grafik harga lilin/garis dengan volume.
+5. **Tes.** `tests/theme.test.mjs` (nilai sama dengan web, kontras kedua tema), `tests/i18n.test.mjs` (kunci sama, semua teks yang dipakai ada), `tests/preferences.test.mjs`, `tests/chart.test.mjs`.
+
+### Tahap 24 — Lima kekurangan dibanding web
+
+1. **Isi postingan.** Kartu postingan menampilkan label "Disponsori oleh …" dan "Analis disetujui", judul, tesis, bukti, risiko, jangka waktu, kepentingan penulis, riset yang dirujuk, topik, dan gambar. Gambar diunduh dengan token ke cache app (`services/postPicture.js`). Beranda ikut menampilkan label bersponsor dan judul.
+2. **Balasan.** Sepuluh per halaman, dengan Suka dan Laporkan. Setelah menulis balasan, halaman terakhir yang dibuka.
+3. **Pembaruan order.** Daftar dan Detail order dimuat ulang tiap 5 detik selama ada order yang belum selesai (`hooks/useAutoRefresh.js`). Berhenti saat layar lain di depan atau app di latar belakang; setelah gagal, jedanya makin panjang sampai 40 detik.
+4. **Daftar pantauan.** Semua daftar bisa dibuka di Pasar → Pantauan saya; pita di Beranda berisi saham dari semua daftar. Aturan bintang sama dengan web (`utils/watchlists.js`). Membuat atau mengganti nama daftar masih hanya di web.
+5. **Password.** Tombol mata di Masuk dan Daftar.
+
+### Tahap 25 — Halaman profil komunitas
+
+**Endpoint:** `GET /profiles/{handle}`, `GET /profiles/{handle}/posts`, `PUT|DELETE /profiles/{handle}/follow`, `PUT|DELETE /profiles/{handle}/block`.
+
+1. **Isi.** Sampul, inisial, nama, handle, label, tanggal bergabung, bio, jumlah pengikut/mengikuti/postingan, lalu postingan terbit sepuluh per halaman (`screens/PublicProfileScreen.js`).
+2. **Cara membuka.** Ketuk baris penulis di feed atau Detail postingan, ketuk avatar di balasan, atau tab Profil → Lihat profil.
+3. **Blokir.** Meminta konfirmasi. Postingan orang itu langsung disembunyikan; membuka blokir memuatnya lagi, tetapi tidak mengembalikan saling mengikuti.
+4. **Sampul.** Dipilih dari handle dengan hitungan yang sama seperti web (`utils/profile.js`), atau dari `coverCode` bila server mengirimnya.
+
 ## 7. Definition of Done per tahap (guide §17.2)
 
 - [ ] Sesuai desain (token, jarak) kecuali konflik di §4.
@@ -342,6 +372,8 @@ FlatList untuk daftar, tidak ada hex di luar `theme/`. Endpoint di bawah sudah a
 | 9 | Trading idea di Detail riset? | **Diputuskan 17 Des 2026:** disembunyikan; hanya "Saham di tulisan ini" dengan tombol buka halaman saham. |
 | 7 | Persen harian di daftar dan kartu indeks di Pasar (desain) vs guide? | **Diputuskan 22 Des 2026:** persen harian tampil di daftar Pasar; kartu indeks tetap tidak ditampilkan. |
 | 8 | "Mulai run baru" dan tombol "Ikuti"? | "Ikuti" **selesai** (endpoint ada). "Mulai run baru" masih menunggu pemilik. |
+| 10 | Nilai warna gelap: guide v1.3 §5.2 atau web? | Keduanya berbeda. App memakai nilai web supaya kedua produk terlihat sama; guide belum diperbarui. |
+| 11 | Web memakai tema dan bahasa dari akun? | Belum. Web menyimpannya per browser dengan bawaan terang, sedangkan app dan backend `SYSTEM`. Perlu perubahan di `frontend/`. |
 
 ## 10. Catatan keterbatasan (belum atau tidak bisa dibuat)
 
@@ -352,10 +384,10 @@ Daftar ini mencatat bagian desain atau guide yang tidak muncul di mobile, besert
 | No | Bagian | Keterbatasan | Yang dilakukan app |
 | --- | --- | --- | --- |
 | A1 | Riset L1, L2 | API tidak mengirim ringkasan maupun isi riset per bagian (frame L2 "Harga limit adalah batas…", kotak "Aturan di BIONS"). Isi hanya ada di lampiran PDF. | Baris daftar menampilkan jenis riset dan saham yang dibahas sebagai pengganti ringkasan; Detail menampilkan penulis, versi, jenis, periode, lisensi, lampiran, dan catatan "Isi lengkap riset ada di lampiran PDF". |
-| A2 | Riset, saham yang disebut | Riset hanya mengirim kode saham, bukan `instrumentId`. | Kode dicocokkan dengan satu halaman `GET /instruments` (maks. 100). Saham di luar 100 pertama tampil "tidak ditemukan di daftar pasar simulasi". |
+| A2 | Riset, saham yang disebut | Riset hanya mengirim kode saham, bukan `instrumentId`. | Kode dicocokkan dengan satu halaman `GET /instruments` (maks. 100); pencarian `q` di endpoint itu belum dipakai untuk ini. Saham di luar 100 pertama tampil "tidak ditemukan di daftar pasar simulasi". |
 | A3 | Dana virtual | Batas tambah dana per hari (Rp100.000.000 di SIM-RULES-1.2) tidak dikirim API, dan tidak ada endpoint preview transfer. | Batas hanya terlihat dari penolakan `TOP_UP_LIMIT_REACHED`; angka "Setelah tambah/tarik dana" dihitung di app (BigInt) dari kas server. |
-| A4 | Komunitas, tombol "Ikuti" di feed | Feed tidak mengirim apakah penulis sudah diikuti. | Endpoint follow ada; tombol "Ikuti" hanya di Detail postingan (status dari `GET /profiles/{handle}`), tidak di kartu feed. |
-| A8 | Komunitas, postingan yang ditinjau | Feed hanya berisi postingan PUBLISHED; tidak ada daftar "postingan saya". | Postingan sendiri yang HELD_FOR_REVIEW diingat di memori selama sesi dan disisipkan di halaman 1 "Terbaru"; hilang setelah app ditutup. |
+| A4 | Komunitas, tombol "Ikuti" di feed | Feed tidak mengirim apakah penulis sudah diikuti. | Endpoint follow ada; tombol "Ikuti" ada di Detail postingan dan halaman profil (status dari `GET /profiles/{handle}`), tidak di kartu feed. |
+| A8 | Komunitas, postingan yang ditinjau | Feed hanya berisi postingan PUBLISHED. `GET /profiles/{handle}/posts` (halaman profil) juga hanya berisi yang terbit. | Postingan sendiri yang HELD_FOR_REVIEW diingat di memori selama sesi dan disisipkan di halaman 1 "Terbaru"; hilang setelah app ditutup. |
 | A9 | Bantuan, label "Perlu dibaca" | API tidak punya penanda sudah dibaca. | Kasus dengan balasan terakhir dari tim diberi label "Dibalas". |
 | A10 | Persetujuan, kebijakan privasi | Kebijakan privasi berjenis NOTICE dan teksnya dari server. | Hanya persetujuan yang relevan ditampilkan (syarat layanan, email ringkasan, analitik); wondr/AI disembunyikan. |
 | A11 | Persetujuan (A3), tautan "Baca dokumen" | `textUri` kebijakan berupa alamat simulasi (`sim://policy/...`) yang tidak bisa dibuka HP. | Hanya versi kebijakan yang ditampilkan; tautan tidak dibuat. |
@@ -374,13 +406,14 @@ Daftar ini mencatat bagian desain atau guide yang tidak muncul di mobile, besert
 | B4 | Jenis order selain LIMIT + DAY | Guide §12.2: MVP hanya LIMIT + DAY. |
 | B5 | Blokir beli saat HALTED/SUSPENDED | Hanya pemberitahuan sampai backend memutuskan (MB-D13). |
 | B6 | Tombol beli langsung dari Riset | Desain L2: order dibuat dari halaman saham. |
+| B7 | Bagian web yang tidak ada di HP: tabel data di bawah grafik dan gambar di panel judul | Web sendiri menyembunyikan gambar panel di lebar HP. Harga per hari dibaca dengan menyentuh grafik. |
 
 **C. Belum dibuat (menunggu tahap atau keputusan)**
 
 | No | Bagian | Status |
 | --- | --- | --- |
 | C1 | "Mulai run baru" (`POST /accounts/{id}/runs`) | Tidak ada frame; menunggu keputusan pemilik (§9 no. 8). |
-| C2 | Lembar "pilih daftar" Pantauan (I4b, I4c) | Belum dibuat; simpan ke Pantauan masih langsung. |
+| C2 | Lembar "pilih daftar" Pantauan (I4b, I4c) | Belum dibuat; bintang menyimpan ke "Pantauan Utama" atau daftar tertua. Semua daftar sudah bisa dibuka di Pasar (Tahap 24). |
 | C3 | Komunitas, Dokumen, Bantuan, Pengaturan, Persetujuan | **Selesai 18 Des** (Tahap 17–19). |
 | C4 | Onboarding pengguna baru | **Selesai 18 Des** (Tahap 20). |
 | C5 | Tautan notifikasi `/posts`, `/documents`, `/support`, `/settings` | **Selesai 18 Des**; `/research/{id}` sudah sejak Tahap 16. |
@@ -388,10 +421,11 @@ Daftar ini mencatat bagian desain atau guide yang tidak muncul di mobile, besert
 | C7 | Tes otomatis di repo | **Selesai 18 Des**: 102 tes di `tests/` (`npm test`). Tes layar/komponen (render) belum ada karena butuh `jest-expo`. |
 | C8 | Uji di HP | Tahap 3–20 belum dites di HP; mesin ini tidak punya Android SDK/emulator dan iOS butuh macOS. Backend (Docker) mati saat Tahap 17–21, jadi belum dites ke backend asli. Login lokal sempat gagal karena `DEV_DEMO_PASSWORD` tidak cocok. |
 | C9 | Reaksi "Berguna" (USEFUL) | Backend mendukung; app hanya memakai Suka (desain hanya Suka). |
-| C10 | Topik, judul, tesis, lampiran di postingan | Tidak ada di desain C4; tidak dibuat. |
-| C11 | Blokir profil, lapor balasan, sunting postingan | Belum dibuat; hanya lapor postingan. |
+| C10 | Menulis topik, judul, tesis, dan lampiran di postingan | Tidak ada di desain C4; tidak dibuat. Yang ditulis di web sudah ditampilkan (Tahap 24). |
+| C11 | Sunting postingan | Belum dibuat. Lapor dan suka balasan **selesai 23 Des** (Tahap 24); blokir profil **selesai 23 Des** (Tahap 25). |
 | C12 | Notifikasi push dan email per kategori | Baris push nonaktif ("belum tersedia"); email tampil hanya bila server menyatakan `deliveryAvailable`. |
 | C13 | Commit | Selesai: kode masuk lewat PR #31 (branch `feat/mobile-expo-app`). |
+| C14 | Foto profil dan pilihan sampul | Backend tidak menyimpan foto, jadi yang tampil inisial, sama seperti web. Sampul bisa disimpan di server (`coverCode`), tetapi web dan app belum punya pilihannya. Melaporkan profil juga tidak ada di backend; yang bisa dilaporkan postingan dan balasannya. |
 
 ## 11. Pemecahan masalah
 
@@ -413,3 +447,6 @@ Daftar ini mencatat bagian desain atau guide yang tidak muncul di mobile, besert
 | 1.4 | 18 Des 2026 | Audit desain vs figcraft: lembar I7b "Setelah order dikirim" (3 langkah + ikon kalender dari file desain) dan kepala Pantauan I2 (nama daftar + jumlah saham). Perbaikan red box FlatList di Riset/Komunitas. |
 | 1.5 | 22 Des 2026 | Rapikan tampilan Beranda, Portofolio, Order, dan Pasar. Pasar: papan sesi bursa dan persen harian di daftar (disetujui pemilik); kartu indeks tetap tidak ditampilkan. |
 | 1.6 | 22 Des 2026 | Menyamakan app dengan backend: istirahat siang di papan sesi, harga dan batas harga dari hari bursa terakhir/berikutnya, pencarian saham di server, imbal hasil run, Jual nonaktif bila 0 lot bisa dijual, dan nama pengguna tidak lagi terisi otomatis. |
+| 1.7 | 23 Des 2026 | Tahap 23: tampilan diselaraskan dengan halaman nasabah di web, dua bahasa (Indonesia dan Inggris), tema terang/gelap/perangkat, pilihan ukuran teks, dan grafik lilin/garis dengan volume. |
+| 1.8 | 23 Des 2026 | Tahap 24: isi lengkap postingan, halaman dan aksi balasan, pembaruan order otomatis, semua daftar pantauan, dan tombol mata password. |
+| 1.9 | 23 Des 2026 | Tahap 25: halaman profil komunitas dengan jumlah pengikut, postingan, Ikuti, dan Blokir. |

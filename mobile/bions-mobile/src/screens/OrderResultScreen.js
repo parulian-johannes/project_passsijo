@@ -8,13 +8,13 @@ import BottomActionBar from '../components/molecules/BottomActionBar';
 import OrderResultDetails from '../components/molecules/OrderResultDetails';
 import ResultHero, { ToneBadge } from '../components/molecules/ResultHero';
 import Screen from '../components/molecules/Screen';
+import { texts } from '../i18n/texts';
 import { confirmOutcome, submitOrder } from '../services/orderSubmission';
 import { useAccountStore } from '../store/useAccountStore';
-import { colors, space } from '../theme';
+import { cardMargin, space, useTheme } from '../theme';
 import { formatShortDate, formatTimeWib } from '../utils/datetime';
 import { orderErrorMessage, plainError } from '../utils/errors';
 import { formatInteger, formatRupiah } from '../utils/money';
-import { texts } from '../utils/texts';
 
 /** Pemeriksaan otomatis GET /requests/{key}: tiap 5 detik, paling lama 2 menit, lalu manual. */
 const POLL_MS = 5000;
@@ -31,6 +31,7 @@ const RESEND_AFTER = 3;
  * @returns {JSX.Element}
  */
 export default function OrderResultScreen({ navigation, route }) {
+  const { colors } = useTheme();
   const { intent } = route.params;
   const [state, setState] = useState({
     result: route.params.result,
@@ -157,7 +158,6 @@ export default function OrderResultScreen({ navigation, route }) {
     actions = (
       <>
         <Button
-          variant="buy"
           title={texts.allOrdersButton}
           onPress={() => navigation.popTo('Main', { screen: 'Invest', params: { tab: 'orders', filter: 'all' } })}
         />
@@ -173,7 +173,6 @@ export default function OrderResultScreen({ navigation, route }) {
       <>
         {state.order?.orderId ? (
           <Button
-            variant="buy"
             title={texts.viewOrder}
             onPress={() => navigation.replace('OrderDetail', { orderId: state.order.orderId })}
           />
@@ -184,7 +183,7 @@ export default function OrderResultScreen({ navigation, route }) {
   } else if (state.result === 'rejected') {
     actions = (
       <>
-        <Button variant="buy" title={texts.editOrder} onPress={() => navigation.goBack()} />
+        <Button title={texts.editOrder} onPress={() => navigation.goBack()} />
         <Button variant="secondary" title={texts.backToStock(symbol)} onPress={backToStock} />
       </>
     );
@@ -225,7 +224,7 @@ export default function OrderResultScreen({ navigation, route }) {
       />
       {state.error?.requestId ? (
         <View style={styles.reference}>
-          <AppText variant="caption" color={colors.textSubtle}>
+          <AppText variant="caption" color={colors.ink3}>
             {texts.requestId(state.error.requestId)}
           </AppText>
         </View>
@@ -237,6 +236,6 @@ export default function OrderResultScreen({ navigation, route }) {
 const styles = StyleSheet.create({
   reference: {
     paddingBottom: space.s24,
-    paddingHorizontal: space.s20,
+    paddingHorizontal: cardMargin,
   },
 });

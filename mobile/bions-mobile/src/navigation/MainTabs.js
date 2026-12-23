@@ -1,11 +1,12 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import TabBar from '../components/molecules/TabBar';
+import { texts } from '../i18n/texts';
 import CommunityScreen from '../screens/CommunityScreen';
 import HomeScreen from '../screens/HomeScreen';
 import InvestScreen from '../screens/InvestScreen';
 import ProfileScreen from '../screens/ProfileScreen';
 import ResearchScreen from '../screens/ResearchScreen';
-import { texts } from '../utils/texts';
+import { useLanguage } from '../theme';
 
 const Tab = createBottomTabNavigator();
 
@@ -17,6 +18,7 @@ const Tab = createBottomTabNavigator();
  * @returns {JSX.Element}
  */
 export default function MainTabs() {
+  useLanguage();
   return (
     <Tab.Navigator screenOptions={{ headerShown: false }} tabBar={(props) => <TabBar {...props} />}>
       <Tab.Screen name="Home" component={HomeScreen} options={{ title: texts.tabHome, tabBarIconName: 'house' }} />

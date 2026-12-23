@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import MainTabs from './MainTabs';
+import { texts } from '../i18n/texts';
 import CommunityProfileScreen from '../screens/CommunityProfileScreen';
 import ComposeScreen from '../screens/ComposeScreen';
 import ConsentsScreen from '../screens/ConsentsScreen';
@@ -12,6 +13,7 @@ import OnboardingConsentScreen from '../screens/OnboardingConsentScreen';
 import OnboardingReadyScreen from '../screens/OnboardingReadyScreen';
 import OnboardingRiskScreen from '../screens/OnboardingRiskScreen';
 import PostDetailScreen from '../screens/PostDetailScreen';
+import PublicProfileScreen from '../screens/PublicProfileScreen';
 import RegisterScreen from '../screens/RegisterScreen';
 import SettingsScreen from '../screens/SettingsScreen';
 import SupportCaseScreen from '../screens/SupportCaseScreen';
@@ -30,7 +32,7 @@ import SessionScreen from '../screens/SessionScreen';
 import VerifyCodeScreen from '../screens/VerifyCodeScreen';
 import { usePrivacyGuard } from '../hooks/usePrivacyGuard';
 import { useAuthStore } from '../store/useAuthStore';
-import { texts } from '../utils/texts';
+import { useLanguage } from '../theme';
 
 const Stack = createNativeStackNavigator();
 
@@ -40,6 +42,7 @@ const Stack = createNativeStackNavigator();
  * @returns {JSX.Element}
  */
 export default function RootNavigator() {
+  useLanguage();
   const status = useAuthStore((s) => s.status);
   const restore = useAuthStore((s) => s.restore);
   usePrivacyGuard();
@@ -68,6 +71,7 @@ export default function RootNavigator() {
           <Stack.Screen name="PostDetail" component={PostDetailScreen} />
           <Stack.Screen name="Compose" component={ComposeScreen} options={{ animation: 'slide_from_bottom' }} />
           <Stack.Screen name="CommunityProfile" component={CommunityProfileScreen} />
+          <Stack.Screen name="PublicProfile" component={PublicProfileScreen} />
           <Stack.Screen name="Documents" component={DocumentsScreen} />
           <Stack.Screen name="Help" component={HelpScreen} />
           <Stack.Screen name="SupportCase" component={SupportCaseScreen} />

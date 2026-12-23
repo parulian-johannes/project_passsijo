@@ -15,15 +15,15 @@ import WhatNextSheet from '../components/molecules/WhatNextSheet';
 import { useFocusReload } from '../hooks/useFocusReload';
 import { useCash, useOrderEstimate } from '../hooks/useOrderData';
 import { usePosition } from '../hooks/useStockData';
+import { texts } from '../i18n/texts';
 import { submitOrder } from '../services/orderSubmission';
 import { useAccountStore } from '../store/useAccountStore';
 import { useAuthStore } from '../store/useAuthStore';
-import { colors, space } from '../theme';
+import { cardMargin, space, useTheme } from '../theme';
 import { formatDateTimeWib, formatShortDate, formatTimeWib } from '../utils/datetime';
 import { isOrderRefusal, orderErrorMessage, plainError } from '../utils/errors';
 import { formatInteger, formatRupiah } from '../utils/money';
 import { LOT_SIZE } from '../utils/orders';
-import { texts } from '../utils/texts';
 
 /**
  * Tinjau order beli dan jual (frame I7, I12b, guide §12.4), mengikuti review web. Semua angka dari
@@ -37,6 +37,7 @@ import { texts } from '../utils/texts';
  * @returns {JSX.Element}
  */
 export default function ReviewOrderScreen({ navigation, route }) {
+  const { colors } = useTheme();
   const { instrumentId, symbol, name, quantity, limitPrice, lotSize = LOT_SIZE } = route.params;
   const side = route.params.side === 'SELL' ? 'SELL' : 'BUY';
   const isSell = side === 'SELL';
@@ -146,7 +147,7 @@ export default function ReviewOrderScreen({ navigation, route }) {
         <BottomActionBar reason={blockedReason}>
           <Button
             flex
-            variant={isSell ? 'sell' : 'buy'}
+            variant="primary"
             title={isSell ? texts.sendSell : texts.sendBuy}
             loading={isSubmitting}
             loadingTitle={texts.sending}
@@ -209,7 +210,7 @@ export default function ReviewOrderScreen({ navigation, route }) {
         <Notice kind="info" title={texts.simOrderTitle} body={texts.simOrderBody} />
         {data?.asOf ? (
           <View style={styles.asOf}>
-            <AppText variant="caption" color={colors.textSubtle}>
+            <AppText variant="caption" color={colors.ink3}>
               {texts.previewAsOf(formatTimeWib(data.asOf))}
             </AppText>
           </View>
@@ -234,17 +235,17 @@ export default function ReviewOrderScreen({ navigation, route }) {
 const styles = StyleSheet.create({
   hero: {
     paddingTop: space.s12,
-    paddingHorizontal: space.s20,
+    paddingHorizontal: cardMargin,
   },
   padded: {
     paddingTop: space.s16,
-    paddingHorizontal: space.s20,
+    paddingHorizontal: cardMargin,
   },
   /** Pemberitahuan dipisah dari rincian angka oleh jeda bagian, lalu diberi ruang 20. */
   notices: {
     paddingTop: space.s20,
     paddingBottom: space.s20,
-    paddingHorizontal: space.s20,
+    paddingHorizontal: cardMargin,
     gap: space.s12,
   },
   asOf: {

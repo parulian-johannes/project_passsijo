@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import AppText from '../components/atoms/AppText';
 import Button from '../components/atoms/Button';
 import AmountField from '../components/molecules/AmountField';
 import AppHeader from '../components/molecules/AppHeader';
 import BottomActionBar from '../components/molecules/BottomActionBar';
 import CashChange from '../components/molecules/CashChange';
-import Divider from '../components/molecules/Divider';
+import PageIntro from '../components/molecules/PageIntro';
+import Card from '../components/atoms/Card';
 import InlineError from '../components/molecules/InlineError';
 import Notice from '../components/molecules/Notice';
 import Screen from '../components/molecules/Screen';
@@ -15,19 +17,14 @@ import TransferHistory from '../components/molecules/TransferHistory';
 import { useFocusReload } from '../hooks/useFocusReload';
 import { usePendingTransfer, useTransfers } from '../hooks/useFundsData';
 import { useCash } from '../hooks/useOrderData';
+import { texts } from '../i18n/texts';
 import { useAccountStore } from '../store/useAccountStore';
 import { useAuthStore } from '../store/useAuthStore';
-import { colors, radius, space } from '../theme';
+import { cardMargin, space, useLanguage } from '../theme';
 import { transferIssueMessage } from '../utils/errors';
 import { formatRupiah, toCents } from '../utils/money';
 import { onlyDigits } from '../utils/orderValidation';
-import { texts } from '../utils/texts';
 import { AMOUNT_MAX_DIGITS, cashAfter, checkTransfer, QUICK_AMOUNTS } from '../utils/transferValidation';
-
-const DIRECTIONS = [
-  { key: 'TOP_UP', label: texts.topUpLabel },
-  { key: 'WITHDRAW', label: texts.withdrawLabel },
-];
 
 /**
  * Dana virtual (frame I17): tambah atau tarik uang virtual di run aktif. Jumlah disimpan sebagai string angka;
@@ -38,6 +35,7 @@ const DIRECTIONS = [
  * @returns {JSX.Element}
  */
 export default function FundsScreen({ navigation, route }) {
+  useLanguage();
   const direction = route.params?.direction === 'WITHDRAW' ? 'WITHDRAW' : 'TOP_UP';
   const isTopUp = direction === 'TOP_UP';
   const accountId = useAccountStore((s) => s.activeAccountId);
@@ -97,6 +95,7 @@ export default function FundsScreen({ navigation, route }) {
 
   return (
     <Screen header={header} fullWidth noBottomInset footer={footer}>
+      <PageIntro text={texts.heroFunds} />
       <View style={styles.group}>
         {pending.data ? (
           <Notice
@@ -114,13 +113,19 @@ export default function FundsScreen({ navigation, route }) {
         ) : null}
         {accountStatus === 'empty' ? <Notice kind="info" title={texts.accountEmpty} /> : null}
 
-        <SegmentedControl
-          label={texts.fundsDirectionLabel}
-          items={DIRECTIONS}
-          value={direction}
-          onChange={(next) => navigation.setParams({ direction: next })}
-        />
-        <View style={styles.card}>
+        <Card>
+          <View accessibilityRole="header">
+            <AppText variant="section">{texts.fundsMoveTitle}</AppText>
+          </View>
+          <SegmentedControl
+            label={texts.fundsDirectionLabel}
+            items={[
+              { key: 'TOP_UP', label: texts.topUpLabel },
+              { key: 'WITHDRAW', label: texts.withdrawLabel },
+            ]}
+            value={direction}
+            onChange={(next) => navigation.setParams({ direction: next })}
+          />
           <AmountField
             label={texts.amountLabel}
             aside={!isTopUp && withdrawable ? texts.withdrawableAside(formatRupiah(withdrawable)) : null}
@@ -130,7 +135,7 @@ export default function FundsScreen({ navigation, route }) {
             presetsLabel={texts.quickAmountsLabel}
             error={showIssue ? transferIssueMessage(check.issue) : null}
           />
-        </View>
+        </Card>
 
         {cash.error && !cash.data ? (
           <InlineError title={texts.fundsCashErrorTitle} error={cash.error} onRetry={cash.refetch} />
@@ -147,28 +152,17 @@ export default function FundsScreen({ navigation, route }) {
           <StaleNotice updatedAt={cash.updatedAt} error={cash.error} onRetry={cash.refetch} />
         ) : null}
         <Notice kind="info" title={texts.virtualMoneyTitle} body={texts.virtualMoneyBody} />
+        <TransferHistory query={history} />
       </View>
-
-      <Divider kind="section" />
-      <TransferHistory query={history} />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  /** Frame I17 "Grup": padding 12/20, jarak 16. */
   group: {
-    paddingTop: space.s12,
+    gap: space.s12,
+    paddingTop: space.s16,
     paddingBottom: space.s20,
-    paddingHorizontal: space.s20,
-    gap: space.s16,
-  },
-  /** Kartu isian, sama dengan kartu harga dan jumlah di form order. */
-  card: {
-    padding: space.s16,
-    borderRadius: radius.r16,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
+    paddingHorizontal: cardMargin,
   },
 });

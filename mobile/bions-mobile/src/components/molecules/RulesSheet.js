@@ -1,6 +1,6 @@
 import { View } from 'react-native';
-import { colors } from '../../theme';
-import { texts } from '../../utils/texts';
+import { texts } from '../../i18n/texts';
+import { useTheme } from '../../theme';
 import AppText from '../atoms/AppText';
 import BottomSheet from './BottomSheet';
 import InfoRow from './InfoRow';
@@ -16,6 +16,7 @@ import InfoRow from './InfoRow';
  * @returns {JSX.Element}
  */
 export default function RulesSheet({ visible, onClose, title, rows }) {
+  const { colors } = useTheme();
   return (
     <BottomSheet visible={visible} onClose={onClose} title={title}>
       <View>
@@ -23,7 +24,7 @@ export default function RulesSheet({ visible, onClose, title, rows }) {
           <InfoRow key={row.label} label={row.label} value={row.value} />
         ))}
       </View>
-      <AppText variant="caption" color={colors.textSubtle}>
+      <AppText variant="caption" color={colors.ink3}>
         {texts.rulesNote}
       </AppText>
     </BottomSheet>

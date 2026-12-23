@@ -1,9 +1,18 @@
-/** Semua teks UI dan pesan error (guide §11.3). Tanpa library i18n. Teks fitur Fase 2 dipisah per file. */
-import { runInSentence, runName } from './runName';
-import { accountTexts } from './textsAccount';
-import { communityTexts } from './textsCommunity';
+/** Teks bahasa Indonesia. Kunci yang sama ada di ../en/app.js. Teks per fitur dipisah per file. */
+import { accountTexts } from './account';
+import { communityTexts } from './community';
+import { errorTexts } from './errors';
+import { labelTexts } from './labels';
+import { pageTexts } from './pages';
+import { runName } from '../../utils/runName';
+
+/** Nomor run milik akun; kosong bila belum diketahui (lihat utils/runName.js). */
+const run = (n) => (n ? `run ${n}` : 'run aktif');
 
 export const texts = {
+  ...errorTexts,
+  ...labelTexts,
+  ...pageTexts,
   ...communityTexts,
   ...accountTexts,
   appName: 'BIONS',
@@ -23,6 +32,8 @@ export const texts = {
   loginSubtitle: 'Latihan berinvestasi dengan uang dan harga virtual.',
   username: 'Nama pengguna',
   password: 'Password',
+  showPassword: 'Tampilkan password',
+  hidePassword: 'Sembunyikan password',
   loginButton: 'Masuk',
   noRecovery: 'Lupa password? Pemulihan akun belum tersedia di aplikasi ini.',
 
@@ -38,8 +49,6 @@ export const texts = {
   signInAgain: 'Masuk ulang untuk kode baru',
 
   homeHeader: 'Beranda',
-  investHeader: 'Investasi',
-  homeGreeting: (name) => `Halo, ${name}`,
   accountLine: (label, runNumber) => `${label}, ${runName(runNumber)}`,
   notificationsLabel: (count) => (count > 0 ? `Notifikasi, ${count} belum dibaca` : 'Notifikasi'),
   // Notifikasi (frame H2).
@@ -54,17 +63,12 @@ export const texts = {
   notificationsEmptyTitle: 'Belum ada notifikasi',
   notificationsEmptyBody: 'Kabar order terisi, order berakhir, dan penyelesaian transaksi akan muncul di sini.',
   pushUnavailable: 'Pemberitahuan hanya tampil di aplikasi. Notifikasi push belum tersedia.',
-  unreadPrefix: 'Belum dibaca',
   yesterday: 'Kemarin',
   profileLabel: 'Profil',
   logoutButton: 'Keluar',
   logoutConfirmTitle: 'Keluar dari BIONS?',
   logoutConfirmBody: 'Sesi di perangkat ini diakhiri. Anda perlu masuk lagi untuk melihat akun simulasi.',
   // Profil (frame A6).
-  profileIdentity: (name, email) => [name, email].filter(Boolean).join(', '),
-  profileGroupSimulation: 'Simulasi',
-  profileGroupAccount: 'Akun',
-  profileGroupHelp: 'Bantuan',
   simulationAccount: 'Akun simulasi',
   runSince: (runNumber, since) => (since ? `${runName(runNumber)}, sejak ${since}` : runName(runNumber)),
   accountLoading: 'Memuat akun simulasi',
@@ -84,13 +88,11 @@ export const texts = {
   balanceHidden: 'Saldo disembunyikan',
   openPortfolioHint: 'Buka portofolio',
   buyingPower: 'Daya beli',
-  stockValue: 'Nilai saham',
   asOf: (time) => `Per ${time}`,
   valuationStale: 'Sebagian harga belum diperbarui.',
   /** Label chip laba/rugi run di Beranda: singkat, ikut tanda angkanya. */
   heldShort: 'Dana ditahan',
   heldShortLabel: 'Dana ditahan untuk order beli',
-  profitChipLabel: (sign) => (sign === 1 ? 'Laba' : sign === -1 ? 'Rugi' : 'Laba/rugi'),
   balanceLoading: 'Memuat saldo ...',
   balanceErrorTitle: 'Saldo tidak dapat dimuat',
   balanceErrorBody: 'Kami tidak menampilkan angka sampai server menjawab. Saldo Anda tidak berubah menjadi Rp0.',
@@ -100,26 +102,15 @@ export const texts = {
       ? `Menampilkan data terakhir yang berhasil dimuat, per ${time}.`
       : 'Menampilkan data terakhir yang berhasil dimuat.',
 
-  shortcutMarket: 'Jelajahi pasar',
-  shortcutTopUp: 'Tambah dana',
-  shortcutOrders: 'Order saya',
-  shortcutDocuments: 'Dokumen',
-
   watchlistTitle: 'Pantauan',
-  seeAll: 'Lihat semua',
   watchlistEmptyTitle: 'Pantauan masih kosong',
   watchlistEmptyBody: 'Ketuk bintang di halaman saham untuk menyimpannya di sini.',
   seeAllStocks: 'Lihat semua saham',
   watchlistErrorTitle: 'Pantauan tidak dapat dimuat',
-  watchlistMore: (count) => `+${count} saham lain di daftar pantauan. Ketuk "Lihat semua".`,
   watchlistStockCount: (count) => `${count} saham`,
-  pricesNote: (time) => `Harga sintetis per ${time}. Bukan harga bursa.`,
-  pricesNoteStale: (time) => `Harga sintetis per ${time}, belum diperbarui. Bukan harga bursa.`,
   priceNotAvailable: 'Harga belum tersedia',
 
-  openOrdersTitle: 'Order terbuka',
   allOrders: 'Semua order',
-  openOrdersEmpty: 'Tidak ada order terbuka di run ini.',
   openOrdersErrorTitle: 'Order tidak dapat dimuat',
   orderSide: (side) => (side === 'SELL' ? 'Jual' : 'Beli'),
   orderLine: (lots, price) => `${lots}, limit ${price}`,
@@ -133,7 +124,10 @@ export const texts = {
   removeFromWatchlist: 'Hapus dari pantauan',
   addedToWatchlist: (name) => `Ditambahkan ke ${name}`,
   removedFromWatchlist: (name) => `Dihapus dari ${name}`,
-  defaultWatchlistName: 'Pantauan utama',
+  watchlistPickLabel: 'Pilih daftar pantauan',
+  watchlistSeveralTitle: 'Ada di beberapa daftar',
+  watchlistSeveralBody: (names) => `Saham ini tersimpan di ${names}. Buka Pantauan untuk menghapusnya dari satu daftar.`,
+  watchlistOpen: 'Buka Pantauan',
   today: 'hari ini',
   changeNotAvailable: 'Perubahan harga belum tersedia',
   dataAt: (time) => `Data ${time}`,
@@ -459,8 +453,9 @@ export const texts = {
   ordersOpenSummary: (count) => `${count} order terbuka`,
   ordersOpenSummaryHint: 'Tampilkan order terbuka saja',
   orderLotsLine: (lots, price) => `${lots} · limit ${price}`,
+  ordersAutoRefresh: 'Status diperbarui otomatis selama ada order terbuka.',
   ordersNote: (runNumber) =>
-    `Menampilkan order ${runInSentence(runNumber)}. Tarik ke bawah untuk memuat status terbaru.`,
+    `Menampilkan order ${run(runNumber)}. Tarik ke bawah untuk memuat status terbaru.`,
   orderFilledPart: (lots) => `Terisi ${lots}`,
   todayAt: (time) => `Hari ini, ${time}`,
   portfolioErrorTitle: 'Ringkasan portofolio tidak dapat dimuat',
@@ -469,14 +464,12 @@ export const texts = {
   stocksTitle: 'Saham',
   equityInfoLabel: 'Cara menghitung total ekuitas',
   compositionTitle: 'Komposisi aset',
-  compositionLegend: (label, percent) => `${label} ${percent}`,
   sellableLine: (lots) => `Bisa dijual ${lots}`,
   positionHint: 'Buka halaman saham',
   stocksCount: (count) => `${count} saham`,
   returnPercent: 'Imbal hasil run ini',
   returnPercentNote: 'Laba bersih dibagi dana yang Anda setor, tanpa memperhitungkan kapan dana masuk.',
   nothingToSell: 'Belum ada saham yang bisa dijual.',
-  runFooter: (line) => `Run aktif: ${line}`,
   averagePrice: (price) => `Rata-rata ${price}`,
   priceLine: (price) => `Harga ${price}`,
   positionsErrorTitle: 'Daftar saham Anda tidak dapat dimuat',
@@ -528,8 +521,8 @@ export const texts = {
   transferConfirmTitle: (direction, amount) => `${direction === 'TOP_UP' ? 'Tambah' : 'Tarik'} ${amount} virtual?`,
   transferConfirmBody: (direction, runNumber) =>
     direction === 'TOP_UP'
-      ? `Uang virtual masuk ke kas ${runInSentence(runNumber)}. Tidak memakai rekening bank dan tidak bisa dicairkan.`
-      : `Uang virtual keluar dari kas ${runInSentence(runNumber)}. Tidak ada uang sungguhan yang dikirim ke rekening mana pun.`,
+      ? `Uang virtual masuk ke kas ${run(runNumber)}. Tidak memakai rekening bank dan tidak bisa dicairkan.`
+      : `Uang virtual keluar dari kas ${run(runNumber)}. Tidak ada uang sungguhan yang dikirim ke rekening mana pun.`,
   amountRow: 'Jumlah',
   transferDetailSection: 'Rincian transfer',
   latestCashSection: 'Kas terbaru',
@@ -542,7 +535,7 @@ export const texts = {
   transferSendingNote: 'Tombol terkunci sampai server menjawab. Satu ketukan, satu transfer.',
   transferSendFailedTitle: 'Transfer belum terkirim',
   transferDoneTitle: (direction) => (direction === 'TOP_UP' ? 'Dana virtual ditambahkan' : 'Dana virtual ditarik'),
-  transferDoneBody: (runNumber) => `Kas ${runInSentence(runNumber)} sudah diperbarui oleh server.`,
+  transferDoneBody: (runNumber) => `Kas ${run(runNumber)} sudah diperbarui oleh server.`,
   transferKind: 'Jenis',
   timeLabel: 'Waktu',
   transferRejectedTitle: 'Transfer ditolak',
@@ -561,6 +554,7 @@ export const texts = {
   researchUpdated: (n, date) => `Versi ${n}, diperbarui ${date}`,
   researchFeaturedLine: (date, n) => `Terbit ${date}, versi ${n}`,
   researchOthers: 'Riset lainnya',
+  researchOpen: 'Baca riset',
   researchListNote:
     'Hanya versi yang sudah terbit yang tampil. Riset untuk belajar, bukan ajakan membeli atau menjual.',
   researchEmptyTitle: 'Belum ada riset',

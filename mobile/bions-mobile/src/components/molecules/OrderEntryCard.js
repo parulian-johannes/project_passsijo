@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
-import { colors, radius, space } from '../../theme';
+import { texts } from '../../i18n/texts';
+import { radius, space, useTheme } from '../../theme';
 import { formatInteger, formatPrice, priceChange } from '../../utils/money';
-import { texts } from '../../utils/texts';
 import StepperField from './StepperField';
 
 /** Pilihan cepat jumlah lot; "Maks" ditambahkan bila bisa dihitung. */
@@ -47,6 +47,7 @@ export default function OrderEntryCard({
   onChangeLots,
   onStepLots,
 }) {
+  const { styles } = useTheme(makeStyles);
   const lastDigits = lastPrice ? String(lastPrice).split('.')[0] : null;
   const versusLast = priceDigits && lastPrice ? priceChange(`${priceDigits}.00`, lastPrice) : null;
   let priceAside = null;
@@ -115,14 +116,12 @@ export default function OrderEntryCard({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   card: {
     gap: space.s16,
-    padding: space.s16,
-    borderRadius: radius.r16,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
+    padding: space.s20,
+    borderRadius: radius.card,
+    backgroundColor: colors.panel,
   },
   rule: {
     height: 1,

@@ -1,3 +1,12 @@
-export { colors } from './colors';
-export { space, radius, screenMargin, minTouchSize, inputHeight, headerHeight, codeBoxHeight } from './spacing';
-export { fontFamily, typeScale } from './typography';
+export { ThemeProvider, useLanguage, useTheme } from './ThemeProvider';
+export {
+  cardMargin,
+  codeBoxHeight,
+  headerHeight,
+  inputHeight,
+  minTouchSize,
+  radius,
+  screenMargin,
+  space,
+} from './spacing';
+export { TEXT_SCALES, textStyle } from './typography';

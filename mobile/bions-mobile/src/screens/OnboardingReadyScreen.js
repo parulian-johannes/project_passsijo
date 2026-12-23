@@ -8,12 +8,12 @@ import BottomActionBar from '../components/molecules/BottomActionBar';
 import Divider from '../components/molecules/Divider';
 import InfoRow from '../components/molecules/InfoRow';
 import Screen from '../components/molecules/Screen';
+import { texts } from '../i18n/texts';
 import { useAccountStore } from '../store/useAccountStore';
-import { colors, space } from '../theme';
+import { space, useTheme } from '../theme';
 import { formatDateWib } from '../utils/datetime';
 import { formatRupiah } from '../utils/money';
 import { riskBandLabel } from '../utils/onboarding';
-import { texts } from '../utils/texts';
 
 /**
  * Langkah 3 (frame A5): akun simulasi siap. Semua angka dari jawaban server (POST /applications):
@@ -23,6 +23,7 @@ import { texts } from '../utils/texts';
  * @returns {JSX.Element}
  */
 export default function OnboardingReadyScreen({ navigation, route }) {
+  const { colors, styles } = useTheme(makeStyles);
   const { riskBand, startingCash, run } = route.params ?? {};
   const loadAccount = useAccountStore((s) => s.load);
 
@@ -36,6 +37,7 @@ export default function OnboardingReadyScreen({ navigation, route }) {
   return (
     <Screen
       header={<AppHeader title={texts.onboardingTitle} onBack={goHome} backIcon="x" backLabel={texts.close} />}
+      card
       noBottomInset
       footer={
         <BottomActionBar>
@@ -50,7 +52,7 @@ export default function OnboardingReadyScreen({ navigation, route }) {
         <AppText variant="title" accessibilityRole="header">
           {texts.onboardingReadyTitle}
         </AppText>
-        <AppText color={colors.textMuted}>{texts.onboardingReadyBody}</AppText>
+        <AppText color={colors.ink2}>{texts.onboardingReadyBody}</AppText>
       </View>
       <Divider kind="line" />
       {cash ? <InfoRow label={texts.onboardingStartingCash} value={cash} /> : null}
@@ -59,7 +61,7 @@ export default function OnboardingReadyScreen({ navigation, route }) {
         <InfoRow label={texts.runLabel} value={texts.onboardingRunLine(run.runNumber, formatDateWib(run.startedAt))} />
       ) : null}
       {!cash ? (
-        <AppText variant="small" color={colors.textSubtle}>
+        <AppText variant="small" color={colors.ink3}>
           {texts.onboardingExistingNote}
         </AppText>
       ) : null}
@@ -67,7 +69,7 @@ export default function OnboardingReadyScreen({ navigation, route }) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   /** Frame A5: lingkaran 72 latar gainTint dengan ikon centang. */
   icon: {
     width: 72,
@@ -75,7 +77,7 @@ const styles = StyleSheet.create({
     borderRadius: 36,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.gainTint,
+    backgroundColor: colors.gainSoft,
   },
   text: {
     gap: space.s8,

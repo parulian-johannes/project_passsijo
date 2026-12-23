@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, View } from 'react-native';
-import { colors, space } from '../../theme';
+import { space, useTheme } from '../../theme';
 import { supportStatus } from '../../utils/support';
 import AppText from '../atoms/AppText';
 import StatusPill from '../atoms/StatusPill';
@@ -13,6 +13,7 @@ import StatusPill from '../atoms/StatusPill';
  * @returns {JSX.Element}
  */
 export default function SupportCaseRow({ item, onPress }) {
+  const { colors, styles } = useTheme(makeStyles);
   const status = supportStatus(item);
   return (
     <Pressable
@@ -25,7 +26,7 @@ export default function SupportCaseRow({ item, onPress }) {
         <AppText variant="bodyStrong" numberOfLines={2}>
           {item.subject}
         </AppText>
-        <AppText variant="small" color={colors.textMuted}>
+        <AppText variant="small" color={colors.ink2}>
           {status.line}
         </AppText>
       </View>
@@ -34,7 +35,7 @@ export default function SupportCaseRow({ item, onPress }) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   /** Frame A8: baris 16/20, jarak 12, status rata tengah vertikal. */
   row: {
     minHeight: 72,
@@ -43,10 +44,10 @@ const styles = StyleSheet.create({
     gap: space.s12,
     paddingVertical: space.s16,
     paddingHorizontal: space.s20,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.panel,
   },
   pressed: {
-    backgroundColor: colors.canvas,
+    backgroundColor: colors.bg,
   },
   text: {
     flex: 1,

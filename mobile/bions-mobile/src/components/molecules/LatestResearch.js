@@ -1,79 +1,62 @@
-import { Pressable, StyleSheet, View } from 'react-native';
-import { colors, space } from '../../theme';
-import { formatDateWib } from '../../utils/datetime';
-import { texts } from '../../utils/texts';
+import { Fragment } from 'react';
+import { Pressable, StyleSheet } from 'react-native';
+import { texts } from '../../i18n/texts';
+import { space, useTheme } from '../../theme';
+import { researchByline } from '../../utils/research';
 import AppText from '../atoms/AppText';
-import Skeleton from '../atoms/Skeleton';
-import InlineError from './InlineError';
-import SectionHeader from './SectionHeader';
+import Divider from './Divider';
+import SectionBody from './SectionBody';
+import SectionCard from './SectionCard';
 
 /**
- * Bagian "Riset terbaru" di Beranda (frame H1): judul bagian + "Semua riset", lalu satu riset terbaru
- * (judul tebal, penerbit dan tanggal terbit). Urutan state: memuat → error → kosong → isi.
+ * Kartu "Riset terbaru" di Beranda: judul, lalu penerbit, tanggal terbit, dan versinya.
  *
  * @param {object} props
- * @param {{ data: any, error: any, isLoading: boolean, refetch: () => void }} props.query Hasil useLatestResearch.
+ * @param {ReturnType<typeof import('../../hooks/useResearchData').useLatestResearch>} props.query
  * @param {(item: any) => void} props.onOpen
  * @param {() => void} props.onSeeAll
  * @returns {JSX.Element}
  */
 export default function LatestResearch({ query, onOpen, onSeeAll }) {
-  const item = query.data;
-  let body;
-  if (!item && query.isLoading) {
-    body = (
-      <View style={styles.item}>
-        <Skeleton width="85%" height={20} />
-        <Skeleton width="50%" height={14} />
-      </View>
-    );
-  } else if (!item && query.error) {
-    body = (
-      <View style={styles.item}>
-        <InlineError title={texts.researchErrorTitle} error={query.error} onRetry={query.refetch} />
-      </View>
-    );
-  } else if (!item) {
-    body = (
-      <View style={styles.item}>
-        <AppText variant="small" color={colors.textSubtle}>
-          {texts.researchEmptyBody}
-        </AppText>
-      </View>
-    );
-  } else {
-    const published = item.currentVersion?.publishedAt ? formatDateWib(item.currentVersion.publishedAt) : null;
-    body = (
-      <Pressable
-        onPress={() => onOpen(item)}
-        accessibilityRole="button"
-        style={({ pressed }) => [styles.item, pressed && styles.pressed]}
-      >
-        <AppText variant="bodyStrong">{item.title}</AppText>
-        <AppText variant="caption" color={colors.textSubtle}>
-          {[item.publisher, published].filter(Boolean).join(', ')}
-        </AppText>
-      </Pressable>
-    );
-  }
-
+  const { colors, styles } = useTheme(makeStyles);
   return (
-    <View>
-      <SectionHeader title={texts.researchLatest} linkLabel={texts.researchAll} onPressLink={onSeeAll} />
-      {body}
-    </View>
+    <SectionCard
+      title={texts.researchLatest}
+      pillar={{ tone: 'learn', label: texts.pillarLearn }}
+      linkLabel={texts.researchAll}
+      onPressLink={onSeeAll}
+    >
+      <SectionBody query={query} errorTitle={texts.researchErrorTitle} emptyText={texts.researchEmptyBody}>
+        {(items) =>
+          items.map((item, index) => (
+            <Fragment key={item.documentId}>
+              {index > 0 ? <Divider /> : null}
+              <Pressable
+                onPress={() => onOpen(item)}
+                accessibilityRole="button"
+                style={({ pressed }) => [styles.item, pressed && styles.pressed]}
+              >
+                <AppText>{item.title}</AppText>
+                <AppText variant="small" color={colors.ink2}>
+                  {researchByline(item)}
+                </AppText>
+              </Pressable>
+            </Fragment>
+          ))
+        }
+      </SectionBody>
+    </SectionCard>
   );
 }
 
-const styles = StyleSheet.create({
-  /** Frame H1 "Riset": padding 4/20/12, jarak 4. */
-  item: {
-    gap: space.s4,
-    paddingTop: space.s4,
-    paddingBottom: space.s12,
-    paddingHorizontal: space.s20,
-  },
-  pressed: {
-    opacity: 0.7,
-  },
-});
+const makeStyles = (colors) =>
+  StyleSheet.create({
+    item: {
+      gap: space.s4,
+      paddingVertical: space.s12,
+      paddingHorizontal: space.s20,
+    },
+    pressed: {
+      backgroundColor: colors.bg,
+    },
+  });

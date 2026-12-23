@@ -1,24 +1,23 @@
 /**
  * Aturan pasar untuk tampilan Detail saham (guide §13.1, §13.5). Fungsi murni.
  */
+import { texts } from '../i18n/texts';
 import { formatShortDate } from './datetime';
 import { formatPrice, priceChange, toCents } from './money';
 
 /** Periode grafik (frame I3: 1 bln, 3 bln, 6 bln, 1 thn). API membatasi 366 hari per request. */
-export const CHART_PERIODS = [
-  { key: '1M', label: '1 bln', months: 1 },
-  { key: '3M', label: '3 bln', months: 3 },
-  { key: '6M', label: '6 bln', months: 6 },
-  { key: '1Y', label: '1 thn', months: 12 },
+const CHART_PERIODS = [
+  { key: '1M', months: 1 },
+  { key: '3M', months: 3 },
+  { key: '6M', months: 6 },
+  { key: '1Y', months: 12 },
 ];
 
-/** Status perdagangan (quote.tradingStatus) dalam bahasa Indonesia. */
-export const TRADING_STATUS_LABEL = {
-  TRADING: 'Diperdagangkan',
-  HALTED: 'Dihentikan sementara',
-  SUSPENDED: 'Disuspensi',
-  CLOSED: 'Pasar tutup',
-};
+/** Periode yang dipilih saat Detail saham dibuka. */
+export const DEFAULT_PERIOD = CHART_PERIODS[0].key;
+
+/** Pilihan periode dengan label dalam bahasa yang dipakai. @returns {Array<{ key: string, label: string }>} */
+export const chartPeriods = () => CHART_PERIODS.map(({ key }) => ({ key, label: texts.chartPeriods[key] }));
 
 /** Tanggal kalender Jakarta (YYYY-MM-DD) dari waktu milidetik. */
 export function jakartaDate(millis = Date.now()) {
@@ -103,8 +102,9 @@ export function matchesSearch(item, term) {
 
 /**
  * Titik grafik dari harga penutupan. Hari tanpa harga dilewati: kurva tidak dibuat dari data yang tidak ada.
- * high/low ikut dibawa (string, bisa null) untuk keterangan hari yang disentuh di grafik.
- * @returns {Array<{ date: string, cents: bigint, close: string, high: string|null, low: string|null }>}
+ * Harga lain (bisa null) dan volume ikut dibawa untuk lilin, batang volume, dan keterangan hari yang disentuh.
+ * @returns {Array<{ date: string, cents: bigint, close: string, open: string|null, high: string|null, low: string|null,
+ *   openCents: bigint|null, highCents: bigint|null, lowCents: bigint|null, volume: number|null }>}
  */
 export function chartPoints(bars) {
   return (bars ?? [])
@@ -112,8 +112,13 @@ export function chartPoints(bars) {
       date: bar.sessionDate,
       close: bar.close,
       cents: toCents(bar.close),
+      open: bar.open ?? null,
       high: bar.high ?? null,
       low: bar.low ?? null,
+      openCents: toCents(bar.open),
+      highCents: toCents(bar.high),
+      lowCents: toCents(bar.low),
+      volume: bar.volume ?? null,
     }))
     .filter((point) => point.cents !== null);
 }
@@ -153,10 +158,10 @@ export function tickForPrice(rules, price) {
  * karena tarif tidak boleh di-hardcode (guide §13.4) dan baru ada saat Tinjau.
  *
  * @param {{ instrument: any, lastPrice: string|null, limits: { lower: string, upper: string, sessionDate: string }|null,
- *   session: any, texts: any, formatTime: (iso: string) => string, now?: number }} input `limits` dari activePriceLimits().
+ *   session: any, formatTime: (iso: string) => string, now?: number }} input `limits` dari activePriceLimits().
  * @returns {Array<{ label: string, value: string|null }>}
  */
-export function tradingRulesRows({ instrument, lastPrice, limits, session, texts, formatTime, now = Date.now() }) {
+export function tradingRulesRows({ instrument, lastPrice, limits, session, formatTime, now = Date.now() }) {
   const tick = tickForPrice(instrument?.priceStepRules, lastPrice);
   let hours = null;
   if (session) {
@@ -231,14 +236,11 @@ export function sessionState(session, now = Date.now()) {
 }
 
 /**
- * Durasi singkat dalam bahasa Indonesia, mis. 130 → "2 jam 10 menit", 45 → "45 menit", 120 → "2 jam".
+ * Durasi singkat, mis. 130 → "2 jam 10 menit", 45 → "45 menit", 120 → "2 jam".
  * @param {number} minutes
  * @returns {string}
  */
 export function formatDuration(minutes) {
   const total = Math.max(0, Math.round(minutes));
-  const hours = Math.floor(total / 60);
-  const rest = total % 60;
-  if (hours === 0) return `${rest} menit`;
-  return rest === 0 ? `${hours} jam` : `${hours} jam ${rest} menit`;
+  return texts.duration(Math.floor(total / 60), total % 60);
 }

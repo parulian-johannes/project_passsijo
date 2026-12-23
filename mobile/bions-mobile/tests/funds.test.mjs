@@ -6,7 +6,7 @@ const { submitTransfer, confirmTransfer, loadPendingTransfer } = await import('.
 const { loadPendingOrder } = await import('../src/services/pendingOrderStorage.js');
 const { checkTransfer, cashAfter } = await import('../src/utils/transferValidation.js');
 const { transferErrorMessage, transferIssueMessage } = await import('../src/utils/errors.js');
-const { texts } = await import('../src/utils/texts.js');
+const { texts } = await import('../src/i18n/texts.js');
 const { store } = await import('./support/stub-secure-store.mjs');
 
 const realFetch = globalThis.fetch;

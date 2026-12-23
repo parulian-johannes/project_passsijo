@@ -1,24 +1,35 @@
-import { StyleSheet, View } from 'react-native';
-import { colors, radius, space } from '../../theme';
+import { Platform, StyleSheet, View } from 'react-native';
+import { cardMargin, radius, space, useTheme } from '../../theme';
 
 /**
- * Wadah kartu putih dengan garis tipis. Tidak bisa ditekan.
+ * Kartu seperti di web: latar panel, sudut 24, bayangan tipis. Tidak bisa ditekan.
  *
  * @param {object} props
  * @param {import('react').ReactNode} props.children Isi kartu.
+ * @param {boolean} [props.flush=false] Tanpa padding: isi berupa baris yang mengatur padding sendiri.
+ * @param {boolean} [props.inset=false] Beri jarak dari tepi layar (untuk isi Screen `fullWidth`).
  * @returns {JSX.Element}
  */
-export default function Card({ children }) {
-  return <View style={styles.card}>{children}</View>;
+export default function Card({ children, flush = false, inset = false }) {
+  const { styles } = useTheme(makeStyles);
+  return <View style={[styles.card, !flush && styles.padded, inset && styles.inset]}>{children}</View>;
 }
 
-const styles = StyleSheet.create({
-  card: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: radius.r16,
-    padding: space.s16,
-    gap: space.s8,
-  },
-});
+const makeStyles = (colors) =>
+  StyleSheet.create({
+    card: {
+      backgroundColor: colors.panel,
+      borderRadius: radius.card,
+      ...Platform.select({
+        ios: { shadowColor: colors.scrim, shadowOpacity: 0.06, shadowRadius: 3, shadowOffset: { width: 0, height: 1 } },
+        android: { elevation: 1 },
+      }),
+    },
+    padded: {
+      padding: space.s20,
+      gap: space.s12,
+    },
+    inset: {
+      marginHorizontal: cardMargin,
+    },
+  });

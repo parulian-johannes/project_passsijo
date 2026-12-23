@@ -1,5 +1,6 @@
+import { texts } from '../../i18n/texts';
+import { useLanguage } from '../../theme';
 import { formatTimeWib } from '../../utils/datetime';
-import { texts } from '../../utils/texts';
 import Notice from './Notice';
 
 /** Kode galat yang berarti server tidak terjangkau (bukan server menolak). */
@@ -17,6 +18,7 @@ const OFFLINE_CODES = new Set(['NETWORK_ERROR', 'TIMEOUT']);
  * @returns {JSX.Element}
  */
 export default function StaleNotice({ updatedAt, error, onRetry }) {
+  useLanguage();
   const time = updatedAt ? formatTimeWib(new Date(updatedAt).toISOString()) : '';
   const isOffline = OFFLINE_CODES.has(error?.code);
   return (

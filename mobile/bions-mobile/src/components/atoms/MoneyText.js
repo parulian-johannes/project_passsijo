@@ -1,5 +1,6 @@
+import { texts } from '../../i18n/texts';
+import { useLanguage } from '../../theme';
 import { formatRupiah, HIDDEN_MONEY } from '../../utils/money';
-import { texts } from '../../utils/texts';
 import AppText from './AppText';
 
 /**
@@ -15,6 +16,7 @@ import AppText from './AppText';
  * @returns {JSX.Element}
  */
 export default function MoneyText({ value, variant = 'body', color, signed = false, hidden = false }) {
+  useLanguage();
   if (hidden) {
     return (
       <AppText variant={variant} color={color} accessibilityLabel={texts.balanceHidden}>

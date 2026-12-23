@@ -1,25 +1,10 @@
+import { texts } from '../i18n/texts';
 import { formatDateWib } from './datetime';
-import { texts } from './texts';
-
-const MONTH_NAMES = [
-  'Januari',
-  'Februari',
-  'Maret',
-  'April',
-  'Mei',
-  'Juni',
-  'Juli',
-  'Agustus',
-  'September',
-  'Oktober',
-  'November',
-  'Desember',
-];
 
 /** "2026-11" → "November 2026". Kosong bila bentuknya salah. */
 export function monthLabel(month) {
   const match = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(month ?? '');
-  return match ? `${MONTH_NAMES[Number(match[2]) - 1]} ${match[1]}` : '';
+  return match ? `${texts.monthsLong[Number(match[2]) - 1]} ${match[1]}` : '';
 }
 
 /**

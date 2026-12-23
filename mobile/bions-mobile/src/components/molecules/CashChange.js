@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
-import { colors, radius, space } from '../../theme';
+import { texts } from '../../i18n/texts';
+import { radius, space, useTheme } from '../../theme';
 import { formatRupiah } from '../../utils/money';
-import { texts } from '../../utils/texts';
 import AppText from '../atoms/AppText';
 import Icon from '../atoms/Icon';
 import Skeleton from '../atoms/Skeleton';
@@ -18,19 +18,21 @@ import Skeleton from '../atoms/Skeleton';
  * @returns {JSX.Element}
  */
 export default function CashChange({ beforeLabel, before, afterLabel, after, isLoading = false }) {
+  const { colors, styles } = useTheme(makeStyles);
   return (
     <View style={styles.box}>
       <Column label={beforeLabel} value={formatRupiah(before)} isLoading={isLoading} />
-      <Icon name="caret-right" size={16} color={colors.textSubtle} />
+      <Icon name="caret-right" size={16} color={colors.ink3} />
       <Column label={afterLabel} value={formatRupiah(after)} isLoading={isLoading} />
     </View>
   );
 }
 
 function Column({ label, value, isLoading }) {
+  const { colors, styles } = useTheme(makeStyles);
   return (
     <View style={styles.column} accessible accessibilityLabel={`${label}: ${value ?? texts.notAvailable}`}>
-      <AppText variant="caption" color={colors.textSubtle}>
+      <AppText variant="caption" color={colors.ink3}>
         {label}
       </AppText>
       {isLoading ? (
@@ -44,14 +46,14 @@ function Column({ label, value, isLoading }) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   box: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.s12,
     padding: space.s16,
-    borderRadius: radius.r12,
-    backgroundColor: colors.canvas,
+    borderRadius: radius.r16,
+    backgroundColor: colors.panel,
   },
   column: {
     flex: 1,

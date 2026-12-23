@@ -4,7 +4,6 @@ import assert from 'node:assert/strict';
 process.env.EXPO_PUBLIC_API_BASE_URL = 'http://api.test';
 const { useAuthStore } = await import('../src/store/useAuthStore.js');
 const { request } = await import('../src/services/apiClient.js');
-const { texts } = await import('../src/utils/texts.js');
 const { store } = await import('./support/stub-secure-store.mjs');
 
 const realFetch = globalThis.fetch;
@@ -110,7 +109,7 @@ test('a session the server already ended needs no warning; anything unconfirmed 
     server(handler);
     await logout();
     assert.equal(useAuthStore.getState().status, 'signedOut', name);
-    assert.equal(useAuthStore.getState().notice, texts.logoutUnconfirmed, name);
+    assert.equal(useAuthStore.getState().notice, 'logoutUnconfirmed', name);
   }
 });
 

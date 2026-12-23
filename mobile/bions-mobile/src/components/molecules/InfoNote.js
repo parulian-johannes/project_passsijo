@@ -1,5 +1,5 @@
 import { StyleSheet, View } from 'react-native';
-import { colors, radius, space } from '../../theme';
+import { radius, space, useTheme } from '../../theme';
 import AppText from '../atoms/AppText';
 import Icon from '../atoms/Icon';
 
@@ -13,11 +13,12 @@ import Icon from '../atoms/Icon';
  * @returns {JSX.Element}
  */
 export default function InfoNote({ text, icon = 'info' }) {
+  const { colors, styles } = useTheme(makeStyles);
   return (
     <View style={styles.note}>
-      <Icon name={icon} size={16} color={colors.tealDark} />
+      <Icon name={icon} size={16} color={colors.primaryInk} />
       <View style={styles.flex}>
-        <AppText variant="caption" color={colors.textMuted}>
+        <AppText variant="caption" color={colors.ink2}>
           {text}
         </AppText>
       </View>
@@ -25,7 +26,7 @@ export default function InfoNote({ text, icon = 'info' }) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   note: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -33,7 +34,7 @@ const styles = StyleSheet.create({
     paddingVertical: space.s12,
     paddingHorizontal: space.s12,
     borderRadius: radius.r12,
-    backgroundColor: colors.tealTint,
+    backgroundColor: colors.primarySoft,
   },
   flex: {
     flex: 1,

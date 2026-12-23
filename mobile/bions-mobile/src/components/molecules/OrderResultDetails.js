@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
-import { space } from '../../theme';
+import { texts } from '../../i18n/texts';
+import { cardMargin, space, useLanguage } from '../../theme';
 import { formatInteger, formatPrice, formatRupiah, fromCents, toCents } from '../../utils/money';
-import { texts } from '../../utils/texts';
 import DetailCard, { DetailRow } from './DetailCard';
 
 /**
@@ -34,6 +34,7 @@ export default function OrderResultDetails({
   sentAt = null,
   checking = null,
 }) {
+  useLanguage();
   const priceCents = toCents(limitPrice);
   const value = priceCents === null ? null : fromCents(priceCents * BigInt(quantity));
   const lots = formatInteger(Math.floor(quantity / lotSize));
@@ -62,7 +63,7 @@ const styles = StyleSheet.create({
   wrapper: {
     paddingTop: space.s8,
     paddingBottom: space.s16,
-    paddingHorizontal: space.s20,
+    paddingHorizontal: cardMargin,
     gap: space.s20,
   },
 });

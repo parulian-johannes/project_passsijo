@@ -8,43 +8,44 @@ import InfoNote from '../components/molecules/InfoNote';
 import InlineError from '../components/molecules/InlineError';
 import { ListBoxBottom, ListBoxLine, ListBoxRow, ListBoxTop } from '../components/molecules/ListBox';
 import MarketSessionBoard from '../components/molecules/MarketSessionBoard';
+import PageHero from '../components/molecules/PageHero';
 import Pager from '../components/molecules/Pager';
 import StaleNotice from '../components/molecules/StaleNotice';
 import StockRow from '../components/molecules/StockRow';
 import Toast from '../components/molecules/Toast';
-import { useWatchlist } from '../hooks/useHomeData';
+import { useWatchlists } from '../hooks/useHomeData';
 import { INSTRUMENT_PAGE_SIZE, useInstrumentPage, useLatestDays } from '../hooks/useInvestData';
 import { useTodaySession } from '../hooks/useStockData';
 import { useWatchlistEditor } from '../hooks/useWatchlistToggle';
-import { colors, space } from '../theme';
+import { useShownAccount } from '../hooks/useShownAccount';
+import { texts } from '../i18n/texts';
+import { cardMargin, space, useTheme } from '../theme';
 import { cleanSearch, dayChange, isPriceDelayed, matchesSearch, quoteDate } from '../utils/market';
-import { texts } from '../utils/texts';
+import { allWatched, chosenList } from '../utils/watchlists';
 
 /** Jeda setelah ketikan terakhir sebelum mencari di server. */
 const SEARCH_DELAY_MS = 350;
-
-const LISTS = [
-  { key: 'all', label: texts.marketAll },
-  { key: 'watchlist', label: texts.marketWatchlist },
-];
 
 /**
  * Bagian Pasar di tab Investasi (frame I1 Semua saham, I2 Pantauan saya, S3 gagal, S10 kosong).
  * Data: GET /instruments per halaman + /quote per baris, GET /watchlists, GET /market/sessions/today.
  * Persen harian (keputusan pemilik 22 Des 2026) dari hari bursa terakhir. Tanpa kartu indeks.
+ * Bila pengguna punya beberapa daftar pantauan, chip nama daftar muncul di bawah saringan "Pantauan saya".
  * "Semua saham" dicari di server; Pantauan sudah dimuat seluruhnya, jadi disaring di app.
- * Tampilan: papan sesi, chip dengan jumlah, baris saham dalam satu wadah putih, catatan berikon.
+ * Tampilan: panel judul, papan sesi, chip dengan jumlah, baris saham dalam satu kartu, catatan berikon.
  *
  * @param {object} props
  * @param {any} props.navigation
  * @param {'all'|'watchlist'} props.list
+ * @param {number|null} props.watchlistId Daftar pantauan yang dipilih; null = daftar utama.
  * @param {number} props.page
  * @param {string} props.search Kata cari yang sudah dikirim ke server.
  * @param {(params: object) => void} props.onChangeParams
  * @param {number} props.reloadKey
  * @returns {JSX.Element}
  */
-export default function MarketTab({ navigation, list, page, search, onChangeParams, reloadKey }) {
+export default function MarketTab({ navigation, list, watchlistId, page, search, onChangeParams, reloadKey }) {
+  const { colors, styles } = useTheme(makeStyles);
   const [pullTick, setPullTick] = useState(0);
   const [filter, setFilter] = useState(search);
   const isWatchlist = list === 'watchlist';
@@ -59,16 +60,20 @@ export default function MarketTab({ navigation, list, page, search, onChangePara
   }, [term, search, onChangeParams]);
 
   const instruments = useInstrumentPage(page, search, reloadKey + pullTick, !isWatchlist);
-  const watchlist = useWatchlist(reloadKey + pullTick);
-  const editor = useWatchlistEditor(watchlist);
+  const watchlists = useWatchlists(reloadKey + pullTick);
+  const openList = chosenList(watchlists.data, watchlistId);
+  const editor = useWatchlistEditor(watchlists, {
+    openList: isWatchlist ? openList : null,
+    onManage: (id) => onChangeParams({ list: 'watchlist', watchlistId: id }),
+  });
   const session = useTodaySession();
+  const shownAccount = useShownAccount();
 
-  const query = isWatchlist ? watchlist : instruments;
-  const source = isWatchlist ? (watchlist.data?.items ?? []) : (instruments.data?.items ?? []);
+  const query = isWatchlist ? watchlists : instruments;
+  const source = isWatchlist ? (openList?.items ?? []) : (instruments.data?.items ?? []);
   const rows = isWatchlist && term ? source.filter((item) => matchesSearch(item, term)) : source;
-  // Pantauan boleh null (pengguna belum punya daftar), jadi "sudah dimuat" dilihat dari updatedAt.
   // Hasil pencarian sebelumnya tidak ditampilkan sebagai hasil kata yang baru.
-  const hasData = isWatchlist ? watchlist.updatedAt != null : instruments.data?.search === search;
+  const hasData = isWatchlist ? watchlists.data != null : instruments.data?.search === search;
   // Bar hanya untuk saham yang `latestDay`-nya bukan hari harga terakhir: semua di Pantauan, dan di daftar
   // hanya sebelum harga pertama hari ini.
   const hasLatestDay = (item) => Boolean(item.latestDay) && item.latestDay.sessionDate === quoteDate(item.quote);
@@ -80,11 +85,19 @@ export default function MarketTab({ navigation, list, page, search, onChangePara
     dayChange(item.quote, hasLatestDay(item) ? item.latestDay : latestDays.data?.[item.instrumentId], session.data);
   const chips = [
     // Dengan kata cari, `total` hanya jumlah yang cocok.
-    { key: 'all', label: LISTS[0].label, count: instruments.data?.search === '' ? instruments.data.total : null },
-    { key: 'watchlist', label: LISTS[1].label, count: watchlist.data?.items.length },
+    { key: 'all', label: texts.marketAll, count: instruments.data?.search === '' ? instruments.data.total : null },
+    {
+      key: 'watchlist',
+      label: texts.marketWatchlist,
+      count: watchlists.data ? allWatched(watchlists.data).length : null,
+    },
   ].map((item) => ({
     key: item.key,
     label: item.count != null ? texts.filterWithCount(item.label, item.count) : item.label,
+  }));
+  const listChips = (watchlists.data ?? []).map((item) => ({
+    key: String(item.watchlistId),
+    label: texts.filterWithCount(item.name, item.items.length),
   }));
   const showBox = hasData && rows.length > 0;
 
@@ -100,6 +113,15 @@ export default function MarketTab({ navigation, list, page, search, onChangePara
         value={list}
         onChange={(key) => onChangeParams({ list: key })}
       />
+      {isWatchlist && listChips.length > 1 ? (
+        <ChipGroup
+          scroll
+          label={texts.watchlistPickLabel}
+          items={listChips}
+          value={String(openList.watchlistId)}
+          onChange={(key) => onChangeParams({ watchlistId: Number(key) })}
+        />
+      ) : null}
       <FilterField
         value={filter}
         onChangeText={(text) => setFilter(cleanSearch(text))}
@@ -112,14 +134,15 @@ export default function MarketTab({ navigation, list, page, search, onChangePara
       ) : null}
     </View>
   );
-  // Frame I2: nama daftar dan jumlah saham jadi kepala wadah Pantauan. Pilihan daftar/Kelola belum ada (§10 C2).
+  // Frame I2: nama daftar dan jumlah saham jadi kepala wadah Pantauan.
   const listHeader = (
     <View>
+      <PageHero title={texts.tabMarket} intro={texts.heroMarket} surface="surfaceSky" account={shownAccount} />
       {header}
       {showBox ? (
         <ListBoxTop
-          title={isWatchlist ? (watchlist.data?.name ?? null) : null}
-          meta={isWatchlist && watchlist.data ? texts.watchlistStockCount(watchlist.data.items.length) : null}
+          title={isWatchlist ? openList.name : null}
+          meta={isWatchlist ? texts.watchlistStockCount(openList.items.length) : null}
         />
       ) : null}
     </View>
@@ -218,31 +241,30 @@ export default function MarketTab({ navigation, list, page, search, onChangePara
         <RefreshControl
           refreshing={pullTick > 0 && query.isLoading}
           onRefresh={() => setPullTick((tick) => tick + 1)}
-          tintColor={colors.tealDark}
+          tintColor={colors.primaryInk}
         />
       }
     />
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   list: {
-    backgroundColor: colors.canvas,
+    backgroundColor: colors.bg,
   },
   header: {
     gap: space.s12,
-    paddingTop: space.s16,
-    paddingBottom: space.s8,
-    paddingHorizontal: space.s20,
+    paddingVertical: space.s12,
+    paddingHorizontal: cardMargin,
   },
   padded: {
-    padding: space.s20,
+    paddingHorizontal: cardMargin,
   },
   skeletonRow: {
     minHeight: 68,
-    marginHorizontal: space.s20,
+    marginHorizontal: cardMargin,
     marginBottom: 1,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.panel,
     justifyContent: 'center',
     gap: space.s8,
     paddingHorizontal: space.s20,
@@ -250,6 +272,6 @@ const styles = StyleSheet.create({
   note: {
     paddingTop: space.s8,
     paddingBottom: space.s32,
-    paddingHorizontal: space.s20,
+    paddingHorizontal: cardMargin,
   },
 });

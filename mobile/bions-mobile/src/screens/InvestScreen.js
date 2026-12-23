@@ -1,52 +1,48 @@
-import PageHeader from '../components/molecules/PageHeader';
+import AppBar from '../components/molecules/AppBar';
 import Screen from '../components/molecules/Screen';
 import TopTabs from '../components/molecules/TopTabs';
+import { useAppBar } from '../hooks/useAppBar';
 import { useFocusReload } from '../hooks/useFocusReload';
-import { useUnreadCount } from '../hooks/useHomeData';
-import { texts } from '../utils/texts';
+import { texts } from '../i18n/texts';
+import { useLanguage } from '../theme';
 import MarketTab from './MarketTab';
 import OrdersTab from './OrdersTab';
 import PortfolioTab from './PortfolioTab';
 
-const TABS = [
-  { key: 'market', label: texts.tabMarket },
-  { key: 'portfolio', label: texts.tabPortfolio },
-  { key: 'orders', label: texts.tabOrders },
-];
+const TAB_KEYS = ['market', 'portfolio', 'orders'];
 
 /**
- * Tab Investasi (guide §6.1): tab atas Pasar · Portofolio · Order (frame I1, I11, I14).
- * Bagian aktif, saringan, dan halaman disimpan di parameter route (guide §7.1), mis.
- * navigate('Invest', { tab: 'orders' }) dari pintasan Beranda.
+ * Tab Investasi (guide §6.1): tab atas Pasar · Portofolio · Order. Tiap bagian punya panel judul sendiri, seperti
+ * halaman Pasar, Portofolio, dan Order di web. Bagian aktif, saringan, dan halaman disimpan di parameter route
+ * (guide §7.1), mis. navigate('Invest', { tab: 'orders' }) dari Beranda.
  *
- * Params (semua opsional): tab 'market'|'portfolio'|'orders', list 'all'|'watchlist',
+ * Params (semua opsional): tab 'market'|'portfolio'|'orders', list 'all'|'watchlist', watchlistId,
  * filter 'all'|'open'|'done', marketPage, orderPage.
  *
  * @returns {JSX.Element}
  */
 export default function InvestScreen({ navigation, route }) {
+  useLanguage();
   const params = route.params ?? {};
-  const tab = TABS.some((item) => item.key === params.tab) ? params.tab : 'market';
+  const tab = TAB_KEYS.includes(params.tab) ? params.tab : 'market';
   const reloadKey = useFocusReload();
-  const unread = useUnreadCount(reloadKey);
+  const appBar = useAppBar(navigation, reloadKey);
+  const tabs = [
+    { key: 'market', label: texts.tabMarket },
+    { key: 'portfolio', label: texts.tabPortfolio },
+    { key: 'orders', label: texts.tabOrders },
+  ];
 
   const setParams = (next) => navigation.setParams(next);
 
-  const header = (
-    <PageHeader
-      title={texts.investHeader}
-      unreadCount={unread.data ?? 0}
-      onPressNotifications={() => navigation.navigate('Notifications')}
-    />
-  );
-
   return (
-    <Screen header={header} noBottomInset scroll={false}>
-      <TopTabs label={texts.investTabsLabel} items={TABS} value={tab} onChange={(key) => setParams({ tab: key })} />
+    <Screen header={<AppBar {...appBar} />} noBottomInset scroll={false}>
+      <TopTabs label={texts.investTabsLabel} items={tabs} value={tab} onChange={(key) => setParams({ tab: key })} />
       {tab === 'market' ? (
         <MarketTab
           navigation={navigation}
           list={params.list === 'watchlist' ? 'watchlist' : 'all'}
+          watchlistId={params.watchlistId ?? null}
           page={params.marketPage ?? 1}
           search={params.search ?? ''}
           onChangeParams={setParams}

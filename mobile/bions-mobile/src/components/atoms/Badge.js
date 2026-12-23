@@ -1,45 +1,66 @@
 import { StyleSheet, View } from 'react-native';
-import { colors, radius, space } from '../../theme';
+import { radius, space, useTheme } from '../../theme';
 import AppText from './AppText';
+import Icon from './Icon';
+
+/** Nada label (StatusBadge di web): latar lembut dengan teks senada, terbaca di tema terang dan gelap. */
+const makeTones = (colors) => ({
+  neutral: { bg: colors.disabled, fg: colors.ink2 },
+  simulasi: { bg: colors.sim, fg: colors.onBright },
+  /** Berjalan atau perlu dibaca, mis. "Menunggu", "Sedang dibuat". */
+  active: { bg: colors.primarySoft, fg: colors.primaryInk },
+  gain: { bg: colors.gainSoft, fg: colors.gain },
+  loss: { bg: colors.lossSoft, fg: colors.loss },
+  warning: { bg: colors.warningSoft, fg: colors.warning },
+  /** Sisi order: Beli jingga, Jual hijau, sama dengan daftar order di web. */
+  buy: { bg: colors.orangeSoft, fg: colors.orangeInk },
+  sell: { bg: colors.primarySoft, fg: colors.primaryInk },
+  /** Tag kartu Beranda. */
+  invest: { bg: colors.pillarInvest, fg: colors.ink },
+  learn: { bg: colors.pillarLearn, fg: colors.ink },
+  connect: { bg: colors.pillarConnect, fg: colors.ink },
+});
 
 /**
- * Badge status. Teks selalu tampil, jadi status tidak hanya dibedakan warna.
+ * Label status kecil. Teks selalu tampil, jadi status tidak hanya dibedakan warna.
  *
  * Jebakan: jangan tulis `{count && <Badge />}`. Bila count = 0, React Native
  * akan menampilkan angka 0 di luar Text. Pakai `count > 0 ? <Badge /> : null`.
  *
  * @param {object} props
- * @param {string} props.label Teks badge, mis. "Simulasi" atau "Antre".
- * @param {'neutral'|'simulasi'|'gain'|'loss'|'amber'|'buy'|'sell'} [props.tone='neutral'] Warna latar dan teks.
+ * @param {string} props.label Teks label, mis. "Simulasi" atau "Antre".
+ * @param {keyof ReturnType<typeof makeTones>} [props.tone='neutral'] Warna latar dan teks.
+ * @param {string} [props.icon] Nama ikon 14 dp.
+ * @param {boolean} [props.pill=false] Bentuk kapsul, untuk tag pilar di judul kartu.
+ * @param {string} [props.accessibilityLabel]
  * @returns {JSX.Element}
  */
-export default function Badge({ label, tone = 'neutral' }) {
-  const palette = TONES[tone];
+export default function Badge({ label, tone = 'neutral', icon, pill = false, accessibilityLabel }) {
+  const { colors } = useTheme();
+  const tones = makeTones(colors);
+  const { bg, fg } = tones[tone] ?? tones.neutral;
   return (
-    <View style={[styles.base, { backgroundColor: palette.bg }]}>
-      <AppText variant="label" color={palette.fg}>
+    <View style={[styles.badge, pill && styles.pill, { backgroundColor: bg }]} accessibilityLabel={accessibilityLabel}>
+      {icon ? <Icon name={icon} size={14} color={fg} /> : null}
+      <AppText variant="caption" color={fg}>
         {label}
       </AppText>
     </View>
   );
 }
 
-const TONES = {
-  neutral: { bg: colors.sunken, fg: colors.textMuted },
-  simulasi: { bg: colors.simulasi, fg: colors.text },
-  gain: { bg: colors.gain, fg: colors.onPrimary },
-  loss: { bg: colors.loss, fg: colors.onPrimary },
-  amber: { bg: colors.amber, fg: colors.onPrimary },
-  /** Sisi Beli di Tinjau order (frame I7). */
-  buy: { bg: colors.tealDark, fg: colors.onPrimary },
-  sell: { bg: colors.loss, fg: colors.onPrimary },
-};
-
 const styles = StyleSheet.create({
-  base: {
+  badge: {
     alignSelf: 'flex-start',
-    paddingHorizontal: space.s8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.s4,
     paddingVertical: space.s4,
+    paddingHorizontal: space.s8,
+    borderRadius: radius.badge,
+  },
+  pill: {
+    paddingHorizontal: space.s12,
     borderRadius: radius.pill,
   },
 });

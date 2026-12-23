@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
-import { colors, space } from '../../theme';
-import { texts } from '../../utils/texts';
+import { texts } from '../../i18n/texts';
+import { space, useTheme } from '../../theme';
 import AppText from '../atoms/AppText';
 import Avatar from '../atoms/Avatar';
 import SectionHeader from './SectionHeader';
@@ -14,6 +14,7 @@ import SectionHeader from './SectionHeader';
  * @returns {JSX.Element}
  */
 export default function ResearchAuthors({ authors }) {
+  const { colors } = useTheme();
   return (
     <View>
       <SectionHeader title={texts.researchAuthorsTitle} />
@@ -25,11 +26,11 @@ export default function ResearchAuthors({ authors }) {
               <Avatar name={author.displayName} />
               <View style={styles.text}>
                 <AppText variant="small">{author.displayName}</AppText>
-                <AppText variant="caption" color={colors.textSubtle}>
+                <AppText variant="caption" color={colors.ink3}>
                   {[role, author.organization].filter(Boolean).join(', ')}
                 </AppText>
                 {author.conflictDisclosure ? (
-                  <AppText variant="caption" color={colors.textMuted}>
+                  <AppText variant="caption" color={colors.ink2}>
                     {texts.researchDisclosure(author.conflictDisclosure)}
                   </AppText>
                 ) : null}
