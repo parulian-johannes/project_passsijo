@@ -41,6 +41,10 @@ export const COMPONENT_MESSAGES = defineMessages({
     mockData: 'Data contoh',
     working: 'Memproses…',
     comingSoon: 'Segera hadir',
+    'mask.show': 'Tampilkan',
+    'mask.hide': 'Sembunyikan',
+    'mask.showLabel': 'Tampilkan {label}',
+    'mask.hideLabel': 'Sembunyikan {label}',
   },
   en: {
     'mode.group': 'Account mode',
@@ -81,5 +85,9 @@ export const COMPONENT_MESSAGES = defineMessages({
     mockData: 'Sample data',
     working: 'Working…',
     comingSoon: 'Coming soon',
+    'mask.show': 'Show',
+    'mask.hide': 'Hide',
+    'mask.showLabel': 'Show {label}',
+    'mask.hideLabel': 'Hide {label}',
   },
 });

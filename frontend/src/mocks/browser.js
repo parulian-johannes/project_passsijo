@@ -45,7 +45,7 @@ function installDeveloperControls(target, search) {
   try {
     setScenario(requested);
   } catch (error) {
-    console.warn(`[mock] ignoring ?mockScenario=${requested}: ${error.message}`);
+    if (import.meta.env.DEV) console.warn(`[mock] ignoring ?mockScenario=${requested}: ${error.message}`); // a developer hint, never printed by the public demo
   }
 }
 
@@ -63,7 +63,9 @@ export async function startMockWorker({
   resetAuthMock();
   installDeveloperControls(target, search);
   const activeWorker = mockWorker ?? getWorker();
+  // quiet: MSW prints nothing of its own (no "Mocking enabled", no line per request) in the console of a dev server or of the public demo.
   await activeWorker.start({
+    quiet: true,
     onUnhandledFrame,
     serviceWorker: { url: `${baseUrl}mockServiceWorker.js` },
   });

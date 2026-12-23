@@ -1,4 +1,4 @@
-import { Button, Skeleton, StatusBadge } from '../../components/index.js';
+import { Button, MaskedValue, Skeleton, StatusBadge } from '../../components/index.js';
 import { ProfileAvatar } from './ProfileAvatar.jsx';
 import { ProfileCover } from './ProfileCover.jsx';
 import { ProfileIdentity, ProfileStats } from './ProfileIdentity.jsx';
@@ -64,12 +64,12 @@ export function ProfileCard({ section, user, onNavigate }) {
           <dl className="mt-4 flex flex-col gap-3 border-t border-line pt-4 text-label">
             <div>
               <dt className="text-ink-2">{t('username')}</dt>
-              <dd className="break-all text-ink">{user.username}</dd>
+              <dd className="text-ink"><MaskedValue value={user.username} kind="username" label={t('username')} /></dd>
             </div>
             <div>
               <dt className="text-ink-2">{t('email')}</dt>
               <dd className="flex flex-wrap items-center gap-x-2 gap-y-1 text-ink">
-                <span className="min-w-0 break-all">{user.email ?? t('email.none')}</span>
+                {user.email ? <MaskedValue value={user.email} kind="email" label={t('email')} /> : <span className="min-w-0 break-all">{t('email.none')}</span>}
                 {user.email ? <StatusBadge tone={user.emailVerified ? 'naik' : 'menunggu'}>{t(user.emailVerified ? 'email.verified' : 'email.unverified')}</StatusBadge> : null}
               </dd>
             </div>

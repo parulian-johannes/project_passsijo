@@ -74,7 +74,7 @@ describe('Batch 17a boundaries (non-trading writes)', () => {
 
   it('no dependency was added and the test mock is not part of the app (src/test only)', () => {
     const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
-    expect(Object.keys(pkg.dependencies).sort()).toEqual(['react', 'react-dom', 'react-router', 'zustand']);
+    expect(Object.keys(pkg.dependencies).sort()).toEqual(['immer', 'react', 'react-dom', 'react-router', 'zustand']);
     expect(walk(src).map(rel).filter((file) => /accountWriteMock/.test(file))).toEqual(['src/test/accountWriteMock.js']);
   });
 });

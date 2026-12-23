@@ -1,4 +1,5 @@
 import { Component } from 'react';
+import { redactSecrets } from '../../utils/credentialMask.js';
 import { useT } from '../../i18n/index.js';
 import { Button } from '../atoms/Button.jsx';
 import { COMPONENT_MESSAGES } from '../messages.js';
@@ -29,7 +30,7 @@ function sameKeys(a = [], b = []) {
 /**
  * Catches a render error below it so one broken screen does not blank the whole app.
  * - The fallback is a safe, plain message: no stack trace, no error text, nothing from the error is shown.
- * - The error is reported once through `onError` (default: console.error in development only).
+ * - The error is reported once through `onError` (default: console.error in development only, as text with any token redacted: utils/credentialMask.js).
  * - `resetKeys`: when any of them changes (for example the pathname) the boundary tries to render its children again.
  * - "Coba lagi" tries again without reloading; "Muat ulang halaman" reloads the page.
  *
@@ -44,7 +45,7 @@ export class ErrorBoundary extends Component {
 
   componentDidCatch(error, info) {
     if (this.props.onError) this.props.onError(error, info);
-    else if (import.meta.env.DEV) console.error('ErrorBoundary caught an error:', error, info?.componentStack);
+    else if (import.meta.env.DEV) console.error('ErrorBoundary caught an error:', redactSecrets(error?.stack ?? error), redactSecrets(info?.componentStack ?? ''));
   }
 
   componentDidUpdate(previousProps) {

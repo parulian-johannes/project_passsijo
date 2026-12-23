@@ -16,6 +16,7 @@ import { sessionOf } from '../../test/authFixtures.js';
 import { createFakeLockManager, installLocks } from '../../test/fakeLocks.js';
 import { LocationProbe } from '../../test/LocationProbe.jsx';
 import { setupMockServer } from '../../test/mockServer.js';
+import { maskEmail } from '../../utils/credentialMask.js';
 
 /**
  * Batch 18e: the whole journey of a synthetic customer through the REAL screens, routes, services, transports and the per-user mock, in two distinct journeys, and the integration cases around it (session isolation, expiry,
@@ -279,8 +280,8 @@ describe('long values on the way in (Batch 18e)', () => {
     expect(sentence.className).toMatch(/break-words/);
     await enterCode(user);
     await waitFor(() => expect(store().status).toBe('authenticated'));
-    const who = await screen.findByText(`Masuk sebagai ${longMail}`, {}, FIRST_RENDER_WAIT);
-    expect(who).toHaveAttribute('title', longMail);
+    const who = await screen.findByText(`Masuk sebagai ${maskEmail(longMail)}`, {}, FIRST_RENDER_WAIT); // masked: b***@s***.example.test
+    expect(who).toHaveAttribute('title', maskEmail(longMail)); // the tooltip is masked too
     expect(who.className).toMatch(/truncate/);
   });
 });

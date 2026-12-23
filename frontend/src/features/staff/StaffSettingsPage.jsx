@@ -1,5 +1,5 @@
 import { describeGrant, STAFF_GRANTS } from '../../utils/staffPermissions.js';
-import { EmptyState } from '../../components/index.js';
+import { EmptyState, MaskedValue } from '../../components/index.js';
 
 const CARD = 'min-w-0 rounded-card bg-panel p-5 shadow-card sm:p-8';
 const CHIP = 'inline-flex min-h-8 items-center rounded-pill bg-bg px-3 text-label font-bold text-ink';
@@ -27,7 +27,7 @@ export function StaffSettingsPage({ username, grants }) {
         <dl>
           <div className={ROW}>
             <dt className="text-body text-ink-2">Nama pengguna</dt>
-            <dd className="min-w-0 break-words text-body text-ink">{username || '—'}</dd>
+            <dd className="min-w-0 break-words text-body text-ink">{username ? <MaskedValue value={username} kind="username" label="Nama pengguna" /> : '—'}</dd>
           </div>
           <div className={ROW}>
             <dt className="text-body text-ink-2">Peran aktif</dt>

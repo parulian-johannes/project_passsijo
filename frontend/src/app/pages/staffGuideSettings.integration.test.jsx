@@ -66,7 +66,8 @@ describe('Pengaturan', () => {
     open('/staff/pengaturan', 'staf_multi_sari');
     await screen.findByRole('heading', { level: 1, name: 'Pengaturan' }, FIRST);
     expect(within(main()).queryByText('Halaman ini sedang disiapkan.')).not.toBeInTheDocument();
-    expect(within(main()).getByText('staf_multi_sari')).toBeInTheDocument();
+    expect(within(main()).getByText('st***i')).toBeInTheDocument(); // masked until asked
+    expect(within(main()).queryByText('staf_multi_sari')).toBeNull();
     const roles = within(screen.getByRole('list', { name: 'Peran aktif' })).getAllByRole('listitem').map((item) => item.textContent);
     expect(roles).toEqual(expect.arrayContaining(['Dukungan', 'Moderator']));
     expect(roles).toHaveLength(2);
@@ -74,10 +75,10 @@ describe('Pengaturan', () => {
     expect(within(main()).getByText(/Belum ada pengaturan yang bisa diubah/)).toBeInTheDocument();
   });
 
-  it('is read only: no button, field or switch, and no request to the staff API', async () => {
+  it('is read only: no field or switch, no button but the one that shows the masked user name, and no request to the staff API', async () => {
     open('/staff/pengaturan', 'staf_semua_peran');
     await screen.findByRole('heading', { level: 1, name: 'Pengaturan' }, FIRST);
-    expect(within(main()).queryAllByRole('button')).toHaveLength(0);
+    expect(within(main()).getAllByRole('button').map((button) => button.getAttribute('aria-pressed'))).toEqual(['false']); // "Tampilkan" of the masked user name
     expect(within(main()).queryAllByRole('textbox')).toHaveLength(0);
     expect(within(main()).queryAllByRole('switch')).toHaveLength(0);
     expect(within(main()).queryAllByRole('checkbox')).toHaveLength(0);

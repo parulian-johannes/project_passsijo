@@ -189,7 +189,7 @@ describe('AccountMenu', () => {
     expect(screen.queryByRole('link', { name: 'Dana virtual' })).not.toBeInTheDocument();
     await userEvent.click(button);
     expect(button).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByText('raka_demo')).toBeInTheDocument();
+    expect(screen.getByText('ra***o')).toBeInTheDocument(); // the sign-in data is masked until its owner asks (MaskedValue)
     for (const item of ACCOUNT_MENU) expect(screen.getByRole('link', { name: translate(SHELL_MESSAGES, 'id', item.labelKey) })).toHaveAttribute('href', item.to);
     await userEvent.keyboard('{Escape}');
     expect(screen.queryByRole('link', { name: 'Dana virtual' })).not.toBeInTheDocument();

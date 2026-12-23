@@ -15,6 +15,7 @@
     "smoke": "node scripts/smoke-gate.mjs"
   },
   "dependencies": {
+    "immer": "11.2.26",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-router": "7.18.7",

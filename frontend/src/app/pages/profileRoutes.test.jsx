@@ -55,6 +55,9 @@ describe('the profile card in the account menu', () => {
     const card = screen.getByRole('button', { name: 'Keluar' }).closest('[id]');
     expect(await within(card).findByText('Raka D.')).toBeInTheDocument();
     expect(within(card).getByText('@raka_demo')).toBeInTheDocument();
+    expect(within(card).getByText('r***@e***.test')).toBeInTheDocument(); // masked until asked
+    expect(within(card).queryByText('raka.demo@example.test')).toBeNull();
+    await press('Tampilkan Email');
     expect(within(card).getByText('raka.demo@example.test')).toBeInTheDocument();
     expect(within(card).getByText('Terverifikasi')).toBeInTheDocument();
     expect(onMyPage).not.toBe('none');

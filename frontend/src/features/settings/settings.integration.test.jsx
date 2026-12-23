@@ -87,7 +87,7 @@ describe('the page and its tabs (s30-s32)', () => {
     expect(screen.getByRole('tab', { name: 'Perangkat & sesi' })).toHaveAttribute('aria-selected', 'false');
     expect(screen.getByRole('tab', { name: 'Notifikasi & izin' })).toHaveAttribute('aria-selected', 'false');
     expect(screen.getByRole('heading', { level: 1, name: 'Pengaturan' })).toBeInTheDocument();
-    await screen.findByText('raka_demo', undefined, FIRST_RENDER_WAIT);
+    await screen.findByText('ra***o', undefined, FIRST_RENDER_WAIT);
     expect(currentLocation()).toBe('/app/settings');
     expect(count('GET', '/me')).toBe(1);
     expect(devicesReads()).toHaveLength(0);
@@ -151,8 +151,13 @@ describe('the page and its tabs (s30-s32)', () => {
 describe('Profil (K3): the account as GET /me says it, read-only', () => {
   it('shows the verified fields only, with no field to edit, no Simpan or Batal, and no request that could change anything', async () => {
     renderApp('/app/settings', { user: CUSTOMER });
-    expect(await screen.findByText('raka_demo', undefined, FIRST_RENDER_WAIT)).toBeInTheDocument();
+    expect(await screen.findByText('ra***o', undefined, FIRST_RENDER_WAIT)).toBeInTheDocument(); // masked until asked
+    expect(screen.getByText('r***@e***.test')).toBeInTheDocument();
+    expect(screen.queryByText('raka.demo@example.test')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Tampilkan Email' }));
     expect(screen.getByText('raka.demo@example.test')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Tampilkan Nama pengguna' }));
+    expect(screen.getByText('raka_demo')).toBeInTheDocument();
     expect(screen.getByText('Terverifikasi')).toBeInTheDocument();
     expect(screen.getByText('Aktif')).toBeInTheDocument();
     expect(screen.queryByRole('textbox')).toBeNull();
@@ -182,10 +187,10 @@ describe('Profil (K3): the account as GET /me says it, read-only', () => {
     server.use(http.get(apiPath('/me'), () => HttpResponse.json({ userId: 'x', username: 5 })));
     renderApp('/app/settings', { user: CUSTOMER });
     expect(await screen.findByRole('heading', { name: 'Profil akun tidak dapat dimuat' }, FIRST_RENDER_WAIT)).toBeInTheDocument();
-    expect(screen.queryByText('raka_demo')).toBeNull();
+    expect(screen.queryByText('ra***o')).toBeNull();
     server.use(http.get(apiPath('/me'), () => HttpResponse.json({ ...CUSTOMER })));
     await user.click(screen.getByRole('button', { name: 'Coba lagi' }));
-    expect(await screen.findByText('raka_demo')).toBeInTheDocument();
+    expect(await screen.findByText('ra***o')).toBeInTheDocument();
   });
 
   it('a 503 is an error state with a retry', async () => {
@@ -201,6 +206,7 @@ describe('Profil (K3): the account as GET /me says it, read-only', () => {
     await waitFor(() => expect(count('GET', '/me')).toBeGreaterThan(0), FIRST_RENDER_WAIT);
     await swait(200);
     expect(screen.queryByText('raka.demo@example.test')).toBeNull();
+    expect(screen.queryByText('r***@e***.test')).toBeNull();
   });
 });
 
