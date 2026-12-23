@@ -1,15 +1,16 @@
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
-import { colors, minTouchSize, radius, space } from '../../theme';
+import { minTouchSize, radius, space, useTheme } from '../../theme';
 import AppText from './AppText';
 
 /**
- * Tombol aksi. Area tekan minimal 48 dp (keputusan 9A).
+ * Tombol aksi berbentuk kapsul, sama dengan tombol di web. Area tekan minimal 48 dp (keputusan 9A).
  * Keadaan disabled dan loading juga ditandai teks, tidak hanya warna.
  *
  * @param {object} props
  * @param {string} props.title Teks tombol.
  * @param {() => void} props.onPress Dipanggil saat ditekan.
- * @param {'primary'|'secondary'|'link'|'buy'|'sell'|'danger'} [props.variant='primary'] Gaya tombol. Satu primary per layar. link = teks tanpa latar. buy = tombol Beli (teal/900). sell = tombol Jual (merah loss). danger = garis dan teks merah untuk tindakan yang memengaruhi order (frame I13 "Batalkan sisa").
+ * @param {'primary'|'secondary'|'link'|'danger'} [props.variant='primary'] primary = mint, satu per layar.
+ *   secondary = bergaris. link = teks tebal bergaris bawah tanpa latar. danger = bergaris merah.
  * @param {boolean} [props.disabled=false] Matikan tombol.
  * @param {boolean} [props.loading=false] Tampilkan indikator dan matikan tombol.
  * @param {string} [props.loadingTitle] Teks di samping indikator saat loading, mis. "Mengirim..." (frame I8).
@@ -27,17 +28,16 @@ export default function Button({
   accessibilityLabel,
   flex = false,
 }) {
+  const { colors, ripple, styles } = useTheme(makeStyles);
   const isInactive = disabled || loading;
-  const isPrimary = variant === 'primary';
-  const isSide = variant === 'buy' || variant === 'sell';
-  const isFilled = isPrimary || isSide;
-  let textColor = colors.tealDark;
-  if (isFilled) textColor = disabled && !loading && isSide ? colors.textSubtle : colors.onPrimary;
-  else if (variant === 'link') textColor = colors.link;
+  const isLink = variant === 'link';
+  let textColor = colors.ink;
+  if (variant === 'primary') textColor = disabled && !loading ? colors.ink2 : colors.onBright;
   else if (variant === 'danger') textColor = colors.loss;
 
   return (
     <Pressable
+      android_ripple={ripple}
       onPress={onPress}
       disabled={isInactive}
       accessibilityRole="button"
@@ -47,9 +47,9 @@ export default function Button({
         styles.base,
         flex && styles.flex,
         styles[variant],
-        pressed && !isInactive && styles.pressed,
+        pressed && !isInactive && (variant === 'primary' ? styles.primaryPressed : styles.pressed),
         // Saat loading warna tetap (frame I8 "Mengirim..."), hanya disabled yang memudar.
-        disabled && !loading && (isSide ? styles.buyInactive : styles.inactive),
+        disabled && !loading && (variant === 'primary' ? styles.primaryInactive : styles.inactive),
       ]}
     >
       {loading ? (
@@ -62,7 +62,14 @@ export default function Button({
           ) : null}
         </View>
       ) : (
-        <AppText variant={variant === 'link' ? 'body' : 'bodyStrong'} align="center" color={textColor}>
+        // Satu kata tidak boleh terbelah di tombol sempit, jadi mengecil; judul beberapa kata membungkus.
+        <AppText
+          variant={isLink ? 'label' : 'bodyStrong'}
+          align="center"
+          color={textColor}
+          underline={isLink}
+          fit={!isLink && !title.includes(' ')}
+        >
           {title}
         </AppText>
       )}
@@ -70,55 +77,52 @@ export default function Button({
   );
 }
 
-const styles = StyleSheet.create({
-  base: {
-    minHeight: minTouchSize,
-    minWidth: minTouchSize,
-    paddingHorizontal: space.s20,
-    borderRadius: radius.r12,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  flex: {
-    flex: 1,
-  },
-  loadingRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.s8,
-  },
-  primary: {
-    backgroundColor: colors.primary,
-  },
-  secondary: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    /** Tombol sekunder file v2: garis teal/700, teks teal/900. */
-    borderColor: colors.link,
-  },
-  buy: {
-    backgroundColor: colors.tealDark,
-  },
-  /** Tombol Jual (frame I3, I12a): latar merah loss, teks putih. */
-  sell: {
-    backgroundColor: colors.loss,
-  },
-  /** Tombol Beli/Jual nonaktif di file v2: latar abu (sunken), bukan transparan. */
-  buyInactive: {
-    backgroundColor: colors.sunken,
-  },
-  link: {
-    backgroundColor: colors.surface,
-  },
-  danger: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.loss,
-  },
-  pressed: {
-    opacity: 0.85,
-  },
-  inactive: {
-    opacity: 0.5,
-  },
-});
+const makeStyles = (colors) =>
+  StyleSheet.create({
+    base: {
+      minHeight: minTouchSize,
+      minWidth: minTouchSize,
+      overflow: 'hidden', // riak mengikuti bentuk kapsul
+      paddingVertical: space.s8,
+      paddingHorizontal: space.s20,
+      borderRadius: radius.pill,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    flex: {
+      flex: 1,
+    },
+    loadingRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: space.s8,
+    },
+    primary: {
+      backgroundColor: colors.action,
+    },
+    primaryPressed: {
+      backgroundColor: colors.actionPressed,
+    },
+    primaryInactive: {
+      backgroundColor: colors.actionDisabled,
+    },
+    secondary: {
+      backgroundColor: colors.panel,
+      borderWidth: 1,
+      borderColor: colors.ink3,
+    },
+    link: {
+      paddingHorizontal: space.s12,
+    },
+    danger: {
+      backgroundColor: colors.panel,
+      borderWidth: 1,
+      borderColor: colors.loss,
+    },
+    pressed: {
+      opacity: 0.7,
+    },
+    inactive: {
+      opacity: 0.5,
+    },
+  });

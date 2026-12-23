@@ -1,4 +1,3 @@
-import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Button from '../components/atoms/Button';
 import AppHeader from '../components/molecules/AppHeader';
@@ -8,14 +7,15 @@ import Notice from '../components/molecules/Notice';
 import Screen from '../components/molecules/Screen';
 import TransferHero from '../components/molecules/TransferHero';
 import { useFocusReload } from '../hooks/useFocusReload';
+import { useGuardedSubmit } from '../hooks/useGuardedSubmit';
 import { useCash } from '../hooks/useOrderData';
+import { texts } from '../i18n/texts';
 import { submitTransfer } from '../services/transferSubmission';
 import { useAccountStore } from '../store/useAccountStore';
 import { useAuthStore } from '../store/useAuthStore';
-import { space } from '../theme';
+import { cardMargin, space, useLanguage } from '../theme';
 import { plainError, transferErrorMessage } from '../utils/errors';
 import { formatRupiah } from '../utils/money';
-import { texts } from '../utils/texts';
 import { cashAfter } from '../utils/transferValidation';
 
 /**
@@ -27,6 +27,7 @@ import { cashAfter } from '../utils/transferValidation';
  * @returns {JSX.Element}
  */
 export default function FundsReviewScreen({ navigation, route }) {
+  useLanguage();
   const { amount } = route.params;
   const direction = route.params.direction === 'WITHDRAW' ? 'WITHDRAW' : 'TOP_UP';
   const accountId = useAccountStore((s) => s.activeAccountId);
@@ -37,49 +38,25 @@ export default function FundsReviewScreen({ navigation, route }) {
   const userId = useAuthStore((s) => s.user?.userId ?? null);
   const reloadKey = useFocusReload();
   const cash = useCash(accountId, reloadKey);
-  const [isSubmitting, setSubmitting] = useState(false);
-  const [sendError, setSendError] = useState(null);
-  const submittingRef = useRef(false);
-
-  // Selama menunggu server, keluar dari layar (tombol kembali, gestur, Android back) ditahan.
-  useEffect(
-    () =>
-      navigation.addListener('beforeRemove', (event) => {
-        if (submittingRef.current) event.preventDefault();
-      }),
-    [navigation],
-  );
 
   const canSend = accountId != null && paperRunId != null && userId != null;
-
-  const send = async () => {
-    if (submittingRef.current || !canSend) return;
-    submittingRef.current = true;
-    setSubmitting(true);
-    setSendError(null);
-    const transfer = { accountId, paperRunId, direction, amount };
-    let outcome;
-    try {
-      outcome = await submitTransfer({ transfer, userId });
-    } catch (error) {
-      // Gagal sebelum request terkirim (mis. penyimpanan perangkat): tidak ada transfer yang dibuat.
-      outcome = { kind: 'retryable', error };
-    } finally {
-      submittingRef.current = false;
-      setSubmitting(false);
-    }
-    if (outcome.kind === 'retryable') {
-      setSendError(outcome.error);
-      return;
-    }
-    if (outcome.kind === 'rejected' && outcome.error.code === 'PAPER_RUN_CLOSED') reloadAccount();
-    navigation.replace('FundsResult', {
-      result: outcome.kind,
-      pending: outcome.pending ?? { userId, transfer, sentAt: new Date().toISOString() },
-      transfer: outcome.transfer ?? null,
-      error: outcome.error ? plainError(outcome.error) : null,
-    });
-  };
+  const transfer = { accountId, paperRunId, direction, amount };
+  const { confirm, isSubmitting, error: sendError } = useGuardedSubmit({
+    navigation,
+    isReady: canSend,
+    owner: { userId, accountId, paperRunId },
+    change: 'transfer',
+    submit: () => submitTransfer({ transfer, userId }),
+    onOutcome: (outcome) => {
+      if (outcome.kind === 'rejected' && outcome.error.code === 'PAPER_RUN_CLOSED') reloadAccount();
+      navigation.replace('FundsResult', {
+        result: outcome.kind,
+        pending: outcome.pending ?? { userId, transfer, sentAt: new Date().toISOString() },
+        transfer: outcome.transfer ?? null,
+        error: outcome.error ? plainError(outcome.error) : null,
+      });
+    },
+  });
 
   const after = cashAfter(cash.data?.settledCash, amount, direction);
   const accountLine = accountLabel && paperRunId != null ? texts.accountLine(accountLabel, runNumber) : null;
@@ -96,7 +73,7 @@ export default function FundsReviewScreen({ navigation, route }) {
             loading={isSubmitting}
             loadingTitle={texts.sending}
             disabled={!canSend}
-            onPress={send}
+            onPress={confirm}
           />
           <Button
             variant="secondary"
@@ -140,15 +117,15 @@ export default function FundsReviewScreen({ navigation, route }) {
 const styles = StyleSheet.create({
   hero: {
     paddingTop: space.s12,
-    paddingHorizontal: space.s20,
+    paddingHorizontal: cardMargin,
   },
   padded: {
     paddingTop: space.s16,
-    paddingHorizontal: space.s20,
+    paddingHorizontal: cardMargin,
   },
   details: {
     paddingTop: space.s20,
     paddingBottom: space.s24,
-    paddingHorizontal: space.s20,
+    paddingHorizontal: cardMargin,
   },
 });

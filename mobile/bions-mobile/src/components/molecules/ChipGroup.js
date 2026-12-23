@@ -1,5 +1,5 @@
-import { Pressable, StyleSheet, View } from 'react-native';
-import { colors, radius, space } from '../../theme';
+import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { radius, space, useTheme } from '../../theme';
 import AppText from '../atoms/AppText';
 
 /**
@@ -11,27 +11,38 @@ import AppText from '../atoms/AppText';
  * @param {Array<{ key: string, label: string }>} props.items
  * @param {string} props.value
  * @param {(key: string) => void} props.onChange
+ * @param {boolean} [props.scroll=false] Digeser ke samping, untuk pilihan yang jumlah dan panjangnya tidak tetap.
+ * @param {boolean} [props.wrap=false] Chip terpisah yang membungkus ke baris berikutnya, untuk pilihan yang tidak muat
+ *   sebaris (mis. enam topik kasus bantuan).
  * @returns {JSX.Element}
  */
-export default function ChipGroup({ label, items, value, onChange }) {
-  return (
-    <View style={styles.row} accessibilityRole="radiogroup" accessibilityLabel={label}>
+export default function ChipGroup({ label, items, value, onChange, scroll = false, wrap = false }) {
+  const { colors, styles } = useTheme(makeStyles);
+  const group = (
+    <View style={wrap ? styles.wrapRow : [styles.row, scroll && styles.free]} accessibilityRole="radiogroup" accessibilityLabel={label}>
       {items.map((item) => {
         const isActive = item.key === value;
         return (
           <Pressable
             key={item.key}
             onPress={() => onChange(item.key)}
-            hitSlop={6}
+            hitSlop={4}
             accessibilityRole="radio"
             accessibilityState={{ checked: isActive }}
             style={({ pressed }) => [
               styles.chip,
-              isActive ? styles.active : styles.inactive,
+              scroll && styles.limited,
+              wrap && styles.wrapChip,
+              isActive && (wrap ? styles.wrapActive : styles.active),
               pressed && styles.pressed,
             ]}
           >
-            <AppText variant={isActive ? 'label' : 'small'} color={isActive ? colors.onPrimary : colors.textMuted}>
+            <AppText
+              variant={isActive ? 'label' : 'small'}
+              color={isActive ? (wrap ? colors.primaryInk : colors.ink) : colors.ink2}
+              align="center"
+              numberOfLines={scroll ? 1 : undefined}
+            >
               {item.label}
             </AppText>
           </Pressable>
@@ -39,27 +50,59 @@ export default function ChipGroup({ label, items, value, onChange }) {
       })}
     </View>
   );
+  if (!scroll) return group;
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+      {group}
+    </ScrollView>
+  );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   row: {
+    alignSelf: 'flex-start',
+    maxWidth: '100%',
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    padding: space.s4,
+    borderRadius: radius.card,
+    backgroundColor: colors.disabled,
+  },
+  free: {
+    maxWidth: undefined,
+    flexWrap: 'nowrap',
+  },
+  wrapRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: space.s8,
   },
+  wrapChip: {
+    borderWidth: 1,
+    borderColor: colors.ink3,
+    backgroundColor: colors.panel,
+  },
+  wrapActive: {
+    borderColor: colors.primary,
+    backgroundColor: colors.primarySoft,
+  },
+  /** Nama daftar boleh panjang; dipotong supaya chip lain tetap terlihat. */
+  limited: {
+    maxWidth: 240,
+  },
   chip: {
-    minHeight: 36,
+    flexShrink: 1,
+    minHeight: 40,
     justifyContent: 'center',
     paddingHorizontal: space.s16,
     borderRadius: radius.pill,
   },
   active: {
-    backgroundColor: colors.tealDark,
-  },
-  inactive: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.lineStrong,
+    backgroundColor: colors.panel,
+    ...Platform.select({
+      ios: { shadowColor: colors.scrim, shadowOpacity: 0.1, shadowRadius: 3, shadowOffset: { width: 0, height: 1 } },
+      android: { elevation: 1 },
+    }),
   },
   pressed: {
     opacity: 0.7,

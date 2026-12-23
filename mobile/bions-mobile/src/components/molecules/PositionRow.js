@@ -1,9 +1,10 @@
 import { Pressable, StyleSheet, View } from 'react-native';
-import { colors, radius, space } from '../../theme';
+import { texts } from '../../i18n/texts';
+import { useUiStore } from '../../store/useUiStore';
+import { radius, space, useTheme } from '../../theme';
 import { formatDateWib } from '../../utils/datetime';
 import { formatPrice, formatRupiah, HIDDEN_MONEY, moneySign, percentOf } from '../../utils/money';
 import { formatLots } from '../../utils/orders';
-import { texts } from '../../utils/texts';
 import AppText from '../atoms/AppText';
 import Button from '../atoms/Button';
 import Icon from '../atoms/Icon';
@@ -22,10 +23,12 @@ import Icon from '../atoms/Icon';
  * @returns {JSX.Element}
  */
 export default function PositionRow({ position, holding, hidden, onViewStock, onSell }) {
+  const { colors, ripple, styles } = useTheme(makeStyles);
+  const isCompact = useUiStore((s) => s.prefs.compactRows);
   const pnl = holding?.unrealizedProfitLoss ?? null;
   const sign = moneySign(pnl);
-  const pnlColor = sign === 1 ? colors.gain : sign === -1 ? colors.loss : colors.textMuted;
-  const pnlTint = sign === 1 ? colors.gainTint : sign === -1 ? colors.lossTint : colors.sunken;
+  const pnlColor = sign === 1 ? colors.gain : sign === -1 ? colors.loss : colors.ink2;
+  const pnlTint = sign === 1 ? colors.gainSoft : sign === -1 ? colors.lossSoft : colors.disabled;
   const percent = percentOf(pnl, holding?.carryingCost ?? null);
   const average = formatPrice(position.averageCost);
   const price = formatPrice(holding?.price);
@@ -40,68 +43,58 @@ export default function PositionRow({ position, holding, hidden, onViewStock, on
   return (
     <View style={styles.card}>
       <Pressable
+        android_ripple={ripple}
         onPress={onViewStock}
         accessibilityRole="button"
         accessibilityLabel={[position.symbol, position.name, lots, spokenValue].filter(Boolean).join(', ')}
         accessibilityHint={texts.positionHint}
-        style={({ pressed }) => [styles.main, pressed && styles.pressed]}
+        style={({ pressed }) => [styles.main, isCompact && styles.compact, pressed && styles.pressed]}
       >
-        <View style={styles.row}>
-          <View style={styles.flex}>
-            <AppText variant="bodyStrong" numberOfLines={1}>
-              {position.symbol}
-            </AppText>
-            <AppText variant="small" color={colors.textSubtle} numberOfLines={1}>
-              {lots}
-            </AppText>
+        <View style={styles.lines}>
+          <View style={styles.titleRow}>
+            <AppText variant="bodyStrong">{position.symbol}</AppText>
+            <AppText variant="bodyStrong">{hidden ? HIDDEN_MONEY : marketValue}</AppText>
           </View>
-          <View style={styles.right}>
-            <AppText variant="bodyStrong" align="right">
-              {hidden ? HIDDEN_MONEY : marketValue}
-            </AppText>
+          <View style={styles.row}>
+            <View style={styles.flex}>
+              <AppText variant="caption" color={colors.ink3}>
+                {average ? `${lots} · ${texts.averagePrice(average)}` : lots}
+              </AppText>
+            </View>
             {price ? (
-              <AppText variant="caption" color={colors.textSubtle} align="right">
+              <AppText variant="caption" color={colors.ink3}>
                 {texts.priceLine(price)}
               </AppText>
             ) : null}
           </View>
         </View>
 
-        <View style={styles.row}>
-          <View style={styles.flex}>
-            {average ? (
-              <AppText variant="caption" color={colors.textSubtle}>
-                {texts.averagePrice(average)}
-              </AppText>
+        {pnlText ? (
+          <View style={[styles.pnl, { backgroundColor: pnlTint }]}>
+            {sign !== 0 ? (
+              <Icon name={sign === 1 ? 'caret-up-fill' : 'caret-down-fill'} size={12} color={pnlColor} />
             ) : null}
+            <AppText variant="caption" color={pnlColor}>
+              {hidden ? HIDDEN_MONEY : pnlText}
+            </AppText>
           </View>
-          {pnlText ? (
-            <View style={[styles.pnl, { backgroundColor: pnlTint }]}>
-              {sign !== 0 ? (
-                <Icon name={sign === 1 ? 'caret-up-fill' : 'caret-down-fill'} size={12} color={pnlColor} />
-              ) : null}
-              <AppText variant="caption" color={pnlColor}>
-                {hidden ? HIDDEN_MONEY : pnlText}
-              </AppText>
-            </View>
-          ) : null}
-        </View>
+        ) : null}
 
         {pendingBuys.map((item) => (
-          <AppText key={`${item.dueAt}-${item.quantity}`} variant="caption" color={colors.amber}>
+          <AppText key={`${item.dueAt}-${item.quantity}`} variant="caption" color={colors.warning}>
             {texts.pendingSettle(formatLots(item.quantity), formatDateWib(item.dueAt))}
           </AppText>
         ))}
       </Pressable>
 
-      <View style={styles.bottom}>
+      <View style={[styles.bottom, isCompact && styles.compactBottom]}>
         <View style={styles.flex}>
-          <AppText variant="small" color={colors.textMuted}>
+          <AppText variant="small" color={colors.ink2}>
             {sellable}
           </AppText>
         </View>
         <Button
-          variant="danger"
+          variant="secondary"
           title={texts.sell}
           accessibilityLabel={`${texts.sell} ${position.symbol}`}
           disabled={position.sellableQuantity === 0}
@@ -112,35 +105,45 @@ export default function PositionRow({ position, holding, hidden, onViewStock, on
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   card: {
-    borderRadius: radius.r16,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
+    borderRadius: radius.card,
+    backgroundColor: colors.panel,
     overflow: 'hidden',
   },
   main: {
     gap: space.s12,
-    padding: space.s16,
+    padding: space.s20,
+  },
+  compact: {
+    gap: space.s4,
+    paddingVertical: space.s8,
+  },
+  compactBottom: {
+    paddingVertical: 0,
   },
   pressed: {
-    backgroundColor: colors.canvas,
+    backgroundColor: colors.bg,
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.s12,
   },
+  lines: {
+    gap: space.s4,
+  },
+  titleRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    columnGap: space.s12,
+  },
   flex: {
     flex: 1,
-    gap: space.s4,
-  },
-  right: {
-    alignItems: 'flex-end',
-    gap: space.s4,
   },
   pnl: {
+    alignSelf: 'flex-end',
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.s4,
@@ -153,7 +156,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: space.s12,
     paddingVertical: space.s8,
-    paddingHorizontal: space.s16,
+    paddingHorizontal: space.s20,
     borderTopWidth: 1,
     borderTopColor: colors.line,
   },

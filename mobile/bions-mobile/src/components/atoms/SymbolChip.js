@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, View } from 'react-native';
-import { colors, radius, space } from '../../theme';
+import { radius, space, useTheme } from '../../theme';
 import AppText from './AppText';
 import Icon from './Icon';
 
@@ -16,12 +16,13 @@ import Icon from './Icon';
  * @returns {JSX.Element}
  */
 export default function SymbolChip({ symbol, onPress, onRemove, accessibilityLabel }) {
+  const { colors, styles } = useTheme(makeStyles);
   const content = (
     <View style={styles.chip}>
-      <AppText variant="caption" color={colors.tealDark}>
+      <AppText variant="caption" color={colors.primaryInk}>
         {symbol}
       </AppText>
-      {onRemove ? <Icon name="x" size={14} color={colors.tealDark} /> : null}
+      {onRemove ? <Icon name="x" size={14} color={colors.primaryInk} /> : null}
     </View>
   );
   const action = onRemove ?? onPress;
@@ -39,7 +40,7 @@ export default function SymbolChip({ symbol, onPress, onRemove, accessibilityLab
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   chip: {
     alignSelf: 'flex-start',
     flexDirection: 'row',
@@ -49,7 +50,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.s12,
     paddingVertical: space.s4,
     borderRadius: radius.pill,
-    backgroundColor: colors.tealTint,
+    backgroundColor: colors.primarySoft,
   },
   pressed: {
     opacity: 0.6,

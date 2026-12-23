@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
-import { colors, space } from '../../theme';
-import { texts } from '../../utils/texts';
+import { texts } from '../../i18n/texts';
+import { space, useTheme } from '../../theme';
 import AppText from '../atoms/AppText';
 
 /**
@@ -12,6 +12,7 @@ import AppText from '../atoms/AppText';
  * @returns {JSX.Element}
  */
 export default function StepProgress({ step, total }) {
+  const { colors, styles } = useTheme(makeStyles);
   const label = texts.stepOf(step, total);
   return (
     <View
@@ -21,7 +22,7 @@ export default function StepProgress({ step, total }) {
       accessibilityLabel={label}
       accessibilityValue={{ min: 0, max: total, now: step }}
     >
-      <AppText variant="small" color={colors.link}>
+      <AppText variant="small" color={colors.ink}>
         {label}
       </AppText>
       <View style={styles.track}>
@@ -31,19 +32,19 @@ export default function StepProgress({ step, total }) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   wrapper: {
     gap: space.s8,
   },
   track: {
     height: 4,
     borderRadius: 2,
-    backgroundColor: colors.sunken,
+    backgroundColor: colors.disabled,
     overflow: 'hidden',
   },
   fill: {
     height: 4,
     borderRadius: 2,
-    backgroundColor: colors.tealDark,
+    backgroundColor: colors.primary,
   },
 });

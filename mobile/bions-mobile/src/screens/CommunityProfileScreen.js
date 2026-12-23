@@ -5,13 +5,13 @@ import Button from '../components/atoms/Button';
 import Input from '../components/atoms/Input';
 import Notice from '../components/molecules/Notice';
 import Screen from '../components/molecules/Screen';
+import { texts } from '../i18n/texts';
 import { saveMyProfile } from '../services/communityService';
 import { useAuthStore } from '../store/useAuthStore';
 import { useCommunityStore } from '../store/useCommunityStore';
-import { colors, space } from '../theme';
+import { space, useTheme } from '../theme';
 import { checkProfile, suggestHandle } from '../utils/community';
 import { errorMessage } from '../utils/errors';
-import { texts } from '../utils/texts';
 
 /**
  * Buat atau ubah profil komunitas (PUT /me/profile). Tidak ada frame khusus di desain; dibutuhkan karena
@@ -22,6 +22,7 @@ import { texts } from '../utils/texts';
  * @returns {JSX.Element}
  */
 export default function CommunityProfileScreen({ navigation, route }) {
+  const { colors } = useTheme();
   const then = route.params?.then ?? null;
   const username = useAuthStore((s) => s.user?.username);
   const current = useCommunityStore((s) => s.profile);
@@ -64,8 +65,8 @@ export default function CommunityProfileScreen({ navigation, route }) {
   }
 
   return (
-    <Screen title={texts.profileSetupTitle} onBack={() => navigation.goBack()} contentTop={20}>
-      <AppText color={colors.textMuted}>{texts.profileSetupIntro}</AppText>
+    <Screen title={texts.profileSetupTitle} onBack={() => navigation.goBack()} card>
+      <AppText color={colors.ink2}>{texts.profileSetupIntro}</AppText>
       {failure ? <Notice kind="error" title={texts.postActionFailed} body={errorMessage(failure)} /> : null}
       <View style={styles.field}>
         <Input
@@ -76,7 +77,7 @@ export default function CommunityProfileScreen({ navigation, route }) {
           editable={!isSaving}
           error={issues.handle}
         />
-        <AppText variant="caption" color={colors.textSubtle}>
+        <AppText variant="caption" color={colors.ink3}>
           {texts.profileHandleHelp}
         </AppText>
       </View>

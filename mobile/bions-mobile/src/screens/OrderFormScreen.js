@@ -14,8 +14,9 @@ import SideSwitch from '../components/molecules/SideSwitch';
 import { useFocusReload } from '../hooks/useFocusReload';
 import { useCash, useSessionLimits, useTodayBar } from '../hooks/useOrderData';
 import { useInstrument, usePosition, useQuote, useTodaySession } from '../hooks/useStockData';
+import { texts } from '../i18n/texts';
 import { useAccountStore } from '../store/useAccountStore';
-import { space } from '../theme';
+import { space, useLanguage } from '../theme';
 import { orderIssueMessage } from '../utils/errors';
 import { formatShortDate } from '../utils/datetime';
 import { isPriceDelayed, jakartaDate } from '../utils/market';
@@ -30,7 +31,6 @@ import {
   stepLots,
   stepPrice,
 } from '../utils/orderValidation';
-import { texts } from '../utils/texts';
 
 /** Isu nilai order yang juga mewarnai "Nilai order" di ringkasan (frame S6). */
 const VALUE_ISSUES = ['ORDER_VALUE_TOO_LARGE', 'INSUFFICIENT_BUYING_POWER', 'INSUFFICIENT_SHARES'];
@@ -46,6 +46,7 @@ const VALUE_ISSUES = ['ORDER_VALUE_TOO_LARGE', 'INSUFFICIENT_BUYING_POWER', 'INS
  * @returns {JSX.Element}
  */
 export default function OrderFormScreen({ navigation, route }) {
+  useLanguage();
   const { instrumentId, symbol } = route.params;
   const side = route.params.side === 'SELL' ? 'SELL' : 'BUY';
   const isSell = side === 'SELL';
@@ -117,9 +118,9 @@ export default function OrderFormScreen({ navigation, route }) {
 
   const range = limits
     ? texts.priceRangeFor(
-        limits.sessionDate === jakartaDate() ? null : formatShortDate(limits.sessionDate),
-        `${formatPrice(limits.lower, { cents: false })}–${formatPrice(limits.upper, { cents: false })}`,
-      )
+      limits.sessionDate === jakartaDate() ? null : formatShortDate(limits.sessionDate),
+      `${formatPrice(limits.lower, { cents: false })}–${formatPrice(limits.upper, { cents: false })}`,
+    )
     : null;
   const tickText = check.tick ? formatPrice(check.tick, { cents: false }) : null;
   const maxLotsDigits = maxLots({
@@ -168,7 +169,7 @@ export default function OrderFormScreen({ navigation, route }) {
         <BottomActionBar reason={blockedReason}>
           <Button
             flex
-            variant={isSell ? 'sell' : 'buy'}
+            variant="primary"
             title={isSell ? texts.reviewSell : texts.reviewBuy}
             disabled={Boolean(blockedReason)}
             onPress={() =>

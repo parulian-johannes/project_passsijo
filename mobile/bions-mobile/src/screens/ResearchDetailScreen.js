@@ -4,23 +4,24 @@ import AppText from '../components/atoms/AppText';
 import Avatar from '../components/atoms/Avatar';
 import Skeleton from '../components/atoms/Skeleton';
 import AppHeader from '../components/molecules/AppHeader';
-import Divider from '../components/molecules/Divider';
 import InfoRow from '../components/molecules/InfoRow';
 import InlineError from '../components/molecules/InlineError';
 import Notice from '../components/molecules/Notice';
 import ResearchAttachment from '../components/molecules/ResearchAttachment';
 import ResearchAuthors from '../components/molecules/ResearchAuthors';
+import ResearchCover from '../components/molecules/ResearchCover';
 import ResearchStock from '../components/molecules/ResearchStock';
 import Screen from '../components/molecules/Screen';
-import SectionHeader from '../components/molecules/SectionHeader';
+import SectionCard from '../components/molecules/SectionCard';
+import Card from '../components/atoms/Card';
 import StaleNotice from '../components/molecules/StaleNotice';
 import { useFocusReload } from '../hooks/useFocusReload';
 import { useInstrumentsBySymbol, useResearch } from '../hooks/useResearchData';
+import { texts } from '../i18n/texts';
 import { openResearchPdf } from '../services/researchFile';
-import { colors, space } from '../theme';
+import { cardMargin, space, useTheme } from '../theme';
 import { errorMessage } from '../utils/errors';
 import { researchTypeLabel, researchVersionLine } from '../utils/research';
-import { texts } from '../utils/texts';
 
 const NO_SYMBOLS = [];
 
@@ -34,6 +35,7 @@ const NO_SYMBOLS = [];
  * @returns {JSX.Element}
  */
 export default function ResearchDetailScreen({ navigation, route }) {
+  const { colors } = useTheme();
   const { documentId } = route.params;
   const reloadKey = useFocusReload();
   const research = useResearch(documentId, reloadKey);
@@ -84,61 +86,57 @@ export default function ResearchDetailScreen({ navigation, route }) {
 
   return (
     <Screen header={header} fullWidth>
-      <View style={styles.group}>
+      <View style={styles.sections}>
         {research.error ? (
           <StaleNotice updatedAt={research.updatedAt} error={research.error} onRetry={research.refetch} />
         ) : null}
-        <View style={styles.author}>
-          <Avatar name={doc.publisher} />
-          <View style={styles.flex}>
-            <AppText variant="small">{doc.publisher}</AppText>
-            <AppText variant="caption" color={colors.textSubtle}>
-              {researchVersionLine(doc)}
-            </AppText>
+        <ResearchCover documentType={doc.documentType} size="page" />
+        <Card>
+          <View style={styles.author}>
+            <Avatar name={doc.publisher} />
+            <View style={styles.flex}>
+              <AppText variant="small">{doc.publisher}</AppText>
+              <AppText variant="caption" color={colors.ink3}>
+                {researchVersionLine(doc)}
+              </AppText>
+            </View>
           </View>
-        </View>
-        <View accessibilityRole="header">
-          <AppText variant="title">{doc.title}</AppText>
-        </View>
-        <Notice kind="info" title={texts.researchAttachmentTitle} body={texts.researchContentNote} />
-      </View>
-      <Divider />
-      <View style={styles.rows}>
-        <InfoRow label={texts.researchType} value={researchTypeLabel(doc.documentType)} />
-        {version?.reportingPeriod ? <InfoRow label={texts.researchPeriod} value={version.reportingPeriod} /> : null}
-        {doc.licenseReference ? <InfoRow label={texts.researchLicense} value={doc.licenseReference} /> : null}
-      </View>
+          <View accessibilityRole="header">
+            <AppText variant="section">{doc.title}</AppText>
+          </View>
+          <Notice kind="info" title={texts.researchAttachmentTitle} body={texts.researchContentNote} />
+          <View>
+            <InfoRow label={texts.researchType} value={researchTypeLabel(doc.documentType)} />
+            {version?.reportingPeriod ? <InfoRow label={texts.researchPeriod} value={version.reportingPeriod} /> : null}
+            {doc.licenseReference ? <InfoRow label={texts.researchLicense} value={doc.licenseReference} /> : null}
+          </View>
+        </Card>
 
-      {version ? (
-        <>
-          <Divider kind="section" />
-          <SectionHeader title={texts.researchAttachmentTitle} />
-          <ResearchAttachment
-            versionNo={version.versionNo}
-            file={version.file}
-            isBusy={isDownloading}
-            onOpen={openPdf}
-          />
-        </>
-      ) : null}
+        {version ? (
+          <SectionCard title={texts.researchAttachmentTitle} inset={false}>
+            <ResearchAttachment
+              versionNo={version.versionNo}
+              file={version.file}
+              isBusy={isDownloading}
+              onOpen={openPdf}
+            />
+          </SectionCard>
+        ) : null}
 
-      {version?.authors?.length ? (
-        <>
-          <Divider kind="section" />
-          <ResearchAuthors authors={version.authors} />
-        </>
-      ) : null}
+        {version?.authors?.length ? (
+          <Card flush>
+            <ResearchAuthors authors={version.authors} />
+          </Card>
+        ) : null}
 
-      {doc.symbols?.length ? (
-        <>
-          <Divider kind="section" />
-          <SectionHeader title={texts.researchStocksTitle} />
-          <View style={styles.stocks}>
-            {stocks.error && !stocks.data ? (
-              <InlineError title={texts.stockErrorTitle} error={stocks.error} onRetry={stocks.refetch} />
-            ) : null}
-            {stocks.data
-              ? doc.symbols.map((symbol) => (
+        {doc.symbols?.length ? (
+          <SectionCard title={texts.researchStocksTitle} inset={false}>
+            <View style={styles.stocks}>
+              {stocks.error && !stocks.data ? (
+                <InlineError title={texts.stockErrorTitle} error={stocks.error} onRetry={stocks.refetch} />
+              ) : null}
+              {stocks.data
+                ? doc.symbols.map((symbol) => (
                   <ResearchStock
                     key={symbol}
                     symbol={symbol}
@@ -149,25 +147,29 @@ export default function ResearchDetailScreen({ navigation, route }) {
                     }
                   />
                 ))
-              : null}
-            {stocks.isLoading && !stocks.data ? <Skeleton width="100%" height={84} /> : null}
-            <AppText variant="caption" color={colors.textSubtle}>
-              {texts.researchStockNote}
-            </AppText>
-          </View>
-        </>
-      ) : null}
+                : null}
+              {stocks.isLoading && !stocks.data ? <Skeleton width="100%" height={84} /> : null}
+              <AppText variant="caption" color={colors.ink3}>
+                {texts.researchStockNote}
+              </AppText>
+            </View>
+          </SectionCard>
+        ) : null}
+      </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  /** Frame L2 "Grup": padding 16/20/8, jarak 12. */
   group: {
-    paddingTop: space.s16,
-    paddingBottom: space.s16,
-    paddingHorizontal: space.s20,
     gap: space.s12,
+    paddingTop: space.s12,
+    paddingHorizontal: cardMargin,
+  },
+  sections: {
+    gap: space.s12,
+    paddingTop: space.s12,
+    paddingHorizontal: cardMargin,
   },
   author: {
     flexDirection: 'row',
@@ -177,12 +179,8 @@ const styles = StyleSheet.create({
   flex: {
     flex: 1,
   },
-  rows: {
-    paddingVertical: space.s8,
-    paddingHorizontal: space.s20,
-  },
   stocks: {
-    paddingBottom: space.s16,
+    paddingTop: space.s8,
     paddingHorizontal: space.s20,
     gap: space.s12,
   },

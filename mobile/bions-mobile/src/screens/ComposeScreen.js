@@ -7,14 +7,17 @@ import SymbolChip from '../components/atoms/SymbolChip';
 import TextArea from '../components/atoms/TextArea';
 import AppHeader from '../components/molecules/AppHeader';
 import Notice from '../components/molecules/Notice';
+import PictureField from '../components/molecules/PictureField';
 import Screen from '../components/molecules/Screen';
 import StockPickerSheet from '../components/molecules/StockPickerSheet';
+import { isFirebaseBackend } from '../firebase/config';
+import { usePicture } from '../hooks/usePicture';
+import { texts } from '../i18n/texts';
 import { createPost, createReply } from '../services/communityService';
 import { useCommunityStore } from '../store/useCommunityStore';
-import { colors, minTouchSize, space } from '../theme';
+import { minTouchSize, space, useTheme } from '../theme';
 import { checkCompose, countChars, MAX_SYMBOLS, POST_MAX_CHARS } from '../utils/community';
 import { errorMessage, isUncertainSend } from '../utils/errors';
-import { texts } from '../utils/texts';
 
 /**
  * Tulis postingan (frame C4) atau balasan (frame C2b). Params: { mode: 'post'|'reply', postId? }.
@@ -22,11 +25,13 @@ import { texts } from '../utils/texts';
  * - Batas 1.000 karakter dengan penghitung; pengungkapan kepentingan wajib (PostRequest.conflictDisclosure).
  * - POST tanpa Idempotency-Key: satu ketukan = satu kiriman, tanpa kirim ulang otomatis. Bila jawaban tidak
  *   datang, draf disimpan dan pengguna diminta memeriksa feed/balasan dulu.
+ * - Postingan boleh membawa satu gambar. Nomor filenya hanya dikirim setelah gambarnya lolos pemeriksaan keamanan.
  * - Menutup dengan draf berisi meminta konfirmasi (beforeRemove).
  *
  * @returns {JSX.Element}
  */
 export default function ComposeScreen({ navigation, route }) {
+  const { colors } = useTheme();
   const isReply = route.params?.mode === 'reply';
   const postId = route.params?.postId;
   const addHeldPost = useCommunityStore((s) => s.addHeldPost);
@@ -34,12 +39,13 @@ export default function ComposeScreen({ navigation, route }) {
   const [disclosure, setDisclosure] = useState('');
   const [symbols, setSymbols] = useState([]);
   const [isPicking, setPicking] = useState(false);
+  const picture = usePicture();
   const [issues, setIssues] = useState({});
   const [isSending, setSending] = useState(false);
   const [failure, setFailure] = useState(null);
   const lock = useRef(false);
   const sent = useRef(false);
-  const dirty = body.trim() !== '' || disclosure.trim() !== '' || symbols.length > 0;
+  const dirty = body.trim() !== '' || disclosure.trim() !== '' || symbols.length > 0 || picture.stage !== 'none';
 
   useEffect(
     () =>
@@ -58,6 +64,7 @@ export default function ComposeScreen({ navigation, route }) {
   async function send() {
     if (lock.current) return;
     const found = checkCompose({ body, disclosure });
+    if (picture.stage !== 'none' && picture.fileId == null) found.picture = texts.pictureNotReady;
     setIssues(found);
     if (Object.keys(found).length) return;
     lock.current = true;
@@ -69,9 +76,13 @@ export default function ComposeScreen({ navigation, route }) {
         const reply = await createReply(postId, content);
         sent.current = true;
         const toast = reply.status === 'PUBLISHED' ? texts.replySent : texts.replySentInReview;
-        navigation.popTo('PostDetail', { postId, toast });
+        navigation.popTo('PostDetail', { postId, toast, repliesPage: 'last' });
       } else {
-        const post = await createPost({ ...content, symbols });
+        const post = await createPost({
+          ...content,
+          symbols,
+          ...(picture.fileId == null ? null : { attachments: [picture.fileId] }),
+        });
         sent.current = true;
         if (post.status !== 'PUBLISHED') addHeldPost(post.postId);
         const toast = post.status === 'PUBLISHED' ? texts.postSent : texts.postSentInReview;
@@ -88,7 +99,7 @@ export default function ComposeScreen({ navigation, route }) {
   const uncertain = failure && isUncertainSend(failure);
   const checkTarget = () => {
     sent.current = true;
-    if (isReply) navigation.popTo('PostDetail', { postId });
+    if (isReply) navigation.popTo('PostDetail', { postId, repliesPage: 'last' });
     else navigation.popTo('Main', { screen: 'Community', params: { scope: 'all', page: 1 } });
   };
   const length = countChars(body.trim());
@@ -110,7 +121,7 @@ export default function ComposeScreen({ navigation, route }) {
           }}
         />
       }
-      contentTop={space.s16}
+      card
     >
       {failure ? (
         uncertain ? (
@@ -121,7 +132,7 @@ export default function ComposeScreen({ navigation, route }) {
             action={{ label: texts.composeCheckFeed, onPress: checkTarget }}
           />
         ) : (
-          <Notice kind="error" title={texts.postActionFailed} body={errorMessage(failure)} />
+          <Notice kind="error" title={texts.postActionFailed} body={failure.code === 'SERVICE_PAUSED' ? texts.composePaused : errorMessage(failure)} />
         )
       ) : null}
       <TextArea
@@ -144,13 +155,13 @@ export default function ComposeScreen({ navigation, route }) {
             accessibilityLabel={texts.composeLinkStock}
             style={({ pressed }) => [styles.link, pressed && styles.pressed]}
           >
-            <Icon name="chart-line-up" size={20} color={colors.link} />
-            <AppText variant="small" color={colors.link}>
+            <Icon name="chart-line-up" size={20} color={colors.ink} />
+            <AppText variant="small" color={colors.ink}>
               {texts.composeLinkStock}
             </AppText>
           </Pressable>
         )}
-        <AppText variant="caption" color={length > POST_MAX_CHARS ? colors.loss : colors.textSubtle}>
+        <AppText variant="caption" color={length > POST_MAX_CHARS ? colors.loss : colors.ink3}>
           {texts.composeCounter(length, POST_MAX_CHARS)}
         </AppText>
       </View>
@@ -166,6 +177,14 @@ export default function ComposeScreen({ navigation, route }) {
           ))}
         </View>
       ) : null}
+      {isReply ? null : (
+        <PictureField
+          picture={picture}
+          error={picture.fileId == null && picture.stage !== 'none' ? issues.picture : undefined}
+          disabled={isSending}
+          unavailable={isFirebaseBackend ? texts.firebase.pictureUnavailable : undefined}
+        />
+      )}
       <Input
         label={texts.composeDisclosureLabel}
         value={disclosure}
@@ -174,10 +193,10 @@ export default function ComposeScreen({ navigation, route }) {
         editable={!isSending}
         error={issues.disclosure}
       />
-      <AppText variant="caption" color={colors.textSubtle}>
+      <AppText variant="caption" color={colors.ink3}>
         {texts.composeDisclosureHelp}
       </AppText>
-      <AppText variant="caption" color={colors.textSubtle}>
+      <AppText variant="caption" color={colors.ink3}>
         {texts.composeReviewNote}
       </AppText>
       <StockPickerSheet
@@ -194,8 +213,10 @@ export default function ComposeScreen({ navigation, route }) {
 const styles = StyleSheet.create({
   meta: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
+    columnGap: space.s12,
     marginTop: -space.s8,
   },
   link: {

@@ -1,5 +1,5 @@
 import { StyleSheet, Switch, View } from 'react-native';
-import { colors, space } from '../../theme';
+import { space, useTheme } from '../../theme';
 import AppText from '../atoms/AppText';
 
 /**
@@ -15,12 +15,13 @@ import AppText from '../atoms/AppText';
  * @returns {JSX.Element}
  */
 export default function SwitchRow({ title, subtitle, value, onValueChange, disabled = false }) {
+  const { colors, styles } = useTheme(makeStyles);
   return (
     <View style={styles.row}>
       <View style={styles.text}>
-        <AppText color={disabled ? colors.textSubtle : colors.text}>{title}</AppText>
+        <AppText color={disabled ? colors.ink3 : colors.ink}>{title}</AppText>
         {subtitle ? (
-          <AppText variant="small" color={colors.textSubtle}>
+          <AppText variant="small" color={colors.ink3}>
             {subtitle}
           </AppText>
         ) : null}
@@ -30,15 +31,15 @@ export default function SwitchRow({ title, subtitle, value, onValueChange, disab
         onValueChange={onValueChange}
         disabled={disabled}
         accessibilityLabel={subtitle ? `${title}. ${subtitle}` : title}
-        trackColor={{ false: colors.lineStrong, true: colors.tealDark }}
-        thumbColor={colors.surface}
-        ios_backgroundColor={colors.lineStrong}
+        trackColor={{ false: colors.ink3, true: colors.primary }}
+        thumbColor={colors.panel}
+        ios_backgroundColor={colors.ink3}
       />
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   /** Frame A9: baris 12/20 (min 56), jarak 16. */
   row: {
     minHeight: 56,
@@ -47,7 +48,7 @@ const styles = StyleSheet.create({
     gap: space.s16,
     paddingVertical: space.s12,
     paddingHorizontal: space.s20,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.panel,
   },
   text: {
     flex: 1,

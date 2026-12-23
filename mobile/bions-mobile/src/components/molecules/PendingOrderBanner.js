@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
-import { space } from '../../theme';
-import { texts } from '../../utils/texts';
+import { texts } from '../../i18n/texts';
+import { space, useLanguage } from '../../theme';
 import Button from '../atoms/Button';
 import Notice from './Notice';
 
@@ -14,6 +14,7 @@ import Notice from './Notice';
  * @returns {JSX.Element}
  */
 export default function PendingOrderBanner({ pending, onConfirm }) {
+  useLanguage();
   return (
     <View style={styles.wrapper}>
       <Notice kind="stale" title={texts.pendingBannerTitle} body={texts.confirmingBody} />

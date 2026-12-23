@@ -4,7 +4,8 @@ import AppText from '../components/atoms/AppText';
 import Button from '../components/atoms/Button';
 import Skeleton from '../components/atoms/Skeleton';
 import AppHeader from '../components/molecules/AppHeader';
-import Divider from '../components/molecules/Divider';
+import { ListBoxBottom, ListBoxLine, ListBoxRow, ListBoxTop } from '../components/molecules/ListBox';
+import PageIntro from '../components/molecules/PageIntro';
 import EmptyState from '../components/molecules/EmptyState';
 import InlineError from '../components/molecules/InlineError';
 import Pager from '../components/molecules/Pager';
@@ -14,8 +15,8 @@ import SupportCaseRow from '../components/molecules/SupportCaseRow';
 import Toast from '../components/molecules/Toast';
 import { SUPPORT_PAGE_SIZE, useSupportCases } from '../hooks/useAccountData';
 import { useFocusReload } from '../hooks/useFocusReload';
-import { colors, space } from '../theme';
-import { texts } from '../utils/texts';
+import { texts } from '../i18n/texts';
+import { cardMargin, space, useTheme } from '../theme';
 
 /**
  * Bantuan (frame A8): "Buka kasus baru", lalu "Kasus Anda" terbaru dulu. Hanya kasus milik pelanggan ini.
@@ -24,6 +25,7 @@ import { texts } from '../utils/texts';
  * @returns {JSX.Element}
  */
 export default function HelpScreen({ navigation, route }) {
+  const { colors } = useTheme();
   const page = route.params?.page ?? 1;
   const toast = route.params?.toast ?? null;
   const focusTick = useFocusReload();
@@ -32,15 +34,16 @@ export default function HelpScreen({ navigation, route }) {
   const data = cases.data;
 
   const listHeader = (
-    <View style={styles.top}>
-      {toast ? <Toast message={toast} onHide={() => navigation.setParams({ toast: undefined })} /> : null}
-      <Button title={texts.supportNewCase} onPress={() => navigation.navigate('NewSupportCase')} />
-      {data && cases.error ? (
-        <StaleNotice updatedAt={cases.updatedAt} error={cases.error} onRetry={cases.refetch} />
-      ) : null}
-      <View accessibilityRole="header" style={styles.title}>
-        <AppText variant="sectionTitle">{texts.supportYourCases}</AppText>
+    <View>
+      <PageIntro text={texts.heroHelp} />
+      <View style={styles.top}>
+        {toast ? <Toast message={toast} onHide={() => navigation.setParams({ toast: undefined })} /> : null}
+        <Button title={texts.supportNewCase} onPress={() => navigation.navigate('NewSupportCase')} />
+        {data && cases.error ? (
+          <StaleNotice updatedAt={cases.updatedAt} error={cases.error} onRetry={cases.refetch} />
+        ) : null}
       </View>
+      <ListBoxTop title={texts.supportYourCases} />
     </View>
   );
 
@@ -64,31 +67,40 @@ export default function HelpScreen({ navigation, route }) {
         data={data?.data ?? []}
         keyExtractor={(item) => String(item.caseId)}
         renderItem={({ item }) => (
-          <SupportCaseRow item={item} onPress={() => navigation.navigate('SupportCase', { caseId: item.caseId })} />
+          <ListBoxRow>
+            <SupportCaseRow item={item} onPress={() => navigation.navigate('SupportCase', { caseId: item.caseId })} />
+          </ListBoxRow>
         )}
-        ItemSeparatorComponent={Divider}
+        ItemSeparatorComponent={ListBoxLine}
         ListHeaderComponent={listHeader}
-        ListEmptyComponent={<View style={styles.padded}>{empty}</View>}
+        ListEmptyComponent={
+          <ListBoxRow>
+            <View style={styles.padded}>{empty}</View>
+          </ListBoxRow>
+        }
         ListFooterComponent={
-          <View style={styles.footer}>
-            {data ? (
-              <Pager
-                page={data.page}
-                pageSize={data.pageSize ?? SUPPORT_PAGE_SIZE}
-                total={data.total}
-                onChange={(next) => navigation.setParams({ page: next })}
-              />
-            ) : null}
-            <AppText variant="caption" color={colors.textSubtle}>
-              {texts.supportNote}
-            </AppText>
+          <View>
+            <ListBoxBottom />
+            <View style={styles.footer}>
+              {data ? (
+                <Pager
+                  page={data.page}
+                  pageSize={data.pageSize ?? SUPPORT_PAGE_SIZE}
+                  total={data.total}
+                  onChange={(next) => navigation.setParams({ page: next })}
+                />
+              ) : null}
+              <AppText variant="caption" color={colors.ink3}>
+                {texts.supportNote}
+              </AppText>
+            </View>
           </View>
         }
         refreshControl={
           <RefreshControl
             refreshing={pullTick > 0 && cases.isLoading}
             onRefresh={() => setPullTick((tick) => tick + 1)}
-            tintColor={colors.tealDark}
+            tintColor={colors.primaryInk}
           />
         }
       />
@@ -97,23 +109,20 @@ export default function HelpScreen({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
-  /** Frame A8: tombol utama 16/20, judul "Kasus Anda" 24 di bawahnya. */
   top: {
-    paddingTop: space.s16,
-    paddingHorizontal: space.s20,
-    gap: space.s16,
-  },
-  title: {
-    paddingTop: space.s8,
+    gap: space.s12,
+    paddingVertical: space.s16,
+    paddingHorizontal: cardMargin,
   },
   padded: {
-    padding: space.s20,
+    paddingVertical: space.s8,
+    paddingHorizontal: space.s20,
   },
   skeleton: {
     gap: space.s8,
   },
   footer: {
-    paddingTop: space.s16,
+    paddingTop: space.s8,
     paddingHorizontal: space.s20,
     paddingBottom: space.s32,
     gap: space.s12,

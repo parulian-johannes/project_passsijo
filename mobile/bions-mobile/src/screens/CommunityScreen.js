@@ -3,33 +3,38 @@ import { FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-nat
 import AppText from '../components/atoms/AppText';
 import Avatar from '../components/atoms/Avatar';
 import Skeleton from '../components/atoms/Skeleton';
-import ChipGroup from '../components/molecules/ChipGroup';
-import Divider from '../components/molecules/Divider';
 import EmptyState from '../components/molecules/EmptyState';
 import InlineError from '../components/molecules/InlineError';
-import PageHeader from '../components/molecules/PageHeader';
+import AppBar from '../components/molecules/AppBar';
+import Card from '../components/atoms/Card';
+import PageHero from '../components/molecules/PageHero';
+import SectionHeader from '../components/molecules/SectionHeader';
+import SegmentedControl from '../components/molecules/SegmentedControl';
 import Pager from '../components/molecules/Pager';
 import PostCard from '../components/molecules/PostCard';
 import ReportSheet from '../components/molecules/ReportSheet';
 import Screen from '../components/molecules/Screen';
 import StaleNotice from '../components/molecules/StaleNotice';
 import Toast from '../components/molecules/Toast';
-import { COMMUNITY_PAGE_SIZE, useFeed, useInstrumentDirectory } from '../hooks/useCommunityData';
+import { COMMUNITY_PAGE_SIZE, useFeed } from '../hooks/useCommunityData';
 import { useFocusReload } from '../hooks/useFocusReload';
-import { useUnreadCount } from '../hooks/useHomeData';
+import { useAppBar } from '../hooks/useAppBar';
 import { usePostActions } from '../hooks/usePostActions';
+import { usePostLinks } from '../hooks/usePostLinks';
+import { texts } from '../i18n/texts';
 import { useCommunityStore } from '../store/useCommunityStore';
-import { colors, radius, space } from '../theme';
-import { texts } from '../utils/texts';
+import { cardMargin, radius, space, useTheme } from '../theme';
 
 /**
- * Tab Komunitas (frame C1): kotak "Bagikan ide atau pertanyaan", filter Terbaru | Diikuti, feed termoderasi.
+ * Tab Komunitas, dengan susunan seperti di web: panel judul, kartu tulis postingan, lalu "Postingan" dengan pilihan
+ * Terbaru | Diikuti dan satu kartu per postingan (feed termoderasi).
  * Postingan saya yang masih ditinjau tampil paling atas dengan label (hanya saya yang melihatnya).
  * Urutan state: memuat → error → kosong → isi (+ basi). Params tab: { scope?, page?, toast? }.
  *
  * @returns {JSX.Element}
  */
 export default function CommunityScreen({ navigation, route }) {
+  const { colors, styles } = useTheme(makeStyles);
   const scope = route.params?.scope ?? 'all';
   const page = route.params?.page ?? 1;
   const toast = route.params?.toast ?? null;
@@ -38,9 +43,9 @@ export default function CommunityScreen({ navigation, route }) {
   const [reportTarget, setReportTarget] = useState(null);
   const [localToast, setLocalToast] = useState(null);
   const profile = useCommunityStore((s) => s.profile);
-  const unread = useUnreadCount(focusTick);
+  const appBar = useAppBar(navigation, focusTick);
   const feed = useFeed(scope, page, focusTick + pullTick);
-  const directory = useInstrumentDirectory();
+  const links = usePostLinks(navigation);
   const data = feed.data;
   const actions = usePostActions(navigation, data);
 
@@ -51,12 +56,6 @@ export default function CommunityScreen({ navigation, route }) {
       screen: 'Compose',
       params: { mode: 'post' },
     });
-  const symbolAction = (symbol) => {
-    const instrument = directory.data?.find((item) => item.symbol === symbol);
-    return instrument
-      ? () => navigation.navigate('StockDetail', { instrumentId: instrument.instrumentId, symbol })
-      : null;
-  };
   const hideToast = useCallback(() => {
     setLocalToast(null);
     navigation.setParams({ toast: undefined });
@@ -65,20 +64,29 @@ export default function CommunityScreen({ navigation, route }) {
   const shownToast = localToast ?? toast;
   const header = (
     <View>
+      <PageHero title={texts.communityTitle} intro={texts.heroCommunity} surface="surfaceBlush" />
       <View style={styles.top}>
         {shownToast ? <Toast message={shownToast} onHide={hideToast} /> : null}
-        <View style={styles.composer}>
-          <Avatar name={profile?.displayName} />
-          <Pressable
-            onPress={compose}
-            accessibilityRole="button"
-            accessibilityLabel={texts.communityComposerPrompt}
-            style={({ pressed }) => [styles.prompt, pressed && styles.pressed]}
-          >
-            <AppText color={colors.textSubtle}>{texts.communityComposerPrompt}</AppText>
-          </Pressable>
+        <Card>
+          <View style={styles.composer}>
+            <Avatar name={profile?.displayName} />
+            <Pressable
+              onPress={compose}
+              accessibilityRole="button"
+              accessibilityLabel={texts.communityComposerPrompt}
+              style={({ pressed }) => [styles.prompt, pressed && styles.pressed]}
+            >
+              <AppText color={colors.ink3}>{texts.communityComposerPrompt}</AppText>
+            </Pressable>
+          </View>
+        </Card>
+        <View style={styles.heading}>
+          <SectionHeader
+            title={texts.communityPosts}
+            meta={data ? texts.communityPostCount(data.page.total) : undefined}
+          />
         </View>
-        <ChipGroup
+        <SegmentedControl
           label={texts.communityFilterLabel}
           items={[
             { key: 'all', label: texts.communityLatest },
@@ -91,7 +99,6 @@ export default function CommunityScreen({ navigation, route }) {
           <StaleNotice updatedAt={feed.updatedAt} error={feed.error} onRetry={feed.refetch} />
         ) : null}
       </View>
-      <Divider kind="section" />
     </View>
   );
 
@@ -101,9 +108,11 @@ export default function CommunityScreen({ navigation, route }) {
       <View>
         {[0, 1].map((row) => (
           <View key={row} style={styles.skeleton}>
-            <Skeleton width="40%" height={16} />
-            <Skeleton width="90%" height={16} />
-            <Skeleton width="70%" height={16} />
+            <Card>
+              <Skeleton width="40%" height={16} />
+              <Skeleton width="90%" height={16} />
+              <Skeleton width="70%" height={16} />
+            </Card>
           </View>
         ))}
       </View>
@@ -131,7 +140,6 @@ export default function CommunityScreen({ navigation, route }) {
 
   const footer = data ? (
     <View>
-      {posts.length ? <Divider kind="section" /> : null}
       <Pager
         page={data.page.page}
         pageSize={data.page.pageSize ?? COMMUNITY_PAGE_SIZE}
@@ -139,7 +147,7 @@ export default function CommunityScreen({ navigation, route }) {
         onChange={(next) => navigation.setParams({ page: next })}
       />
       <View style={styles.note}>
-        <AppText variant="caption" color={colors.textSubtle}>
+        <AppText variant="caption" color={colors.ink3}>
           {texts.communityNote}
         </AppText>
       </View>
@@ -149,12 +157,7 @@ export default function CommunityScreen({ navigation, route }) {
   return (
     <Screen
       header={
-        <PageHeader
-          title={texts.communityTitle}
-          action={{ icon: 'pencil-simple', label: texts.communityWrite, onPress: compose }}
-          unreadCount={unread.data ?? 0}
-          onPressNotifications={() => navigation.navigate('Notifications')}
-        />
+        <AppBar {...appBar} action={{ icon: 'pencil-simple', label: texts.communityWrite, onPress: compose }} />
       }
       noBottomInset
       scroll={false}
@@ -168,15 +171,17 @@ export default function CommunityScreen({ navigation, route }) {
             <PostCard
               post={post}
               onOpen={() => openPost(post)}
+              onOpenAuthor={links.openAuthor}
               onLike={() => actions.toggleLike(post)}
               likeBusy={actions.isLikeBusy(post.postId)}
               onReply={() => openPost(post)}
               onReport={() => setReportTarget({ postId: post.postId, revisionNo: post.revisionNo })}
-              symbolAction={symbolAction}
+              symbolAction={links.symbolAction}
+              onOpenResearch={links.openResearch}
             />
           );
         }}
-        ItemSeparatorComponent={() => <Divider kind="section" />}
+        ItemSeparatorComponent={PostGap}
         ListHeaderComponent={header}
         ListEmptyComponent={empty}
         ListFooterComponent={footer}
@@ -184,7 +189,7 @@ export default function CommunityScreen({ navigation, route }) {
           <RefreshControl
             refreshing={pullTick > 0 && feed.isLoading}
             onRefresh={() => setPullTick((tick) => tick + 1)}
-            tintColor={colors.tealDark}
+            tintColor={colors.primaryInk}
           />
         }
       />
@@ -200,13 +205,20 @@ export default function CommunityScreen({ navigation, route }) {
   );
 }
 
-const styles = StyleSheet.create({
-  /** Frame C1: penulis cepat + filter, padding 8/20/16, jarak 12. */
+/** Jarak antarkartu postingan. */
+function PostGap() {
+  return <View style={{ height: space.s12 }} />;
+}
+
+const makeStyles = (colors) => StyleSheet.create({
   top: {
-    paddingTop: space.s8,
-    paddingBottom: space.s16,
-    paddingHorizontal: space.s20,
+    paddingVertical: space.s12,
+    paddingHorizontal: cardMargin,
     gap: space.s12,
+  },
+  /** Judul di luar kartu mulai 20 dari tepi layar, sama dengan teks lain di luar kartu. */
+  heading: {
+    marginHorizontal: -cardMargin,
   },
   composer: {
     flexDirection: 'row',
@@ -219,17 +231,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: space.s16,
     borderRadius: radius.pill,
-    backgroundColor: colors.canvas,
+    backgroundColor: colors.bg,
   },
   pressed: {
     opacity: 0.7,
   },
   padded: {
-    padding: space.s20,
+    paddingHorizontal: cardMargin,
   },
   skeleton: {
-    gap: space.s8,
-    padding: space.s20,
+    paddingBottom: space.s12,
+    paddingHorizontal: cardMargin,
   },
   emptyState: {
     paddingTop: space.s32,

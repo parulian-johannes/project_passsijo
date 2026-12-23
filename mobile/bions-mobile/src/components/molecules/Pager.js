@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
-import { colors, space } from '../../theme';
-import { texts } from '../../utils/texts';
+import { texts } from '../../i18n/texts';
+import { space, useTheme } from '../../theme';
 import AppText from '../atoms/AppText';
 import Button from '../atoms/Button';
 
@@ -15,11 +15,12 @@ import Button from '../atoms/Button';
  * @returns {JSX.Element | null}
  */
 export default function Pager({ page, pageSize, total, onChange }) {
+  const { colors } = useTheme();
   const pages = Math.max(1, Math.ceil(total / pageSize));
   if (pages <= 1) return null;
   return (
     <View style={styles.wrapper}>
-      <AppText variant="caption" color={colors.textSubtle} align="center">
+      <AppText variant="caption" color={colors.ink3} align="center">
         {texts.pageOf(page, pages)}
       </AppText>
       <View style={styles.row}>

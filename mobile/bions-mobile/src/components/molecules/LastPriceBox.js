@@ -1,8 +1,8 @@
 import { StyleSheet, View } from 'react-native';
-import { colors, radius, space } from '../../theme';
+import { texts } from '../../i18n/texts';
+import { radius, space, useTheme } from '../../theme';
 import { formatPriceTimeWib } from '../../utils/datetime';
 import { formatPrice } from '../../utils/money';
-import { texts } from '../../utils/texts';
 import AppText from '../atoms/AppText';
 
 /**
@@ -16,17 +16,18 @@ import AppText from '../atoms/AppText';
  * @returns {JSX.Element}
  */
 export default function LastPriceBox({ lastPrice, observedAt, isOld }) {
+  const { colors, styles } = useTheme(makeStyles);
   const time = observedAt ? formatPriceTimeWib(observedAt) : null;
   return (
     <View style={styles.box}>
       <View style={styles.left}>
-        <AppText variant="caption" color={colors.textSubtle}>
+        <AppText variant="caption" color={colors.ink3}>
           {texts.lastPrice}
         </AppText>
         <AppText variant="bodyStrong">{formatPrice(lastPrice) ?? texts.notAvailable}</AppText>
       </View>
       {time ? (
-        <AppText variant="caption" color={isOld ? colors.amber : colors.textSubtle}>
+        <AppText variant="caption" color={isOld ? colors.warning : colors.ink3}>
           {isOld ? texts.dataAt(time) : time}
         </AppText>
       ) : null}
@@ -34,17 +35,21 @@ export default function LastPriceBox({ lastPrice, observedAt, isOld }) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   box: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
-    gap: space.s12,
-    padding: space.s12,
-    borderRadius: radius.r12,
-    backgroundColor: colors.canvas,
+    columnGap: space.s12,
+    rowGap: space.s4,
+    paddingVertical: space.s12,
+    paddingHorizontal: space.s20,
+    borderRadius: radius.card,
+    backgroundColor: colors.panel,
   },
+  /** Harga tidak pernah terpotong; di teks besar, jamnya yang turun ke baris berikutnya. */
   left: {
-    flex: 1,
+    flexGrow: 1,
     gap: space.s4,
   },
 });

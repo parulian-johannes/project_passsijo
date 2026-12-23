@@ -4,6 +4,8 @@ import { useRequest } from './useRequest';
 
 /** Satu halaman daftar riset (frame L1). */
 export const RESEARCH_PAGE_SIZE = 20;
+/** Riset di kartu "Riset terbaru" Beranda. */
+const LATEST_COUNT = 3;
 /** Kode saham di riset dicocokkan dengan satu halaman besar /instruments, supaya tidak mencari per kode. */
 const INSTRUMENT_LOOKUP_SIZE = 100;
 
@@ -21,12 +23,12 @@ export function useResearchList(page, reloadKey) {
 }
 
 /**
- * Satu riset terbaru untuk kartu "Riset terbaru" di Beranda (frame H1). Data = item atau null.
+ * Riset terbit terbaru untuk kartu "Riset terbaru" di Beranda.
  * @param {number} reloadKey
  */
 export function useLatestResearch(reloadKey) {
   return useRequest(
-    async (signal) => (await researchService.listResearch({ page: 1, pageSize: 1 }, signal)).data[0] ?? null,
+    async (signal) => (await researchService.listResearch({ page: 1, pageSize: LATEST_COUNT }, signal)).data,
     'research:latest',
     { reloadKey },
   );
@@ -58,6 +60,6 @@ export function useInstrumentsBySymbol(symbols) {
       );
     },
     `instruments:symbols:${key}`,
-    { enabled: symbols.length > 0 },
+    { enabled: symbols.length > 0, mayReuse: true },
   );
 }

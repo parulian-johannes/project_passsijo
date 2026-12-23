@@ -25,6 +25,7 @@ export function useTransfers(accountId, reloadKey) {
  */
 export function usePendingTransfer(userId, reloadKey) {
   return useRequest(() => loadPendingTransfer(userId), `pendingTransfer:${userId}`, {
+    isLocal: true,
     enabled: userId != null,
     reloadKey,
   });

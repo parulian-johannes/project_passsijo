@@ -1,8 +1,8 @@
 import { StyleSheet, View } from 'react-native';
-import { colors, space } from '../../theme';
+import { texts } from '../../i18n/texts';
+import { largeTextRow, space, useTheme } from '../../theme';
 import { moneySign } from '../../utils/money';
 import { formatLots } from '../../utils/orders';
-import { texts } from '../../utils/texts';
 import AppText from '../atoms/AppText';
 import Icon from '../atoms/Icon';
 import MoneyText from '../atoms/MoneyText';
@@ -17,15 +17,17 @@ import MoneyText from '../atoms/MoneyText';
  * @returns {JSX.Element}
  */
 export default function PositionSummary({ position, holding }) {
+  const { colors, layoutScale } = useTheme();
+  const isLarge = layoutScale > 1.1;
   const sign = moneySign(holding?.unrealizedProfitLoss);
-  const color = sign === 1 ? colors.gain : sign === -1 ? colors.loss : colors.textMuted;
+  const color = sign === 1 ? colors.gain : sign === -1 ? colors.loss : colors.ink2;
   return (
-    <View style={styles.row}>
-      <View style={styles.text}>
-        <AppText variant="small" color={colors.textMuted}>
+    <View style={[styles.row, isLarge && largeTextRow.row]}>
+      <View style={isLarge ? largeTextRow.label : styles.text}>
+        <AppText variant="small" color={colors.ink2}>
           {texts.yourPosition}
         </AppText>
-        <AppText variant="small" color={colors.textSubtle}>
+        <AppText variant="small" color={colors.ink3}>
           {texts.positionLine(formatLots(position.totalQuantity), formatLots(position.sellableQuantity))}
         </AppText>
       </View>

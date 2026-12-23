@@ -1,5 +1,5 @@
-import { Pressable, StyleSheet, View } from 'react-native';
-import { colors, space } from '../../theme';
+import { Pressable, StyleSheet } from 'react-native';
+import { space, useTheme } from '../../theme';
 import { supportStatus } from '../../utils/support';
 import AppText from '../atoms/AppText';
 import StatusPill from '../atoms/StatusPill';
@@ -13,6 +13,7 @@ import StatusPill from '../atoms/StatusPill';
  * @returns {JSX.Element}
  */
 export default function SupportCaseRow({ item, onPress }) {
+  const { colors, styles } = useTheme(makeStyles);
   const status = supportStatus(item);
   return (
     <Pressable
@@ -21,35 +22,27 @@ export default function SupportCaseRow({ item, onPress }) {
       accessibilityLabel={`${item.subject}. ${status.line}. ${status.label}`}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
-      <View style={styles.text}>
-        <AppText variant="bodyStrong" numberOfLines={2}>
-          {item.subject}
-        </AppText>
-        <AppText variant="small" color={colors.textMuted}>
-          {status.line}
-        </AppText>
-      </View>
+      <AppText variant="bodyStrong" numberOfLines={2}>
+        {item.subject}
+      </AppText>
+      <AppText variant="small" color={colors.ink2}>
+        {status.line}
+      </AppText>
       <StatusPill label={status.label} tone={status.tone} icon={status.icon} />
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
-  /** Frame A8: baris 16/20, jarak 12, status rata tengah vertikal. */
+const makeStyles = (colors) => StyleSheet.create({
+  /** Baris 16/20 seperti daftar Dokumen: status di bawah, supaya judul memakai seluruh lebar. */
   row: {
     minHeight: 72,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.s12,
+    gap: space.s4,
     paddingVertical: space.s16,
     paddingHorizontal: space.s20,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.panel,
   },
   pressed: {
-    backgroundColor: colors.canvas,
-  },
-  text: {
-    flex: 1,
-    gap: space.s4,
+    backgroundColor: colors.bg,
   },
 });

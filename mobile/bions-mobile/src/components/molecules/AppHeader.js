@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
-import { colors, headerHeight, minTouchSize, radius, space } from '../../theme';
-import { texts } from '../../utils/texts';
+import { texts } from '../../i18n/texts';
+import { headerHeight, minTouchSize, radius, space, useTheme } from '../../theme';
 import AppText from '../atoms/AppText';
 import Icon from '../atoms/Icon';
 
@@ -25,10 +25,11 @@ export default function AppHeader({
   title,
   onBack,
   backIcon = 'caret-left',
-  backLabel = texts.back,
+  backLabel,
   variant = 'center',
   rightAction,
 }) {
+  const { colors, styles } = useTheme(makeStyles);
   const isStack = variant === 'stack';
   return (
     <View style={[styles.bar, isStack && styles.stackBar]}>
@@ -37,7 +38,7 @@ export default function AppHeader({
           <Pressable
             onPress={onBack}
             accessibilityRole="button"
-            accessibilityLabel={backLabel}
+            accessibilityLabel={backLabel ?? texts.back}
             style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}
           >
             <Icon name={backIcon} size={24} />
@@ -48,7 +49,8 @@ export default function AppHeader({
         <AppText
           variant={isStack ? 'sectionTitle' : 'headerTitle'}
           align={isStack ? 'left' : 'center'}
-          numberOfLines={1}
+          maxScale={1.25}
+          fit
         >
           {title}
         </AppText>
@@ -68,12 +70,12 @@ export default function AppHeader({
           >
             {rightAction.text && rightAction.primary ? (
               <View style={styles.pill}>
-                <AppText variant="label" color={colors.onPrimary}>
+                <AppText variant="label" color={colors.onBright}>
                   {rightAction.text}
                 </AppText>
               </View>
             ) : rightAction.text ? (
-              <AppText color={colors.link}>{rightAction.text}</AppText>
+              <AppText color={colors.ink}>{rightAction.text}</AppText>
             ) : (
               <Icon name={rightAction.icon} size={24} />
             )}
@@ -84,12 +86,12 @@ export default function AppHeader({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   bar: {
     minHeight: headerHeight,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.surface,
+    backgroundColor: colors.panel,
     paddingHorizontal: space.s4,
   },
   stackBar: {
@@ -124,7 +126,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: space.s16,
     borderRadius: radius.pill,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.action,
   },
   pressed: {
     opacity: 0.5,

@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
-import { colors, space } from '../../theme';
-import { texts } from '../../utils/texts';
+import { texts } from '../../i18n/texts';
+import { largeTextRow, space, useTheme } from '../../theme';
 import AppText from '../atoms/AppText';
 
 /**
@@ -14,18 +14,22 @@ import AppText from '../atoms/AppText';
  * @returns {JSX.Element}
  */
 export default function InfoRow({ label, value, valueColor, strong = false }) {
+  const { colors, layoutScale } = useTheme();
+  const isLarge = layoutScale > 1.1;
   return (
-    <View style={styles.row}>
-      <View style={styles.label}>
-        <AppText color={colors.textSubtle}>{label}</AppText>
+    <View style={[styles.row, isLarge && largeTextRow.row]}>
+      <View style={isLarge ? largeTextRow.label : styles.label}>
+        <AppText color={colors.ink3}>{label}</AppText>
       </View>
-      <AppText
-        variant={strong ? 'bodyStrong' : 'body'}
-        align="right"
-        color={value ? (valueColor ?? colors.text) : colors.textSubtle}
-      >
-        {value || texts.notAvailable}
-      </AppText>
+      <View style={isLarge ? largeTextRow.value : styles.value}>
+        <AppText
+          variant={strong ? 'bodyStrong' : 'body'}
+          align="right"
+          color={value ? (valueColor ?? colors.ink) : colors.ink3}
+        >
+          {value || texts.notAvailable}
+        </AppText>
+      </View>
     </View>
   );
 }
@@ -40,5 +44,10 @@ const styles = StyleSheet.create({
   },
   label: {
     flex: 1,
+  },
+  /** Nilai panjang membungkus, tidak mendesak label. */
+  value: {
+    flexShrink: 1,
+    maxWidth: '72%',
   },
 });

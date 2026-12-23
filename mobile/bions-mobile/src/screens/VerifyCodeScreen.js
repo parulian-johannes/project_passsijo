@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
+import { useMutation } from '@tanstack/react-query';
 import AppText from '../components/atoms/AppText';
 import Button from '../components/atoms/Button';
 import CodeInput from '../components/molecules/CodeInput';
 import Screen from '../components/molecules/Screen';
+import { texts } from '../i18n/texts';
 import { useAuthStore } from '../store/useAuthStore';
-import { colors } from '../theme';
+import { useTheme } from '../theme';
 import { formatCountdown, formatTimeWib } from '../utils/datetime';
 import { CHALLENGE_OVER_CODES, errorMessage } from '../utils/errors';
-import { texts } from '../utils/texts';
 
 /**
  * Frame A2. API tidak punya "kirim ulang": kode baru diminta dengan masuk ulang.
@@ -19,14 +20,18 @@ import { texts } from '../utils/texts';
  * @returns {JSX.Element}
  */
 export default function VerifyCodeScreen({ navigation, route }) {
+  const { colors } = useTheme();
   const { challenge } = route.params;
   const verifyCode = useAuthStore((s) => s.verifyCode);
   const [code, setCode] = useState('');
-  const [isSubmitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
   const [isRejected, setRejected] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const controller = useRef(null);
+  const verify = useMutation({
+    mutationFn: () => verifyCode({ challengeId: challenge.challengeId, code }, controller.current.signal),
+  });
+  const isSubmitting = verify.isPending;
 
   const expiresAt = Date.parse(challenge.expiresAt);
   const remaining = Number.isNaN(expiresAt) ? null : expiresAt - now;
@@ -49,24 +54,21 @@ export default function VerifyCodeScreen({ navigation, route }) {
   async function handleSubmit() {
     if (!canSubmit) return;
     controller.current = new AbortController();
-    setSubmitting(true);
     setError(null);
     try {
-      await verifyCode({ challengeId: challenge.challengeId, code }, controller.current.signal);
+      await verify.mutateAsync();
     } catch (failure) {
       if (failure.name === 'AbortError') return;
       setError(errorMessage(failure));
       setCode('');
       if (CHALLENGE_OVER_CODES.includes(failure.code)) setRejected(true);
-    } finally {
-      setSubmitting(false);
     }
   }
 
   return (
-    <Screen title={texts.verifyHeader} onBack={requestNewCode} contentTop={24}>
+    <Screen title={texts.verifyHeader} onBack={requestNewCode} card>
       <AppText variant="title">{texts.verifyTitle}</AppText>
-      <AppText color={colors.textMuted}>{texts.verifyBody(challenge.sentTo)}</AppText>
+      <AppText color={colors.ink2}>{texts.verifyBody(challenge.sentTo)}</AppText>
 
       {isOver ? null : (
         <CodeInput value={code} onChangeText={setCode} accessibilityLabel={texts.codeLabel} />
@@ -82,7 +84,7 @@ export default function VerifyCodeScreen({ navigation, route }) {
         <>
           {error ? null : (
             <View accessibilityRole="alert">
-              <AppText color={colors.amber}>{texts.codeExpiredNow}</AppText>
+              <AppText color={colors.warning}>{texts.codeExpiredNow}</AppText>
             </View>
           )}
           <Button title={texts.requestNewCode} onPress={requestNewCode} />
@@ -90,7 +92,7 @@ export default function VerifyCodeScreen({ navigation, route }) {
       ) : (
         <>
           {remaining === null ? null : (
-            <AppText variant="small" color={colors.textSubtle}>
+            <AppText variant="small" color={colors.ink3}>
               {texts.codeExpires(formatTimeWib(challenge.expiresAt), formatCountdown(remaining))}
             </AppText>
           )}

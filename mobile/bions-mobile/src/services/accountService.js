@@ -4,14 +4,16 @@ import { request } from './apiClient';
 /**
  * @typedef {{ paperRunId: number, runNumber: number, startedAt: string }} ActiveRun
  * @typedef {{ accountId: number, label: string, mode: string, status: string, activeRun: ActiveRun | null }} Account
- * @typedef {{ settledCash: string, buyingPower: string, reservedForBuyOrders: string, asOf: string }} Cash
+ * @typedef {{ settledCash: string, buyingPower: string, reservedForBuyOrders: string,
+ *   withdrawableCash: string, asOf: string }} Cash
  * @typedef {{ instrumentId: number, symbol: string, totalQuantity: number, settledQuantity: number,
  *   price: string|null, priceAsOf: string|null, isStale: boolean, marketValue: string|null,
  *   carryingCost: string, unrealizedProfitLoss: string|null }} Holding
  * @typedef {{ totalEquity: string|null, marketValue: string|null, netProfitLoss: string|null, returnPercent: string|null,
  *   valuationStale: boolean, valuationComplete: boolean, asOf: string, settledCash: string,
  *   unsettledSellReceivables: string, unsettledBuyPayables: string, realizedProfitLoss: string,
- *   unrealizedProfitLoss: string|null, holdings: Holding[] }} Performance
+ *   unrealizedProfitLoss: string|null, netContributions: string, holdings: Holding[] }} Performance `netContributions`:
+ *   modal awal + dana ditambah − dana ditarik.
  */
 
 /** @returns {Promise<Account[]>} Akun milik pengguna. Run aktif ada di `activeRun`. */

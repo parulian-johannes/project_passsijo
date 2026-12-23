@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { useInstrumentDirectory } from '../../hooks/useCommunityData';
-import { colors, minTouchSize, space } from '../../theme';
-import { texts } from '../../utils/texts';
+import { texts } from '../../i18n/texts';
+import { minTouchSize, space, useTheme } from '../../theme';
 import AppText from '../atoms/AppText';
 import Icon from '../atoms/Icon';
 import Skeleton from '../atoms/Skeleton';
@@ -23,6 +23,7 @@ import InlineError from './InlineError';
  * @returns {JSX.Element}
  */
 export default function StockPickerSheet({ visible, selected, max, onChange, onClose }) {
+  const { colors, styles } = useTheme(makeStyles);
   const directory = useInstrumentDirectory(visible);
   const [filter, setFilter] = useState('');
   const isFull = selected.length >= max;
@@ -56,7 +57,7 @@ export default function StockPickerSheet({ visible, selected, max, onChange, onC
         keyExtractor={(item) => String(item.instrumentId)}
         keyboardShouldPersistTaps="handled"
         ListEmptyComponent={
-          <AppText variant="small" color={colors.textSubtle}>
+          <AppText variant="small" color={colors.ink3}>
             {texts.stockPickerEmpty}
           </AppText>
         }
@@ -73,11 +74,11 @@ export default function StockPickerSheet({ visible, selected, max, onChange, onC
               style={({ pressed }) => [styles.row, (pressed || disabled) && styles.dim]}
             >
               <View style={[styles.box, checked && styles.boxChecked]}>
-                {checked ? <Icon name="check" size={14} color={colors.onPrimary} /> : null}
+                {checked ? <Icon name="check" size={14} color={colors.panel} /> : null}
               </View>
               <View style={styles.text}>
                 <AppText variant="label">{item.symbol}</AppText>
-                <AppText variant="caption" color={colors.textSubtle} numberOfLines={1}>
+                <AppText variant="caption" color={colors.ink3} numberOfLines={1}>
                   {item.name}
                 </AppText>
               </View>
@@ -96,7 +97,7 @@ export default function StockPickerSheet({ visible, selected, max, onChange, onC
         placeholder={texts.stockPickerSearch}
         label={texts.stockPickerSearch}
       />
-      <AppText variant="caption" color={isFull ? colors.amber : colors.textSubtle}>
+      <AppText variant="caption" color={isFull ? colors.warning : colors.ink3}>
         {isFull ? texts.stockPickerFull(max) : texts.composeLinkedStocks(selected.length, max)}
       </AppText>
       {body}
@@ -104,7 +105,7 @@ export default function StockPickerSheet({ visible, selected, max, onChange, onC
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   list: {
     maxHeight: 300,
   },
@@ -126,13 +127,13 @@ const styles = StyleSheet.create({
     height: 22,
     borderRadius: 6,
     borderWidth: 2,
-    borderColor: colors.textSubtle,
+    borderColor: colors.ink3,
     alignItems: 'center',
     justifyContent: 'center',
   },
   boxChecked: {
-    borderColor: colors.tealDark,
-    backgroundColor: colors.tealDark,
+    borderColor: colors.primary,
+    backgroundColor: colors.primary,
   },
   text: {
     flex: 1,

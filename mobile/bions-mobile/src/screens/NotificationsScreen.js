@@ -3,7 +3,8 @@ import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import AppText from '../components/atoms/AppText';
 import Skeleton from '../components/atoms/Skeleton';
 import AppHeader from '../components/molecules/AppHeader';
-import Divider from '../components/molecules/Divider';
+import { ListBoxLine, ListBoxRow } from '../components/molecules/ListBox';
+import PageIntro from '../components/molecules/PageIntro';
 import EmptyState from '../components/molecules/EmptyState';
 import InlineError from '../components/molecules/InlineError';
 import Notice from '../components/molecules/Notice';
@@ -14,11 +15,11 @@ import StaleNotice from '../components/molecules/StaleNotice';
 import Toast from '../components/molecules/Toast';
 import { useFocusReload } from '../hooks/useFocusReload';
 import { NOTIFICATION_PAGE_SIZE, useNotificationPage } from '../hooks/useNotifications';
+import { texts } from '../i18n/texts';
 import { markAllNotificationsRead, markNotificationRead } from '../services/notificationService';
-import { colors, space } from '../theme';
+import { cardMargin, space, useTheme } from '../theme';
 import { errorMessage } from '../utils/errors';
 import { notificationTarget } from '../utils/notifications';
-import { texts } from '../utils/texts';
 
 /**
  * Notifikasi (frame H2). Data: GET /notifications (terbaru dulu, berpaginasi; nomor halaman di route params).
@@ -36,6 +37,7 @@ import { texts } from '../utils/texts';
  * @returns {JSX.Element}
  */
 export default function NotificationsScreen({ navigation, route }) {
+  const { colors } = useTheme();
   const page = route.params?.page ?? 1;
   const focusTick = useFocusReload();
   const [tick, setTick] = useState(0);
@@ -121,8 +123,9 @@ export default function NotificationsScreen({ navigation, route }) {
     />
   );
 
-  const listHeader =
-    toast || failure || (data && list.error) ? (
+  const listHeader = (
+    <View>
+      <PageIntro text={texts.heroNotifications} />
       <View style={styles.notices}>
         {toast ? <Toast message={toast} onHide={hideToast} /> : null}
         {failure ? <Notice kind="error" title={texts.notificationActionFailed} body={failure} /> : null}
@@ -130,7 +133,8 @@ export default function NotificationsScreen({ navigation, route }) {
           <StaleNotice updatedAt={list.updatedAt} error={list.error} onRetry={list.refetch} />
         ) : null}
       </View>
-    ) : null;
+    </View>
+  );
 
   let empty;
   if (!data && list.error) {
@@ -160,7 +164,6 @@ export default function NotificationsScreen({ navigation, route }) {
 
   const footer = (
     <View>
-      {data && data.total > 0 ? <Divider /> : null}
       {data ? (
         <Pager
           page={data.page}
@@ -170,7 +173,7 @@ export default function NotificationsScreen({ navigation, route }) {
         />
       ) : null}
       <View style={styles.note}>
-        <AppText variant="caption" color={colors.textSubtle}>
+        <AppText variant="caption" color={colors.ink3}>
           {texts.pushUnavailable}
         </AppText>
       </View>
@@ -182,33 +185,41 @@ export default function NotificationsScreen({ navigation, route }) {
       <FlatList
         data={data ? data.data : []}
         keyExtractor={(item) => String(item.notificationId)}
-        renderItem={({ item }) => (
-          <NotificationRow
-            notification={item}
-            isRead={isRead(item)}
-            canOpen={notificationTarget(item.deepLink) !== null}
-            onPress={open}
-          />
+        renderItem={({ item, index }) => (
+          <ListBoxRow first={index === 0} last={index === data.data.length - 1}>
+            <NotificationRow
+              notification={item}
+              isRead={isRead(item)}
+              canOpen={notificationTarget(item.deepLink) !== null}
+              onPress={open}
+            />
+          </ListBoxRow>
         )}
-        ItemSeparatorComponent={Divider}
+        ItemSeparatorComponent={RowLine}
         ListHeaderComponent={listHeader}
         ListEmptyComponent={empty}
         ListFooterComponent={footer}
         refreshControl={
-          <RefreshControl refreshing={tick > 0 && list.isLoading} onRefresh={reload} tintColor={colors.tealDark} />
+          <RefreshControl refreshing={tick > 0 && list.isLoading} onRefresh={reload} tintColor={colors.primaryInk} />
         }
       />
     </Screen>
   );
 }
 
+/** Garis selebar kartu: baris yang belum dibaca berlatar warna sampai ke tepi. */
+function RowLine() {
+  return <ListBoxLine full />;
+}
+
 const styles = StyleSheet.create({
   notices: {
     gap: space.s12,
-    padding: space.s20,
+    paddingVertical: space.s8,
+    paddingHorizontal: cardMargin,
   },
   padded: {
-    padding: space.s20,
+    paddingHorizontal: cardMargin,
   },
   skeletonRow: {
     flexDirection: 'row',

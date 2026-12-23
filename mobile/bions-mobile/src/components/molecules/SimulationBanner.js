@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { colors, screenMargin, space } from '../../theme';
-import { texts } from '../../utils/texts';
+import { texts } from '../../i18n/texts';
+import { screenMargin, space, useTheme } from '../../theme';
 import AppText from '../atoms/AppText';
 import Icon from '../atoms/Icon';
 import SimulationInfoSheet from './SimulationInfoSheet';
@@ -14,13 +14,14 @@ import SimulationInfoSheet from './SimulationInfoSheet';
  * @returns {JSX.Element}
  */
 export default function SimulationBanner() {
+  const { colors, styles } = useTheme(makeStyles);
   const [isInfoOpen, setInfoOpen] = useState(false);
 
   return (
     <View style={styles.banner}>
-      <Icon name="flask" size={16} />
+      <Icon name="flask" size={16} color={colors.onBright} />
       <View style={styles.message}>
-        <AppText variant="caption" numberOfLines={1}>
+        <AppText variant="caption" color={colors.onBright} numberOfLines={2}>
           {texts.simulationBanner}
         </AppText>
       </View>
@@ -31,20 +32,20 @@ export default function SimulationBanner() {
         accessibilityLabel={texts.simulationInfoLabel}
         style={({ pressed }) => pressed && styles.pressed}
       >
-        <Icon name="info" size={16} />
+        <Icon name="info" size={16} color={colors.onBright} />
       </Pressable>
       <SimulationInfoSheet visible={isInfoOpen} onClose={() => setInfoOpen(false)} />
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   banner: {
     minHeight: 32,
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.s8,
-    backgroundColor: colors.simulasi,
+    backgroundColor: colors.sim,
     paddingVertical: space.s8,
     paddingHorizontal: screenMargin,
   },

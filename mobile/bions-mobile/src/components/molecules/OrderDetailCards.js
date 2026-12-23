@@ -1,9 +1,9 @@
 import { StyleSheet, View } from 'react-native';
-import { colors, space } from '../../theme';
+import { texts } from '../../i18n/texts';
+import { cardMargin, space, useTheme } from '../../theme';
 import { formatDateWib } from '../../utils/datetime';
 import { formatInteger, formatPrice, formatRupiah } from '../../utils/money';
 import { fillSettlementState, formatLots } from '../../utils/orders';
-import { texts } from '../../utils/texts';
 import AppText from '../atoms/AppText';
 import DetailCard, { DetailRow } from './DetailCard';
 import OrderTimeline from './OrderTimeline';
@@ -33,6 +33,7 @@ function settlementText(fill) {
  * @returns {JSX.Element}
  */
 export default function OrderDetailCards({ order, lotSize, average, fees, held, timeline }) {
+  const { colors } = useTheme();
   const fills = order.fills ?? [];
   // Status settle per fill hanya ada bila server mengirimnya; repo utama belum, jadi bagiannya disembunyikan.
   const hasSettlement = fills.some((fill) => fillSettlementState(fill) !== 'unknown');
@@ -63,7 +64,7 @@ export default function OrderDetailCards({ order, lotSize, average, fees, held, 
             ))}
           </DetailCard>
           <View style={styles.note}>
-            <AppText variant="caption" color={colors.textSubtle}>
+            <AppText variant="caption" color={colors.ink3}>
               {texts.settlementNote}
             </AppText>
           </View>
@@ -81,13 +82,13 @@ const styles = StyleSheet.create({
   wrapper: {
     paddingTop: space.s20,
     paddingBottom: space.s24,
-    paddingHorizontal: space.s20,
+    paddingHorizontal: cardMargin,
     gap: space.s20,
   },
   section: {
     gap: space.s8,
   },
   note: {
-    paddingHorizontal: space.s4,
+    paddingHorizontal: space.s8,
   },
 });

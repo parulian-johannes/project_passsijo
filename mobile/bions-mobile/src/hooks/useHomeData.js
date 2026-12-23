@@ -2,10 +2,9 @@ import * as accountService from '../services/accountService';
 import { getUnreadCount } from '../services/notificationService';
 import { listOrders } from '../services/orderService';
 import { getWatchlists } from '../services/watchlistService';
-import { ORDER_GROUPS } from '../utils/orders';
 import { useRequest } from './useRequest';
 
-/** Beranda menampilkan beberapa order terbuka terbaru; sisanya di tab Order. */
+/** Beranda menampilkan beberapa order terbaru; sisanya di tab Order. */
 const HOME_ORDER_COUNT = 5;
 
 /**
@@ -30,34 +29,27 @@ export function useBalance(accountId, reloadKey) {
 }
 
 /**
- * Pantauan pertama milik pengguna. Null bila pengguna belum punya daftar pantauan.
+ * Semua daftar pantauan milik pengguna, tertua dulu. Array kosong bila pengguna belum punya daftar.
  * @param {number} reloadKey
  */
-export function useWatchlist(reloadKey) {
-  return useRequest(
-    async (signal) => {
-      const lists = await getWatchlists(signal);
-      return lists[0] ?? null;
-    },
-    'watchlist',
-    { reloadKey },
-  );
+export function useWatchlists(reloadKey) {
+  return useRequest((signal) => getWatchlists(signal), 'watchlists', { reloadKey });
 }
 
 /**
- * Order terbuka terbaru di run aktif (disaring server, jadi order lama yang masih terbuka ikut terambil).
+ * Order terbaru di run aktif, apa pun statusnya.
  *
  * @param {number|null} accountId
  * @param {number|null} paperRunId
  * @param {number} reloadKey
  */
-export function useOpenOrders(accountId, paperRunId, reloadKey) {
+export function useLatestOrders(accountId, paperRunId, reloadKey) {
   return useRequest(
     async (signal) => {
-      const query = { accountId, paperRunId, group: ORDER_GROUPS.open, pageSize: HOME_ORDER_COUNT };
+      const query = { accountId, paperRunId, pageSize: HOME_ORDER_COUNT };
       return (await listOrders(query, signal)).data;
     },
-    `openOrders:${accountId}:${paperRunId}`,
+    `latestOrders:${accountId}:${paperRunId}`,
     { enabled: accountId != null && paperRunId != null, reloadKey },
   );
 }

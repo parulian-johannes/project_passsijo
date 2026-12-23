@@ -1,5 +1,5 @@
 import { StyleSheet, View } from 'react-native';
-import { colors, space } from '../../theme';
+import { space, useTheme } from '../../theme';
 import AppText from '../atoms/AppText';
 import Icon from '../atoms/Icon';
 
@@ -12,10 +12,11 @@ import Icon from '../atoms/Icon';
  * @returns {JSX.Element}
  */
 export default function OrderTimeline({ items, emptyText }) {
+  const { colors } = useTheme();
   if (items.length === 0) {
     return (
       <View style={styles.wrapper}>
-        <AppText variant="small" color={colors.textSubtle}>
+        <AppText variant="small" color={colors.ink3}>
           {emptyText}
         </AppText>
       </View>
@@ -25,11 +26,11 @@ export default function OrderTimeline({ items, emptyText }) {
     <View style={styles.wrapper}>
       {items.map((item) => (
         <View key={item.key} style={styles.row} accessible accessibilityLabel={`${item.text}, ${item.time}`}>
-          <Icon name={item.icon} size={20} color={colors.textMuted} />
+          <Icon name={item.icon} size={20} color={colors.ink2} />
           <View style={styles.text}>
             <AppText variant="small">{item.text}</AppText>
             {item.time ? (
-              <AppText variant="caption" color={colors.textSubtle}>
+              <AppText variant="caption" color={colors.ink3}>
                 {item.time}
               </AppText>
             ) : null}

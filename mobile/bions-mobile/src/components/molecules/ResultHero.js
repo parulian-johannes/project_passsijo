@@ -1,13 +1,13 @@
 import { StyleSheet, View } from 'react-native';
-import { colors, radius, space } from '../../theme';
+import { radius, space, useTheme } from '../../theme';
 import AppText from '../atoms/AppText';
 import Icon from '../atoms/Icon';
 
-const TONES = {
-  success: { bg: colors.tealTint, fg: colors.tealDark, icon: 'check-circle' },
-  failed: { bg: colors.lossTint, fg: colors.loss, icon: 'x-circle' },
-  confirming: { bg: colors.amberTint, fg: colors.amber, icon: 'hourglass-medium' },
-};
+const makeTones = (colors) => ({
+  success: { bg: colors.primarySoft, fg: colors.primaryInk, icon: 'check-circle' },
+  failed: { bg: colors.lossSoft, fg: colors.loss, icon: 'x-circle' },
+  confirming: { bg: colors.warningSoft, fg: colors.warning, icon: 'hourglass-medium' },
+});
 
 /**
  * Kepala layar hasil (frame I9, S7, S8b): lingkaran ikon 72, judul 20 tebal, penjelasan,
@@ -24,7 +24,8 @@ const TONES = {
  * @returns {JSX.Element}
  */
 export default function ResultHero({ tone, title, body, badge, announce = true, centered = false, figure = null }) {
-  const style = TONES[tone];
+  const { colors } = useTheme();
+  const style = makeTones(colors)[tone];
   const align = centered ? 'center' : 'left';
   return (
     <View style={[styles.wrapper, centered && styles.centered]} accessibilityLiveRegion={announce ? 'polite' : 'none'}>
@@ -32,7 +33,7 @@ export default function ResultHero({ tone, title, body, badge, announce = true, 
         <Icon name={style.icon} size={48} color={style.fg} />
       </View>
       <View
-        style={[styles.text, centered && styles.centered]}
+        style={styles.text}
         accessible
         accessibilityRole={announce ? 'alert' : 'header'}
       >
@@ -44,7 +45,7 @@ export default function ResultHero({ tone, title, body, badge, announce = true, 
             {figure}
           </AppText>
         ) : null}
-        <AppText color={colors.textMuted} align={align}>
+        <AppText color={colors.ink2} align={align}>
           {body}
         </AppText>
       </View>
@@ -55,7 +56,8 @@ export default function ResultHero({ tone, title, body, badge, announce = true, 
 
 /** Badge kecil berikon (komponen "Nada=*"): mis. "Ditolak server", "Hasil belum pasti". */
 export function ToneBadge({ tone, label }) {
-  const style = TONES[tone];
+  const { colors } = useTheme();
+  const style = makeTones(colors)[tone];
   return (
     <View style={[styles.badge, { backgroundColor: style.bg }]}>
       <Icon name={style.icon} size={16} color={style.fg} />
@@ -83,7 +85,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  /** Selebar layar, supaya judul panjang membungkus dan jumlah uang mengecil bila tidak muat. */
   text: {
+    alignSelf: 'stretch',
     gap: space.s8,
   },
   badge: {
@@ -93,6 +97,6 @@ const styles = StyleSheet.create({
     gap: space.s4,
     paddingVertical: space.s4,
     paddingHorizontal: space.s8,
-    borderRadius: radius.pill,
+    borderRadius: radius.badge,
   },
 });

@@ -1,5 +1,5 @@
 import { StyleSheet, View } from 'react-native';
-import { colors, space } from '../../theme';
+import { space, useTheme } from '../../theme';
 import AppText from '../atoms/AppText';
 import Button from '../atoms/Button';
 import Icon from '../atoms/Icon';
@@ -16,13 +16,14 @@ import Icon from '../atoms/Icon';
  * @returns {JSX.Element}
  */
 export default function EmptyState({ icon, title, body, actionLabel, onAction }) {
+  const { colors } = useTheme();
   return (
     <View style={styles.box}>
-      <Icon name={icon} size={32} color={colors.textSubtle} />
+      <Icon name={icon} size={32} color={colors.ink3} />
       <AppText variant="headerTitle" align="center">
         {title}
       </AppText>
-      <AppText variant="small" color={colors.textMuted} align="center">
+      <AppText variant="small" color={colors.ink2} align="center">
         {body}
       </AppText>
       {actionLabel && onAction ? (

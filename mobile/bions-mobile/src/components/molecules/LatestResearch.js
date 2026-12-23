@@ -1,79 +1,92 @@
-import { Pressable, StyleSheet, View } from 'react-native';
-import { colors, space } from '../../theme';
-import { formatDateWib } from '../../utils/datetime';
-import { texts } from '../../utils/texts';
+import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { texts } from '../../i18n/texts';
+import { cardMargin, radius, space, useTheme } from '../../theme';
+import { researchByline } from '../../utils/research';
 import AppText from '../atoms/AppText';
-import Skeleton from '../atoms/Skeleton';
-import InlineError from './InlineError';
-import SectionHeader from './SectionHeader';
+import ResearchCover from './ResearchCover';
+import SectionBody from './SectionBody';
+import SectionCard from './SectionCard';
+
+/** Lebar kartu paling besar, dan bagian kartu berikutnya yang tetap terlihat sebagai tanda bisa digeser. */
+const WIDEST_CARD = 280;
+const PEEK = 48;
 
 /**
- * Bagian "Riset terbaru" di Beranda (frame H1): judul bagian + "Semua riset", lalu satu riset terbaru
- * (judul tebal, penerbit dan tanggal terbit). Urutan state: memuat → error → kosong → isi.
+ * Kartu "Riset terbaru" di Beranda: sampul, judul, lalu penerbit, tanggal terbit, dan versinya. Digeser ke samping;
+ * lebar tiap kartu mengikuti lebar layar.
  *
  * @param {object} props
- * @param {{ data: any, error: any, isLoading: boolean, refetch: () => void }} props.query Hasil useLatestResearch.
+ * @param {ReturnType<typeof import('../../hooks/useResearchData').useLatestResearch>} props.query
  * @param {(item: any) => void} props.onOpen
  * @param {() => void} props.onSeeAll
  * @returns {JSX.Element}
  */
 export default function LatestResearch({ query, onOpen, onSeeAll }) {
-  const item = query.data;
-  let body;
-  if (!item && query.isLoading) {
-    body = (
-      <View style={styles.item}>
-        <Skeleton width="85%" height={20} />
-        <Skeleton width="50%" height={14} />
-      </View>
-    );
-  } else if (!item && query.error) {
-    body = (
-      <View style={styles.item}>
-        <InlineError title={texts.researchErrorTitle} error={query.error} onRetry={query.refetch} />
-      </View>
-    );
-  } else if (!item) {
-    body = (
-      <View style={styles.item}>
-        <AppText variant="small" color={colors.textSubtle}>
-          {texts.researchEmptyBody}
-        </AppText>
-      </View>
-    );
-  } else {
-    const published = item.currentVersion?.publishedAt ? formatDateWib(item.currentVersion.publishedAt) : null;
-    body = (
-      <Pressable
-        onPress={() => onOpen(item)}
-        accessibilityRole="button"
-        style={({ pressed }) => [styles.item, pressed && styles.pressed]}
-      >
-        <AppText variant="bodyStrong">{item.title}</AppText>
-        <AppText variant="caption" color={colors.textSubtle}>
-          {[item.publisher, published].filter(Boolean).join(', ')}
-        </AppText>
-      </Pressable>
-    );
-  }
-
+  const { colors, ripple, styles } = useTheme(makeStyles);
+  const { width } = useWindowDimensions();
+  const cardWidth = Math.min(WIDEST_CARD, width - 2 * cardMargin - PEEK);
   return (
-    <View>
-      <SectionHeader title={texts.researchLatest} linkLabel={texts.researchAll} onPressLink={onSeeAll} />
-      {body}
-    </View>
+    <SectionCard
+      title={texts.researchLatest}
+      pillar={{ tone: 'learn', label: texts.pillarLearn }}
+      linkLabel={texts.researchAll}
+      onPressLink={onSeeAll}
+    >
+      <SectionBody query={query} errorTitle={texts.researchErrorTitle} emptyText={texts.researchEmptyBody}>
+        {(items) => (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.content}>
+            {items.map((item, index) => (
+              <Pressable
+                key={item.documentId}
+                android_ripple={ripple}
+                onPress={() => onOpen(item)}
+                accessibilityRole="button"
+                style={({ pressed }) => [
+                  styles.item,
+                  { width: cardWidth },
+                  index < items.length - 1 && styles.spaced,
+                  pressed && styles.pressed,
+                ]}
+              >
+                <ResearchCover documentType={item.documentType} />
+                <View style={styles.text}>
+                  <AppText variant="bodyStrong" numberOfLines={3}>
+                    {item.title}
+                  </AppText>
+                  <AppText variant="small" color={colors.ink2}>
+                    {researchByline(item)}
+                  </AppText>
+                </View>
+              </Pressable>
+            ))}
+          </ScrollView>
+        )}
+      </SectionBody>
+    </SectionCard>
   );
 }
 
-const styles = StyleSheet.create({
-  /** Frame H1 "Riset": padding 4/20/12, jarak 4. */
-  item: {
-    gap: space.s4,
-    paddingTop: space.s4,
-    paddingBottom: space.s12,
-    paddingHorizontal: space.s20,
-  },
-  pressed: {
-    opacity: 0.7,
-  },
-});
+const makeStyles = (colors) =>
+  StyleSheet.create({
+    content: {
+      paddingVertical: space.s8,
+      paddingHorizontal: space.s20,
+    },
+    item: {
+      borderRadius: radius.r12,
+      borderWidth: 1,
+      borderColor: colors.line,
+      backgroundColor: colors.panel,
+      overflow: 'hidden',
+    },
+    spaced: {
+      marginRight: space.s12,
+    },
+    text: {
+      gap: space.s4,
+      padding: space.s12,
+    },
+    pressed: {
+      opacity: 0.7,
+    },
+  });

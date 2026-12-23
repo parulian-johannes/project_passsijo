@@ -2,6 +2,8 @@
 
 Daftar ini dipakai saat menguji app di HP lewat Expo Go sebelum demo. Centang setiap butir. Bila ada yang gagal, catat layar, langkah, dan pesan yang muncul. **Jangan** mencatat kata sandi atau kode.
 
+> Mode dev memakai Firebase (`docs/FIREBASE.md`). Untuk menguji ke backend BIONS seperti di bawah, tulis dulu `EXPO_PUBLIC_BACKEND=api` di `.env.development.local`.
+
 ## 1. Persiapan
 
 ### Backend (`backend`, branch `main`)
@@ -19,7 +21,7 @@ Daftar ini dipakai saat menguji app di HP lewat Expo Go sebelum demo. Centang se
 
 1. Cek IP laptop dengan `ipconfig` (Wi-Fi, IPv4). Isi `.env`: `EXPO_PUBLIC_API_BASE_URL=http://<IP-laptop>:3000`, tanpa `/api/v1` (app menambahkannya sendiri).
 2. Jalankan `npx expo start -c`. Opsi `-c` wajib setelah `.env` atau dependensi berubah. Bila HP tidak bisa memuat app, set `REACT_NATIVE_PACKAGER_HOSTNAME=<IP-laptop>` dulu.
-3. Dari browser HP, buka `http://<IP-laptop>:3000/docs`. Bila tidak terbuka, jaringan memblokir antarperangkat; pakai hotspot HP.
+3. Dari browser HP, buka `http://<IP-laptop>:3000/health/live` (tulis `http://`). Harus muncul `{"status":"ok"}`. Bila tidak terbuka, jaringan atau firewall memblokir antarperangkat; pakai hotspot HP. Jangan mengetes dengan `/docs`: header keamanan server meminta browser memuat isinya lewat `https`, jadi halaman itu hanya tampil benar di `localhost`.
 4. HP dan laptop di jaringan yang sama. Expo Go memakai versi SDK 58.
 
 ## 2. Alur utama (akun demo)
@@ -27,26 +29,47 @@ Daftar ini dipakai saat menguji app di HP lewat Expo Go sebelum demo. Centang se
 | No | Langkah | Yang diharapkan | ✓ |
 | --- | --- | --- | --- |
 | 1 | Login user demo | Perangkat baru meminta kode; kode ada di Mailpit | |
+| 1a | Di layar Masuk, tekan ikon mata di kolom password | Password terlihat; tekan lagi untuk menutupnya | |
 | 2 | Masukkan kode | Masuk ke Beranda; label Simulasi terlihat | |
-| 3 | Beranda: kartu saldo, Pantauan, Riset terbaru, pintasan | Saldo mulai tertutup; tombol mata membuka angka dari server, juga di Portofolio | |
+| 3 | Beranda: pita Pantauan, total ekuitas, posisi saham, order terbaru, riset, komunitas | Saldo mulai tertutup; tombol mata membuka angka dari server, juga di Portofolio | |
 | 3a | Buka saldo, pindah ke app lain, lalu kembali | Saldo tertutup di Beranda dan Portofolio sampai tombol mata ditekan lagi | |
+| 3b | Ketuk kartu saldo satu kali, lalu dua kali cepat | Satu ketukan tidak membuka angka; dua ketukan membuka, dua lagi menutup | |
+| 3c | Tekan pintasan Pasar, Order, Dana, dan Dokumen di Beranda | Masing-masing membuka halamannya | |
 | 4 | Investasi → Pasar → pilih saham | Detail saham, grafik, aturan | |
-| 5 | Beli → isi harga dan lot → Tinjau | Estimasi dari `GET /orders/estimate` | |
-| 6 | Kirim | Hasil "Order diterima" (atau QUEUED di luar jam bursa) | |
+| 4a | Grafik: ganti Lilin/Garis, sentuh satu hari, lalu ganti periode | Volume ikut tampil; hari yang dipilih tetap terpilih saat jenis grafik berganti | |
+| 4b | Di web, buat daftar pantauan kedua dan isi satu saham. Di HP: Pasar → Pantauan saya | Chip kedua daftar muncul; bintang hanya mengubah daftar yang dibuka | |
+| 4c | Simpan saham yang sama di dua daftar, lalu tekan bintangnya di Detail saham | Muncul pesan "Ada di beberapa daftar" dengan tombol Buka Pantauan | |
+| 5 | Beli → isi harga → Berikutnya → isi lot → Tinjau | Berikutnya memindahkan kursor ke lot; estimasi dari `GET /orders/estimate` | |
+| 6 | Geser tombol sampai ujung | Hasil "Order diterima" (atau QUEUED di luar jam bursa) | |
+| 6a | Ulangi, tetapi lepas geseran di tengah; lalu tekan "Konfirmasi tanpa menggeser" | Geseran yang dilepas kembali ke awal dan tidak mengirim; tautan mengirim satu order | |
 | 7 | Buka Detail order → Batal sisa | Status berubah hanya setelah server mengonfirmasi | |
 | 8 | Investasi → Order | Order tadi muncul dengan status nyata; jumlah di Terbuka/Selesai untuk seluruh run | |
+| 8a | Biarkan daftar atau Detail order terbuka saat ada order terbuka | Status berubah sendiri dalam beberapa detik, tanpa tarik ke bawah | |
+| 8b | Gulir daftar order ke bawah, lalu tekan tab Order atau Investasi lagi | Daftar kembali ke atas; begitu juga di Pasar dan Portofolio | |
 | 9 | Investasi → Portofolio → Jual | Batas jumlah = saham yang bisa dijual | |
 | 10 | Profil → Dana virtual → Tambah dana → Tinjau → Kirim | Berhasil; kas di Beranda bertambah | |
 | 11 | Riset → buka satu riset → buka PDF | Lembar bagikan/buka HP muncul | |
 | 12 | Komunitas: tekan pensil atau kotak "Bagikan ide" | Pertama kali: diminta membuat profil komunitas (handle) | |
 | 13 | Tulis postingan (isi + pengungkapan kepentingan) → Posting | Kembali ke feed dengan toast; bila ditinjau moderator, label "Menunggu tinjauan" | |
+| 13a | (Backend asli) Tulis postingan → Tambah gambar → pilih foto → tunggu "Gambar siap dikirim" → Posting | Tombol Posting belum mengirim selama gambar diperiksa; gambar tampil di postingan | |
+| 13b | (Mode Firebase) Tulis postingan | Tidak ada tombol gambar; ada keterangan mengapa | |
 | 14 | Buka postingan orang lain → Suka → Ikuti → Tulis balasan | Jumlah suka dari server; tombol jadi "Mengikuti"; balasan muncul | |
+| 14a | Buka postingan dari web yang punya judul, gambar, dan sponsor | Semua tampil, dengan label "Disponsori oleh …" juga di Beranda | |
+| 14b | Buka postingan dengan lebih dari 10 balasan → Berikutnya → Suka dan Laporkan satu balasan | Halaman berganti; jumlah suka bertambah; toast laporan terlihat | |
+| 14c | Di Komunitas, ketuk nama penulis → Ikuti → Berhenti mengikuti | Halaman profilnya terbuka; jumlah pengikut ikut berubah | |
+| 14d | Di halaman itu: Blokir → konfirmasi → tarik ke bawah untuk memuat ulang → Buka blokir | Postingannya disembunyikan (juga di feed); setelah Buka blokir tampil lagi, tetapi tidak saling mengikuti | |
+| 14e | Tab Profil → Lihat profil → Edit profil, ganti nama pengguna komunitas | Postingan saya tampil; setelah disimpan halaman memakai nama pengguna yang baru | |
 | 15 | Titik tiga → Laporkan → pilih alasan | Toast "Laporan terkirim. Terima kasih, …" | |
 | 16 | Tab Diikuti | Hanya postingan dari yang diikuti | |
 | 17 | Profil → Dokumen | Daftar dokumen; filter jalan; dokumen Siap bisa dibuka | |
 | 18 | Dokumen → Minta laporan bulan lalu | Status Menunggu lalu Siap (atau pesan periode belum selesai) | |
 | 19 | Profil → Bantuan → Buat kasus → kirim pesan | Kasus baru terbuka; pesan muncul | |
 | 20 | Profil → Pengaturan → Sembunyikan saldo | Saldo Beranda dan Portofolio tertutup lagi setiap pindah layar; tetap tersimpan setelah login ulang | |
+| 20a | Profil → Tampilan → Gelap, lalu English | Semua layar, bilah status, dan lembar langsung berganti; tetap sama setelah login ulang | |
+| 20b | Pengaturan → Ukuran teks → Terbesar | Teks membesar dan tidak terpotong | |
+| 20c | Matikan jaringan, lalu ganti tema | Kembali ke tema semula dengan pesan "Tampilan belum tersimpan, jadi dikembalikan" | |
+| 20d | Keluar, ganti bahasa di layar Masuk, lalu masuk lagi | Bahasa pilihan itu tetap dipakai dan tersimpan di akun | |
+| 20e | Pengaturan → Baris ringkas | Baris di Pasar, Order, dan Portofolio lebih pendek; tetap sama setelah app dibuka ulang | |
 | 21 | Pengaturan → saklar notifikasi | Saklar terkunci tidak bisa diubah; perubahan tersimpan | |
 | 22 | Pengaturan → Perangkat → cabut perangkat lain | Konfirmasi, lalu perangkat hilang dari daftar | |
 | 23 | Profil → Persetujuan → ubah persetujuan opsional | Tersimpan; syarat layanan tidak bisa dicabut dari app | |
@@ -71,11 +94,13 @@ Daftar ini dipakai saat menguji app di HP lewat Expo Go sebelum demo. Centang se
 
 | No | Langkah | Yang diharapkan | ✓ |
 | --- | --- | --- | --- |
-| 1 | Di Tinjau order, matikan Wi-Fi HP lalu tekan Kirim | Pesan "hasil belum pasti"; tidak ada kirim ulang otomatis | |
-| 2 | Nyalakan Wi-Fi, tekan "Periksa status sekarang" | Order yang sama ditemukan; **hanya satu order** di daftar | |
+| 1 | Di Tinjau order, matikan Wi-Fi dan data HP, lalu geser untuk kirim | Bilah offline tampil dan pesan "Order belum terkirim"; tidak ada order baru di daftar | |
+| 1a | Nyalakan Wi-Fi lagi, matikan API, lalu geser untuk kirim | Pesan "hasil belum pasti"; tidak ada kirim ulang otomatis | |
+| 2 | Nyalakan API, tekan "Periksa status sekarang" | Bila order sempat diterima, order yang sama ditemukan; **tidak pernah dua order** di daftar | |
 | 3 | Ulangi di Dana virtual | Satu transfer, bukan dua | |
 | 4 | Ulangi di Tulis postingan dan Bantuan | Draf tidak hilang; pesan meminta cek dulu sebelum kirim lagi | |
 | 5 | Matikan API saat layar terbuka | Pemberitahuan offline/basi; tidak ada Rp0 palsu | |
+| 6 | Matikan Wi-Fi dan data HP di daftar Order, tunggu, lalu nyalakan lagi | Bilah offline muncul lalu hilang; daftar dimuat ulang sendiri | |
 
 ## 5. Di luar jam bursa
 
@@ -90,8 +115,11 @@ Jam bursa: Senin–Kamis 09:00–12:00 dan 13:30–15:50 WIB; Jumat 09:00–11:3
 - [ ] Log Metro tidak berisi `console.error`, token, kata sandi, atau kode.
 - [ ] Label Simulasi ada di setiap layar.
 - [ ] Ukuran teks HP diperbesar (Pengaturan HP → Ukuran font maks.): teks tidak terpotong.
+- [ ] Beranda → Diskusi komunitas: avatar, nama, dan tanggal rapi di atas isi postingan; tidak ada teks bertumpuk.
+- [ ] Ukuran teks app Terbesar: Beranda, Portofolio, Beli, dan Dana virtual tidak punya kata terbelah atau angka terpotong.
 - [ ] Tombol mudah ditekan (minimal 48 dp).
-- [ ] Mode gelap HP tidak merusak tampilan.
+- [ ] Tema Perangkat mengikuti mode gelap HP, juga saat diganti ketika app terbuka.
+- [ ] Tidak ada teks Indonesia yang tertinggal di mode English, selain isi dari server.
 - [ ] Diuji di Android dan iOS (bila ada).
 
 ## 7. Bila gagal

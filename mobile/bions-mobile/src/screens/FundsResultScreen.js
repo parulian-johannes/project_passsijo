@@ -8,13 +8,14 @@ import DetailCard, { DetailRow } from '../components/molecules/DetailCard';
 import ResultHero, { ToneBadge } from '../components/molecules/ResultHero';
 import Screen from '../components/molecules/Screen';
 import { useCash } from '../hooks/useOrderData';
+import { texts } from '../i18n/texts';
+import { refreshAfter } from '../query/queryClient';
 import { confirmTransfer, submitTransfer } from '../services/transferSubmission';
 import { useAccountStore } from '../store/useAccountStore';
-import { colors, space } from '../theme';
+import { cardMargin, space, useTheme } from '../theme';
 import { formatTimeWib } from '../utils/datetime';
 import { plainError, transferErrorMessage } from '../utils/errors';
 import { formatRupiah } from '../utils/money';
-import { texts } from '../utils/texts';
 
 /** Pemeriksaan otomatis GET /requests/{key}: tiap 5 detik, paling lama 2 menit, lalu manual (sama dengan order). */
 const POLL_MS = 5000;
@@ -32,6 +33,7 @@ const RESEND_AFTER = 3;
  * @returns {JSX.Element}
  */
 export default function FundsResultScreen({ navigation, route }) {
+  const { colors } = useTheme();
   const { pending } = route.params;
   const [state, setState] = useState({
     result: route.params.result,
@@ -52,8 +54,10 @@ export default function FundsResultScreen({ navigation, route }) {
   const cash = useCash(isAccepted ? accountId : null, 0);
 
   const apply = useCallback((outcome) => {
-    if (outcome.kind === 'accepted') setState({ result: 'accepted', transfer: outcome.transfer, error: null });
-    else if (outcome.kind === 'rejected')
+    if (outcome.kind === 'accepted') {
+      setState({ result: 'accepted', transfer: outcome.transfer, error: null });
+      refreshAfter('transfer');
+    } else if (outcome.kind === 'rejected')
       setState({ result: 'rejected', transfer: null, error: plainError(outcome.error) });
     else return false;
     return true;
@@ -116,7 +120,7 @@ export default function FundsResultScreen({ navigation, route }) {
     );
     actions = (
       <>
-        <Button variant="buy" title={texts.backToPortfolio} onPress={toPortfolio} />
+        <Button title={texts.backToPortfolio} onPress={toPortfolio} />
         <Button variant="secondary" title={texts.backToFunds} onPress={backToFunds} />
       </>
     );
@@ -133,7 +137,7 @@ export default function FundsResultScreen({ navigation, route }) {
     );
     actions = (
       <>
-        <Button variant="buy" title={texts.editAmount} onPress={backToFunds} />
+        <Button title={texts.editAmount} onPress={backToFunds} />
         <Button variant="secondary" title={texts.backToPortfolio} onPress={toPortfolio} />
       </>
     );
@@ -205,7 +209,7 @@ export default function FundsResultScreen({ navigation, route }) {
       </View>
       {state.error?.requestId ? (
         <View style={styles.reference}>
-          <AppText variant="caption" color={colors.textSubtle}>
+          <AppText variant="caption" color={colors.ink3}>
             {texts.requestId(state.error.requestId)}
           </AppText>
         </View>
@@ -218,11 +222,11 @@ const styles = StyleSheet.create({
   details: {
     paddingTop: space.s8,
     paddingBottom: space.s16,
-    paddingHorizontal: space.s20,
+    paddingHorizontal: cardMargin,
     gap: space.s20,
   },
   reference: {
     paddingBottom: space.s24,
-    paddingHorizontal: space.s20,
+    paddingHorizontal: cardMargin,
   },
 });

@@ -1,5 +1,7 @@
+import { texts } from '../i18n/texts';
+
 /**
- * Jam WIB (UTC+7) dari waktu UTC server, mis. "09.30 WIB".
+ * Jam WIB (UTC+7) dari waktu UTC server, mis. "09.30 WIB" (Inggris: "09:30 WIB", sama dengan web).
  * Dihitung manual karena dukungan Intl di Hermes belum diverifikasi (MB-D05).
  *
  * @param {string} isoUtc Waktu ISO 8601 dari server.
@@ -10,7 +12,7 @@ export function formatTimeWib(isoUtc) {
   if (Number.isNaN(millis)) return '';
   const wib = new Date(millis + 7 * 60 * 60 * 1000);
   const pad = (value) => String(value).padStart(2, '0');
-  return `${pad(wib.getUTCHours())}.${pad(wib.getUTCMinutes())} WIB`;
+  return `${pad(wib.getUTCHours())}${texts.timeMark}${pad(wib.getUTCMinutes())} WIB`;
 }
 
 /**
@@ -26,23 +28,6 @@ export function formatCountdown(millis) {
   return `${minutes}:${String(seconds).padStart(2, '0')}`;
 }
 
-const MONTHS_LONG = [
-  'Januari',
-  'Februari',
-  'Maret',
-  'April',
-  'Mei',
-  'Juni',
-  'Juli',
-  'Agustus',
-  'September',
-  'Oktober',
-  'November',
-  'Desember',
-];
-
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-
 /**
  * Tanggal dan jam WIB, mis. "16 Des 2026, 15.54 WIB" (guide §11.2, format jam mengikuti file v2).
  *
@@ -53,8 +38,7 @@ export function formatDateTimeWib(isoUtc) {
   const millis = Date.parse(isoUtc);
   if (Number.isNaN(millis)) return '';
   const wib = new Date(millis + 7 * 60 * 60 * 1000);
-  const pad = (value) => String(value).padStart(2, '0');
-  return `${wib.getUTCDate()} ${MONTHS[wib.getUTCMonth()]} ${wib.getUTCFullYear()}, ${pad(wib.getUTCHours())}.${pad(wib.getUTCMinutes())} WIB`;
+  return `${wib.getUTCDate()} ${texts.months[wib.getUTCMonth()]} ${wib.getUTCFullYear()}, ${formatTimeWib(isoUtc)}`;
 }
 
 /**
@@ -66,7 +50,7 @@ export function formatDateTimeWib(isoUtc) {
 export function formatShortDate(isoDate) {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate ?? '');
   if (!match) return '';
-  return `${Number(match[3])} ${MONTHS[Number(match[2]) - 1]}`;
+  return `${Number(match[3])} ${texts.months[Number(match[2]) - 1]}`;
 }
 
 /** Tanggal Jakarta (YYYY-MM-DD) dari waktu UTC. Kosong bila tidak terbaca. */
@@ -139,5 +123,5 @@ export function formatDayHeading(dayKey, todayLabel, now = Date.now()) {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dayKey ?? '');
   if (!match) return '';
   if (dayKey === jakartaDay(new Date(now).toISOString())) return todayLabel;
-  return `${Number(match[3])} ${MONTHS_LONG[Number(match[2]) - 1]} ${match[1]}`;
+  return `${Number(match[3])} ${texts.monthsLong[Number(match[2]) - 1]} ${match[1]}`;
 }

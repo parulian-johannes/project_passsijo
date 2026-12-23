@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
-import { colors, radius, space } from '../../theme';
-import { texts } from '../../utils/texts';
+import { texts } from '../../i18n/texts';
+import { radius, space, useTheme } from '../../theme';
 import AppText from '../atoms/AppText';
 
 /**
@@ -13,13 +13,14 @@ import AppText from '../atoms/AppText';
  * @returns {JSX.Element}
  */
 export default function FillProgress({ progress, note }) {
+  const { colors, styles } = useTheme(makeStyles);
   return (
     <View style={styles.box}>
       <View style={styles.row}>
         <View style={styles.flex}>
           <AppText variant="bodyStrong">{texts.fillProgress(progress.filledLots, progress.totalLots)}</AppText>
         </View>
-        <AppText variant="small" color={colors.textSubtle}>
+        <AppText variant="small" color={colors.ink3}>
           {texts.fillPercent(progress.percent)}
         </AppText>
       </View>
@@ -33,7 +34,7 @@ export default function FillProgress({ progress, note }) {
         <View style={[styles.fill, { width: `${progress.percent}%` }]} />
       </View>
       {note ? (
-        <AppText variant="small" color={colors.textMuted}>
+        <AppText variant="small" color={colors.ink2}>
           {note}
         </AppText>
       ) : null}
@@ -41,7 +42,7 @@ export default function FillProgress({ progress, note }) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   /** Tanpa padding: diletakkan di dalam kartu ringkasan Detail order. */
   box: {
     gap: space.s8,
@@ -62,6 +63,6 @@ const styles = StyleSheet.create({
   },
   fill: {
     height: '100%',
-    backgroundColor: colors.tealDark,
+    backgroundColor: colors.primary,
   },
 });

@@ -1,5 +1,5 @@
 import { StyleSheet, View } from 'react-native';
-import { colors, radius, space } from '../../theme';
+import { cardMargin, radius, space, useTheme } from '../../theme';
 import AppText from '../atoms/AppText';
 
 /**
@@ -14,13 +14,16 @@ import AppText from '../atoms/AppText';
  * @returns {JSX.Element}
  */
 export function ListBoxTop({ title = null, meta = null }) {
+  const { colors, styles } = useTheme(makeStyles);
   return (
     <View style={[styles.box, styles.top]}>
       {title ? (
         <View style={styles.head} accessibilityRole="header">
-          <AppText variant="label">{title}</AppText>
+          <View style={styles.title}>
+            <AppText variant="section">{title}</AppText>
+          </View>
           {meta ? (
-            <AppText variant="caption" color={colors.textSubtle}>
+            <AppText variant="caption" color={colors.ink3}>
               {meta}
             </AppText>
           ) : null}
@@ -30,56 +33,79 @@ export function ListBoxTop({ title = null, meta = null }) {
   );
 }
 
-/** @param {{ children: import('react').ReactNode }} props */
-export function ListBoxRow({ children }) {
-  return <View style={styles.box}>{children}</View>;
+/**
+ * @param {{ first?: boolean, last?: boolean, children: import('react').ReactNode }} props `first` dan `last`: baris itu
+ *   sendiri yang membentuk sudut wadah (tanpa ListBoxTop/ListBoxBottom), untuk baris yang berlatar warna.
+ */
+export function ListBoxRow({ first = false, last = false, children }) {
+  const { styles } = useTheme(makeStyles);
+  return <View style={[styles.box, first && styles.first, last && styles.last]}>{children}</View>;
 }
 
-/** Garis antarbaris, menjorok 20 dari kiri. */
-export function ListBoxLine() {
+/**
+ * Garis antarbaris, menjorok 20 dari kiri dan kanan.
+ *
+ * @param {{ full?: boolean }} props `full`: selebar wadah, untuk baris yang berlatar warna.
+ */
+export function ListBoxLine({ full = false }) {
+  const { styles } = useTheme(makeStyles);
   return (
     <View style={styles.box}>
-      <View style={styles.line} />
+      <View style={[styles.line, full && styles.lineFull]} />
     </View>
   );
 }
 
 export function ListBoxBottom() {
+  const { styles } = useTheme(makeStyles);
   return <View style={[styles.box, styles.bottom]} />;
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   box: {
-    marginHorizontal: space.s20,
-    borderLeftWidth: 1,
-    borderRightWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
+    marginHorizontal: cardMargin,
+    backgroundColor: colors.panel,
   },
   top: {
-    minHeight: space.s4,
-    borderTopWidth: 1,
-    borderTopLeftRadius: radius.r16,
-    borderTopRightRadius: radius.r16,
+    minHeight: space.s16,
+    borderTopLeftRadius: radius.card,
+    borderTopRightRadius: radius.card,
   },
   head: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingTop: space.s12,
+    gap: space.s12,
+    paddingTop: space.s20,
     paddingBottom: space.s4,
     paddingHorizontal: space.s20,
   },
+  title: {
+    flexShrink: 1,
+  },
   line: {
     height: 1,
-    marginLeft: space.s20,
+    marginHorizontal: space.s20,
     backgroundColor: colors.line,
   },
+  lineFull: {
+    marginHorizontal: 0,
+  },
+  first: {
+    borderTopLeftRadius: radius.card,
+    borderTopRightRadius: radius.card,
+    overflow: 'hidden',
+  },
+  last: {
+    borderBottomLeftRadius: radius.card,
+    borderBottomRightRadius: radius.card,
+    marginBottom: space.s12,
+    overflow: 'hidden',
+  },
   bottom: {
-    height: space.s4,
-    borderBottomWidth: 1,
-    borderBottomLeftRadius: radius.r16,
-    borderBottomRightRadius: radius.r16,
-    marginBottom: space.s8,
+    height: space.s16,
+    borderBottomLeftRadius: radius.card,
+    borderBottomRightRadius: radius.card,
+    marginBottom: space.s12,
   },
 });

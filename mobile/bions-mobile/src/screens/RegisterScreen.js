@@ -5,12 +5,13 @@ import Button from '../components/atoms/Button';
 import Input from '../components/atoms/Input';
 import Notice from '../components/molecules/Notice';
 import Screen from '../components/molecules/Screen';
+import { isFirebaseBackend } from '../firebase/config';
+import { texts } from '../i18n/texts';
 import { register } from '../services/onboardingService';
 import { useAuthStore } from '../store/useAuthStore';
-import { colors } from '../theme';
+import { useTheme } from '../theme';
 import { errorMessage } from '../utils/errors';
 import { checkRegister } from '../utils/onboarding';
-import { texts } from '../utils/texts';
 
 /**
  * Daftar akun baru (Tahap 20, sebelum frame A3). Setelah server membuat pengguna, app langsung masuk dengan
@@ -19,6 +20,7 @@ import { texts } from '../utils/texts';
  * @returns {JSX.Element}
  */
 export default function RegisterScreen({ navigation }) {
+  const { colors } = useTheme();
   const login = useAuthStore((s) => s.login);
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
@@ -63,8 +65,8 @@ export default function RegisterScreen({ navigation }) {
   }
 
   return (
-    <Screen title={texts.registerTitle} onBack={() => navigation.goBack()}>
-      <AppText color={colors.textMuted}>{texts.registerIntro}</AppText>
+    <Screen title={texts.registerTitle} onBack={() => navigation.goBack()} card>
+      <AppText color={colors.ink2}>{texts.registerIntro}</AppText>
       {failure ? <Notice kind="error" title={texts.registerFailed} body={errorMessage(failure)} /> : null}
       <Input
         label={texts.username}
@@ -95,8 +97,8 @@ export default function RegisterScreen({ navigation }) {
         onSubmitEditing={submit}
         error={issues.password}
       />
-      <AppText variant="caption" color={colors.textSubtle}>
-        {texts.registerNote}
+      <AppText variant="caption" color={colors.ink3}>
+        {(isFirebaseBackend ? texts.firebase : texts).registerNote}
       </AppText>
       <Button
         title={texts.registerButton}

@@ -1,16 +1,16 @@
 import { StyleSheet, View } from 'react-native';
-import { colors, radius, space } from '../../theme';
+import { radius, space, useTheme } from '../../theme';
 import AppText from '../atoms/AppText';
 import Button from '../atoms/Button';
 import Icon from '../atoms/Icon';
 
-const KINDS = {
-  info: { bg: colors.tealTint, fg: colors.tealDark, icon: 'info', titleColor: colors.text },
-  warning: { bg: colors.amberTint, fg: colors.amber, icon: 'warning', titleColor: colors.amber },
-  error: { bg: colors.lossTint, fg: colors.loss, icon: 'warning-circle', titleColor: colors.text },
-  stale: { bg: colors.amberTint, fg: colors.amber, icon: 'clock-counter-clockwise', titleColor: colors.text },
-  offline: { bg: colors.sunken, fg: colors.textMuted, icon: 'wifi-slash', titleColor: colors.text },
-};
+const makeKinds = (colors) => ({
+  info: { bg: colors.primarySoft, fg: colors.primaryInk, icon: 'info', titleColor: colors.ink },
+  warning: { bg: colors.warningSoft, fg: colors.warning, icon: 'warning', titleColor: colors.warning },
+  error: { bg: colors.lossSoft, fg: colors.loss, icon: 'warning-circle', titleColor: colors.ink },
+  stale: { bg: colors.warningSoft, fg: colors.warning, icon: 'clock-counter-clockwise', titleColor: colors.ink },
+  offline: { bg: colors.disabled, fg: colors.ink2, icon: 'wifi-slash', titleColor: colors.ink },
+});
 
 /**
  * Pemberitahuan (komponen "Jenis=Info/Peringatan/Galat/Basi/Offline" di file v2):
@@ -24,7 +24,9 @@ const KINDS = {
  * @returns {JSX.Element}
  */
 export default function Notice({ kind, title, body, action }) {
-  const style = KINDS[kind] ?? KINDS.info;
+  const { colors } = useTheme();
+  const kinds = makeKinds(colors);
+  const style = kinds[kind] ?? kinds.info;
   return (
     <View style={[styles.box, { backgroundColor: style.bg }]} accessibilityRole="alert">
       <Icon name={style.icon} size={20} color={style.fg} />
@@ -33,7 +35,7 @@ export default function Notice({ kind, title, body, action }) {
           {title}
         </AppText>
         {body ? (
-          <AppText variant="small" color={colors.textMuted}>
+          <AppText variant="small" color={colors.ink2}>
             {body}
           </AppText>
         ) : null}

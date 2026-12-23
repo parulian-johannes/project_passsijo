@@ -1,5 +1,5 @@
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
-import { colors, radius, space } from '../../theme';
+import { radius, space, useTheme } from '../../theme';
 import AppText from '../atoms/AppText';
 
 /**
@@ -14,6 +14,7 @@ import AppText from '../atoms/AppText';
  * @returns {JSX.Element}
  */
 export default function PeriodSelector({ options, value, onChange, accessibilityLabel }) {
+  const { colors, styles } = useTheme(makeStyles);
   return (
     <View style={styles.frame} accessibilityRole="tablist" accessibilityLabel={accessibilityLabel}>
       {options.map((option) => {
@@ -27,7 +28,7 @@ export default function PeriodSelector({ options, value, onChange, accessibility
             accessibilityState={{ selected: isActive }}
             style={[styles.segment, isActive && styles.active]}
           >
-            <AppText variant={isActive ? 'label' : 'small'} color={isActive ? colors.text : colors.textSubtle}>
+            <AppText variant={isActive ? 'label' : 'small'} color={isActive ? colors.ink : colors.ink3}>
               {option.label}
             </AppText>
           </Pressable>
@@ -37,13 +38,15 @@ export default function PeriodSelector({ options, value, onChange, accessibility
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   frame: {
     flexDirection: 'row',
     gap: space.s4,
     padding: space.s4,
     borderRadius: radius.r12,
-    backgroundColor: colors.canvas,
+    borderWidth: 1,
+    borderColor: colors.line,
+    backgroundColor: colors.bg,
   },
   segment: {
     flex: 1,
@@ -53,9 +56,9 @@ const styles = StyleSheet.create({
     borderRadius: radius.r8,
   },
   active: {
-    backgroundColor: colors.surface,
+    backgroundColor: colors.panel,
     ...Platform.select({
-      ios: { shadowColor: colors.text, shadowOpacity: 0.1, shadowRadius: 3, shadowOffset: { width: 0, height: 1 } },
+      ios: { shadowColor: colors.scrim, shadowOpacity: 0.1, shadowRadius: 3, shadowOffset: { width: 0, height: 1 } },
       android: { elevation: 1 },
     }),
   },

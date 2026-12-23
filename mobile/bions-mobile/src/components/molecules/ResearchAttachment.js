@@ -1,7 +1,7 @@
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
-import { colors, minTouchSize, space } from '../../theme';
+import { texts } from '../../i18n/texts';
+import { minTouchSize, space, useTheme } from '../../theme';
 import { formatFileSize } from '../../utils/research';
-import { texts } from '../../utils/texts';
 import AppText from '../atoms/AppText';
 import Icon from '../atoms/Icon';
 
@@ -17,6 +17,7 @@ import Icon from '../atoms/Icon';
  * @returns {JSX.Element}
  */
 export default function ResearchAttachment({ versionNo, file, isBusy, onOpen }) {
+  const { colors } = useTheme();
   const isReady = Boolean(file?.available);
   const status = isReady ? texts.researchFileReady(formatFileSize(file.sizeBytes)) : texts.researchFileNotReady;
   return (
@@ -29,20 +30,20 @@ export default function ResearchAttachment({ versionNo, file, isBusy, onOpen }) 
       accessibilityState={{ disabled: !isReady || isBusy, busy: isBusy }}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
-      <Icon name="file-pdf" size={24} color={isReady ? colors.text : colors.textSubtle} />
+      <Icon name="file-pdf" size={24} color={isReady ? colors.ink : colors.ink3} />
       <View style={styles.text}>
-        <AppText variant="bodyStrong" color={isReady ? colors.text : colors.textSubtle}>
+        <AppText variant="bodyStrong" color={isReady ? colors.ink : colors.ink3}>
           {texts.researchPdfName(versionNo)}
         </AppText>
-        <AppText variant="caption" color={colors.textSubtle}>
+        <AppText variant="caption" color={colors.ink3}>
           {isBusy ? texts.researchDownloading : status}
         </AppText>
       </View>
       <View style={styles.button}>
         {isBusy ? (
-          <ActivityIndicator color={colors.tealDark} />
+          <ActivityIndicator color={colors.primaryInk} />
         ) : (
-          <Icon name="download-simple" size={24} color={isReady ? colors.tealDark : colors.textSubtle} />
+          <Icon name="download-simple" size={24} color={isReady ? colors.primaryInk : colors.ink3} />
         )}
       </View>
     </Pressable>

@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { AppState, Platform } from 'react-native';
-import { usePrivacyStore } from '../store/usePrivacyStore';
+import { useUiStore } from '../store/useUiStore';
 
 /**
  * Guard privasi (panduan v1.3 §4.3), dipasang sekali di atas semua layar: saldo ditutup begitu app tidak aktif
@@ -8,7 +8,7 @@ import { usePrivacyStore } from '../store/usePrivacyStore';
  * tombol mata. Di Android, `blur` juga datang saat panel notifikasi atau dialog dibuka; saldo ikut ditutup.
  */
 export function usePrivacyGuard() {
-  const hide = usePrivacyStore((s) => s.hide);
+  const hide = useUiStore((s) => s.hideBalance);
 
   useEffect(() => {
     const change = AppState.addEventListener('change', (next) => {

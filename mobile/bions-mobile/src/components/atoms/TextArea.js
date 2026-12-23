@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
-import { colors, fontFamily, radius, space, typeScale } from '../../theme';
+import { radius, space, textStyle, useTheme } from '../../theme';
 import AppText from './AppText';
 
 /**
@@ -30,11 +30,12 @@ export default function TextArea({
   showLabel = false,
   autoFocus = false,
 }) {
+  const { colors, styles, textScale } = useTheme(makeStyles);
   const [isFocused, setFocused] = useState(false);
   return (
     <View style={styles.wrapper}>
       {showLabel ? (
-        <AppText variant="small" color={colors.textMuted}>
+        <AppText variant="small" color={colors.ink2}>
           {label}
         </AppText>
       ) : null}
@@ -42,7 +43,7 @@ export default function TextArea({
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        placeholderTextColor={colors.textSubtle}
+        placeholderTextColor={colors.ink3}
         multiline
         textAlignVertical="top"
         editable={editable}
@@ -51,6 +52,7 @@ export default function TextArea({
         onBlur={() => setFocused(false)}
         accessibilityLabel={label}
         style={[
+          textStyle('body', textScale),
           styles.input,
           { minHeight },
           isFocused && styles.focused,
@@ -69,7 +71,7 @@ export default function TextArea({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   wrapper: {
     gap: space.s8,
   },
@@ -77,22 +79,19 @@ const styles = StyleSheet.create({
     paddingVertical: space.s12,
     paddingHorizontal: space.s16,
     borderWidth: 1,
-    borderColor: colors.lineStrong,
+    borderColor: colors.ink3,
     borderRadius: radius.r12,
-    backgroundColor: colors.surface,
-    color: colors.text,
-    fontFamily,
-    fontSize: typeScale.body.fontSize,
-    lineHeight: typeScale.body.lineHeight,
+    backgroundColor: colors.panel,
+    color: colors.ink,
   },
   focused: {
     borderWidth: 2,
-    borderColor: colors.tealLine,
+    borderColor: colors.primary,
   },
   error: {
     borderColor: colors.loss,
   },
   disabled: {
-    backgroundColor: colors.canvas,
+    backgroundColor: colors.bg,
   },
 });

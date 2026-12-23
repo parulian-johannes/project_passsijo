@@ -6,19 +6,20 @@ import Icon from '../components/atoms/Icon';
 import Skeleton from '../components/atoms/Skeleton';
 import StatusPill from '../components/atoms/StatusPill';
 import AppHeader from '../components/molecules/AppHeader';
-import Divider from '../components/molecules/Divider';
+import { ListBoxBottom, ListBoxLine, ListBoxRow, ListBoxTop } from '../components/molecules/ListBox';
 import InlineError from '../components/molecules/InlineError';
 import Screen from '../components/molecules/Screen';
 import StaleNotice from '../components/molecules/StaleNotice';
 import Toast from '../components/molecules/Toast';
 import { useDevices } from '../hooks/useAccountData';
 import { useFocusReload } from '../hooks/useFocusReload';
+import { isFirebaseBackend } from '../firebase/config';
+import { texts } from '../i18n/texts';
 import { revokeDevice } from '../services/meService';
 import { useAuthStore } from '../store/useAuthStore';
-import { colors, space } from '../theme';
+import { space, useTheme } from '../theme';
 import { formatDateTimeWib } from '../utils/datetime';
 import { errorMessage } from '../utils/errors';
-import { texts } from '../utils/texts';
 
 /**
  * Perangkat tepercaya (frame A9 "Keamanan"; tautan notifikasi /settings/devices). Hapus perangkat yang bukan
@@ -28,12 +29,15 @@ import { texts } from '../utils/texts';
  * @returns {JSX.Element}
  */
 export default function DevicesScreen({ navigation }) {
+  const { colors, layoutScale } = useTheme();
   const focusTick = useFocusReload();
   const [tick, setTick] = useState(0);
   const devices = useDevices(focusTick + tick);
   const logout = useAuthStore((s) => s.logout);
   const [busyId, setBusyId] = useState(null);
   const [toast, setToast] = useState(null);
+
+  const wording = isFirebaseBackend ? texts.firebase : texts;
 
   async function revoke(device) {
     setBusyId(device.deviceId);
@@ -55,7 +59,7 @@ export default function DevicesScreen({ navigation }) {
   const confirm = (device) =>
     Alert.alert(
       texts.deviceRemoveTitle,
-      device.current ? texts.deviceRemoveCurrentBody : texts.deviceRemoveBody(device.label ?? texts.deviceUnnamed),
+      device.current ? wording.deviceRemoveCurrentBody : wording.deviceRemoveBody(device.label ?? texts.deviceUnnamed),
       [
         { text: texts.cancel, style: 'cancel' },
         { text: texts.deviceRemove, style: 'destructive', onPress: () => revoke(device) },
@@ -75,40 +79,46 @@ export default function DevicesScreen({ navigation }) {
       <FlatList
         data={devices.data ?? []}
         keyExtractor={(item) => String(item.deviceId)}
-        ItemSeparatorComponent={Divider}
+        ItemSeparatorComponent={ListBoxLine}
         ListHeaderComponent={
-          <View style={styles.top}>
-            {toast ? <Toast message={toast} onHide={() => setToast(null)} /> : null}
-            {devices.data && devices.error ? (
-              <StaleNotice updatedAt={devices.updatedAt} error={devices.error} onRetry={devices.refetch} />
-            ) : null}
-            <AppText variant="small" color={colors.textMuted}>
-              {texts.devicesIntro}
-            </AppText>
+          <View>
+            <View style={styles.top}>
+              {toast ? <Toast message={toast} onHide={() => setToast(null)} /> : null}
+              {devices.data && devices.error ? (
+                <StaleNotice updatedAt={devices.updatedAt} error={devices.error} onRetry={devices.refetch} />
+              ) : null}
+              <AppText variant="small" color={colors.ink2}>
+                {wording.devicesIntro}
+              </AppText>
+            </View>
+            {devices.data?.length ? <ListBoxTop /> : null}
           </View>
         }
         ListEmptyComponent={empty ? <View style={styles.padded}>{empty}</View> : null}
+        ListFooterComponent={devices.data?.length ? <ListBoxBottom /> : null}
         renderItem={({ item }) => (
-          <View style={styles.row}>
-            <Icon name="device-mobile" size={24} color={colors.tealDark} />
-            <View style={styles.text}>
-              <AppText variant="bodyStrong">{item.label ?? texts.deviceUnnamed}</AppText>
-              <AppText variant="small" color={colors.textSubtle}>
-                {item.lastSeenAt ? texts.deviceLastSeen(formatDateTimeWib(item.lastSeenAt)) : texts.deviceNeverSeen}
-              </AppText>
-              {item.current ? <StatusPill label={texts.deviceCurrent} tone="process" icon="check-circle" /> : null}
-              {item.status === 'PENDING' ? (
-                <StatusPill label={texts.devicePending} tone="waiting" icon="clock" />
-              ) : null}
+          <ListBoxRow>
+            <View style={[styles.row, layoutScale > 1.1 && styles.rowLarge]}>
+              <Icon name="device-mobile" size={24} color={colors.primaryInk} />
+              <View style={layoutScale > 1.1 ? styles.textLarge : styles.text}>
+                <AppText variant="bodyStrong">{item.label ?? texts.deviceUnnamed}</AppText>
+                <AppText variant="small" color={colors.ink3}>
+                  {item.lastSeenAt ? texts.deviceLastSeen(formatDateTimeWib(item.lastSeenAt)) : texts.deviceNeverSeen}
+                </AppText>
+                {item.current ? <StatusPill label={texts.deviceCurrent} tone="process" icon="check-circle" /> : null}
+                {item.status === 'PENDING' ? (
+                  <StatusPill label={texts.devicePending} tone="waiting" icon="clock" />
+                ) : null}
+              </View>
+              <Button
+                variant="danger"
+                title={texts.deviceRemove}
+                onPress={() => confirm(item)}
+                loading={busyId === item.deviceId}
+                disabled={busyId !== null}
+              />
             </View>
-            <Button
-              variant="danger"
-              title={texts.deviceRemove}
-              onPress={() => confirm(item)}
-              loading={busyId === item.deviceId}
-              disabled={busyId !== null}
-            />
-          </View>
+          </ListBoxRow>
         )}
       />
     </Screen>
@@ -132,6 +142,17 @@ const styles = StyleSheet.create({
   },
   text: {
     flex: 1,
+    gap: space.s4,
+  },
+  /** Teks besar: tombol Hapus turun ke bawah keterangan supaya nama perangkat tidak terpotong. */
+  rowLarge: {
+    flexWrap: 'wrap',
+    justifyContent: 'flex-end',
+  },
+  textLarge: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: '75%',
     gap: space.s4,
   },
 });

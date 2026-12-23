@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
-import { colors, radius, space } from '../../theme';
-import { texts } from '../../utils/texts';
+import { texts } from '../../i18n/texts';
+import { radius, space, useTheme } from '../../theme';
 import AppText from '../atoms/AppText';
 import Badge from '../atoms/Badge';
 import OrderStatusBadge from '../atoms/OrderStatusBadge';
@@ -20,19 +20,20 @@ import FillProgress from './FillProgress';
  * @returns {JSX.Element}
  */
 export default function OrderDetailHero({ side, symbol, status, meta, progress, note = null }) {
+  const { colors, styles } = useTheme(makeStyles);
   const isSell = side === 'SELL';
   return (
     <View style={styles.card}>
       <View style={styles.titleRow}>
-        <Badge label={isSell ? texts.sideSell : texts.sideBuy} tone={isSell ? 'sell' : 'buy'} />
-        <View style={styles.symbol} accessibilityRole="header">
-          <AppText variant="title" numberOfLines={1}>
-            {symbol}
-          </AppText>
+        <View style={styles.symbol}>
+          <Badge label={isSell ? texts.sideSell : texts.sideBuy} tone={isSell ? 'sell' : 'buy'} />
+          <View accessibilityRole="header">
+            <AppText variant="title">{symbol}</AppText>
+          </View>
         </View>
         <OrderStatusBadge status={status} />
       </View>
-      <AppText variant="small" color={colors.textSubtle}>
+      <AppText variant="small" color={colors.ink3}>
         {meta}
       </AppText>
       <View style={styles.rule} />
@@ -41,20 +42,26 @@ export default function OrderDetailHero({ side, symbol, status, meta, progress, 
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   card: {
     gap: space.s8,
-    padding: space.s16,
-    borderRadius: radius.r16,
-    backgroundColor: colors.canvas,
+    padding: space.s20,
+    borderRadius: radius.card,
+    backgroundColor: colors.panel,
   },
+  /** Label status turun ke baris berikutnya bila tidak muat; kode saham tidak dipotong. */
   titleRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    columnGap: space.s12,
+    rowGap: space.s8,
+  },
+  symbol: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.s12,
-  },
-  symbol: {
-    flex: 1,
   },
   rule: {
     height: 1,

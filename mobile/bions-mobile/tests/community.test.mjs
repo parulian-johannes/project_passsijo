@@ -5,6 +5,7 @@ process.env.EXPO_PUBLIC_API_BASE_URL = 'http://api.test';
 const { useAuthStore } = await import('../src/store/useAuthStore.js');
 const { useCommunityStore } = await import('../src/store/useCommunityStore.js');
 const community = await import('../src/services/communityService.js');
+const { loadPostPicture } = await import('../src/services/postPicture.js');
 const u = await import('../src/utils/community.js');
 const { isUncertainSend, errorMessage } = await import('../src/utils/errors.js');
 const { store } = await import('./support/stub-secure-store.mjs');
@@ -187,4 +188,78 @@ test('uncertain send: timeout, network and 5xx (not 503) may have been saved', (
   assert.equal(isUncertainSend({ status: 429, code: 'TOO_MANY_POSTS' }), false);
   assert.match(errorMessage({ code: 'TOO_MANY_POSTS' }, { includeReference: false }), /10 postingan/);
   assert.match(errorMessage({ code: 'PROFILE_REQUIRED' }, { includeReference: false }), /profil komunitas/);
+});
+
+const fullPost = {
+  postId: 7,
+  author: { handle: 'dina', displayName: 'Dina', badge: 'APPROVED_ANALYST' },
+  content: { title: 'Bank', body: 'Isi', thesis: 'Tumbuh', riskStatement: null, conflictDisclosure: 'Tidak ada' },
+  sponsorship: { sponsored: true, sponsorName: 'PT Contoh' },
+};
+
+test('a sponsored post always says so, with the name when there is one', () => {
+  assert.equal(u.sponsorLabel(fullPost), 'Disponsori oleh PT Contoh');
+  assert.equal(u.sponsorLabel({ sponsorship: { sponsored: true, sponsorName: null } }), 'Bersponsor');
+  assert.equal(u.sponsorLabel({ sponsorship: { sponsored: false, sponsorName: null } }), null);
+  assert.equal(u.sponsorLabel({}), null);
+});
+
+test('post sections: only the filled ones, in the order of the web; badges only for official writers', () => {
+  assert.deepEqual(u.postSections(fullPost).map((s) => [s.label, s.text]), [
+    ['Tesis', 'Tumbuh'],
+    ['Kepentingan penulis', 'Tidak ada'],
+  ]);
+  assert.equal(u.authorBadge(fullPost), 'Analis disetujui');
+  assert.equal(u.authorBadge({ author: { badge: 'NONE' } }), null);
+});
+
+test('the spoken card: who wrote it with the sponsor, then title, text and sections as one button', () => {
+  assert.equal(
+    u.authorSpokenLabel(fullPost, 'Dina', 'Baru saja'),
+    'Dina, Analis disetujui, Baru saja, Disponsori oleh PT Contoh',
+  );
+  assert.equal(u.postSpokenLabel(fullPost), 'Bank. Isi. Tesis: Tumbuh. Kepentingan penulis: Tidak ada.');
+});
+
+test('post files: one picture, the rest counted, deleted ones gone; states only the writer sees', () => {
+  const picture = { attachmentId: 1, type: 'image/png' };
+  const pdf = { attachmentId: 2, type: 'application/pdf' };
+  assert.deepEqual(u.postFiles({ attachments: [pdf, picture] }), { picture, otherFiles: 1 });
+  assert.deepEqual(u.postFiles({ attachments: [{ ...picture, status: 'DELETED' }] }), { picture: null, otherFiles: 0 });
+  assert.deepEqual(u.postFiles({}), { picture: null, otherFiles: 0 });
+  assert.equal(u.pictureState(picture), 'ready');
+  assert.equal(u.pictureState({ status: 'CLEAN' }), 'ready');
+  assert.equal(u.pictureState({ status: 'PENDING' }), 'scanning');
+  assert.equal(u.pictureState({ status: 'BLOCKED' }), 'refused');
+});
+
+test('replies: pages of 10; "last" and a page that is gone both end on the last page', async () => {
+  const total = 23;
+  fakeFetch((path) => {
+    const page = Number(new URL(path, 'http://x').searchParams.get('page'));
+    return json(200, { data: page <= 3 ? [{ postId: page }] : [], page, pageSize: 10, total });
+  });
+  assert.equal((await community.getRepliesPage(5, 2)).page, 2);
+  assert.deepEqual(calls.map((c) => c.path), ['/posts/5/replies?page=2&pageSize=10']);
+  assert.equal((await community.getRepliesPage(5, 'last')).page, 3);
+  assert.equal((await community.getRepliesPage(5, 9)).page, 3);
+  fakeFetch(() => json(200, { data: [], page: 1, pageSize: 10, total: 0 }));
+  calls = [];
+  assert.equal((await community.getRepliesPage(5, 'last')).total, 0);
+  assert.equal(calls.length, 1);
+});
+
+test('post picture: downloaded once with the token, again only when the file is cut short', async () => {
+  const bytes = new Uint8Array([1, 2, 3]);
+  fakeFetch(() => new Response(bytes, { status: 200, headers: { 'Content-Type': 'image/png' } }));
+  const picture = { attachmentId: 31, type: 'image/png', sizeBytes: 3 };
+  const uri = await loadPostPicture(7, picture);
+  assert.match(uri, /postingan-7-31\.png$/);
+  assert.equal(await loadPostPicture(7, picture), uri);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].path, '/posts/7/attachments/31');
+  assert.equal(calls[0].headers.Authorization, 'Bearer tok');
+  assert.match(calls[0].headers.Accept, /^image\/png/);
+  await loadPostPicture(7, { ...picture, sizeBytes: 4 });
+  assert.equal(calls.length, 2);
 });

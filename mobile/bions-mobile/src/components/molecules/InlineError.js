@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
-import { colors, radius, space } from '../../theme';
+import { texts } from '../../i18n/texts';
+import { radius, space, useTheme } from '../../theme';
 import { errorMessage } from '../../utils/errors';
-import { texts } from '../../utils/texts';
 import AppText from '../atoms/AppText';
 import Button from '../atoms/Button';
 import Icon from '../atoms/Icon';
@@ -18,6 +18,7 @@ import Icon from '../atoms/Icon';
  * @returns {JSX.Element}
  */
 export default function InlineError({ title, error, onRetry, body }) {
+  const { colors, styles } = useTheme(makeStyles);
   return (
     <View style={styles.box} accessibilityRole="alert">
       <View style={styles.titleRow}>
@@ -26,11 +27,11 @@ export default function InlineError({ title, error, onRetry, body }) {
           <AppText variant="headerTitle">{title}</AppText>
         </View>
       </View>
-      <AppText variant="small" color={colors.textMuted}>
+      <AppText variant="small" color={colors.ink2}>
         {body ?? errorMessage(error, { includeReference: false })}
       </AppText>
       {error?.requestId ? (
-        <AppText variant="caption" color={colors.textSubtle}>
+        <AppText variant="caption" color={colors.ink3}>
           {texts.requestId(error.requestId)}
         </AppText>
       ) : null}
@@ -39,11 +40,11 @@ export default function InlineError({ title, error, onRetry, body }) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   box: {
-    backgroundColor: colors.lossTint,
-    borderRadius: radius.r20,
-    padding: space.s16,
+    backgroundColor: colors.lossSoft,
+    borderRadius: radius.card,
+    padding: space.s20,
     gap: space.s12,
   },
   titleRow: {

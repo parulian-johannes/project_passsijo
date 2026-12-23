@@ -1,4 +1,5 @@
 import { formatDateWib, formatTimeWib } from './datetime';
+import { parseId } from './ids';
 
 /**
  * Ikon per kategori notifikasi (frame H2: receipt untuk order, chat-circle untuk komunitas,
@@ -28,7 +29,6 @@ export function notificationIcon(notification) {
   return TYPE_ICON[notification?.type] ?? CATEGORY_ICON[notification?.category] ?? 'bell';
 }
 
-const ID = /^[1-9][0-9]{0,14}$/;
 const SHAPE = /^(\/[a-z0-9-]+)+$/;
 
 /**
@@ -48,21 +48,21 @@ const SHAPE = /^(\/[a-z0-9-]+)+$/;
 export function notificationTarget(link) {
   if (typeof link !== 'string' || link.length > 200 || !SHAPE.test(link)) return null;
   const parts = link.split('/').slice(1);
-  if (parts.length === 2 && parts[0] === 'orders' && ID.test(parts[1])) {
-    return { route: 'orderDetail', orderId: Number(parts[1]) };
+  if (parts.length === 2 && parts[0] === 'orders' && parseId(parts[1])) {
+    return { route: 'orderDetail', orderId: parseId(parts[1]) };
   }
-  if (parts.length === 2 && parts[0] === 'research' && ID.test(parts[1])) {
-    return { route: 'researchDetail', documentId: Number(parts[1]) };
+  if (parts.length === 2 && parts[0] === 'research' && parseId(parts[1])) {
+    return { route: 'researchDetail', documentId: parseId(parts[1]) };
   }
-  if (parts.length === 2 && parts[0] === 'posts' && ID.test(parts[1])) {
-    return { route: 'postDetail', postId: Number(parts[1]) };
+  if (parts.length === 2 && parts[0] === 'posts' && parseId(parts[1])) {
+    return { route: 'postDetail', postId: parseId(parts[1]) };
   }
-  if (parts.length === 2 && parts[0] === 'documents' && ID.test(parts[1])) {
-    return { route: 'documents', documentId: Number(parts[1]) };
+  if (parts.length === 2 && parts[0] === 'documents' && parseId(parts[1])) {
+    return { route: 'documents', documentId: parseId(parts[1]) };
   }
-  if (parts.length === 2 && parts[0] === 'accounts' && ID.test(parts[1])) return { route: 'portfolio' };
-  if (parts.length === 3 && parts[0] === 'support' && parts[1] === 'cases' && ID.test(parts[2])) {
-    return { route: 'supportCase', caseId: Number(parts[2]) };
+  if (parts.length === 2 && parts[0] === 'accounts' && parseId(parts[1])) return { route: 'portfolio' };
+  if (parts.length === 3 && parts[0] === 'support' && parts[1] === 'cases' && parseId(parts[2])) {
+    return { route: 'supportCase', caseId: parseId(parts[2]) };
   }
   if (parts.length === 2 && parts[0] === 'settings' && parts[1] === 'devices') return { route: 'devices' };
   if (parts.length === 1) {

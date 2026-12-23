@@ -1,7 +1,7 @@
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
-import { colors, minTouchSize, space } from '../../theme';
+import { texts } from '../../i18n/texts';
+import { minTouchSize, space, useTheme } from '../../theme';
 import { documentStatus, documentSubtitle, documentTitle } from '../../utils/documents';
-import { texts } from '../../utils/texts';
 import AppText from '../atoms/AppText';
 import Icon from '../atoms/Icon';
 import StatusPill from '../atoms/StatusPill';
@@ -18,6 +18,7 @@ import StatusPill from '../atoms/StatusPill';
  * @returns {JSX.Element}
  */
 export default function DocumentRow({ document, runNumber, isBusy, onDownload }) {
+  const { colors } = useTheme();
   const status = documentStatus(document);
   const title = documentTitle(document);
   const subtitle = documentSubtitle(document, runNumber);
@@ -32,19 +33,19 @@ export default function DocumentRow({ document, runNumber, isBusy, onDownload })
       accessibilityState={{ disabled, busy: isBusy }}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
-      <Icon name="file-pdf" size={24} color={status.ready ? colors.loss : colors.textSubtle} />
+      <Icon name="file-pdf" size={24} color={status.ready ? colors.loss : colors.ink3} />
       <View style={styles.text}>
         <AppText variant="bodyStrong">{title}</AppText>
-        <AppText variant="small" color={colors.textMuted}>
+        <AppText variant="small" color={colors.ink2}>
           {isBusy ? texts.researchDownloading : subtitle}
         </AppText>
         <StatusPill label={status.label} tone={status.tone} icon={status.icon} />
       </View>
       <View style={styles.button}>
         {isBusy ? (
-          <ActivityIndicator color={colors.tealDark} />
+          <ActivityIndicator color={colors.primaryInk} />
         ) : (
-          <Icon name="download-simple" size={24} color={status.ready ? colors.tealDark : colors.lineStrong} />
+          <Icon name="download-simple" size={24} color={status.ready ? colors.primaryInk : colors.line} />
         )}
       </View>
     </Pressable>

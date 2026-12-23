@@ -1,8 +1,9 @@
 /**
  * Aturan tampilan order (guide §13.1–13.2). Fungsi murni, tanpa React.
  */
+import { texts } from '../i18n/texts';
 import { jakartaDayKey } from './datetime';
-import { fromCents, toCents } from './money';
+import { formatInteger, fromCents, toCents } from './money';
 
 /** 1 lot = 100 saham (guide §13.1). */
 export const LOT_SIZE = 100;
@@ -11,19 +12,19 @@ export const LOT_SIZE = 100;
 export const OPEN_STATUSES = ['QUEUED', 'PENDING_ACK', 'WORKING', 'PARTIALLY_FILLED', 'UNKNOWN'];
 
 /**
- * Label, nada warna, dan ikon badge per status (komponen "Nada=*" di file v2).
- * @type {Record<string, { label: string, tone: 'success'|'process'|'partial'|'failed'|'neutral'|'confirming', icon: string }>}
+ * Nada warna dan ikon badge per status (komponen "Nada=*" di file v2). Labelnya di `texts.orderStatus`.
+ * @type {Record<string, { tone: 'success'|'process'|'partial'|'failed'|'neutral'|'confirming', icon: string }>}
  */
 export const ORDER_STATUS = {
-  QUEUED: { label: 'Antre', tone: 'process', icon: 'clock' },
-  PENDING_ACK: { label: 'Menunggu', tone: 'process', icon: 'clock' },
-  WORKING: { label: 'Menunggu', tone: 'process', icon: 'clock' },
-  PARTIALLY_FILLED: { label: 'Terisi sebagian', tone: 'partial', icon: 'circle-half' },
-  FILLED: { label: 'Terisi', tone: 'success', icon: 'check-circle' },
-  CANCELED: { label: 'Dibatalkan', tone: 'neutral', icon: 'minus-circle' },
-  REJECTED: { label: 'Ditolak', tone: 'failed', icon: 'x-circle' },
-  EXPIRED: { label: 'Kedaluwarsa', tone: 'neutral', icon: 'minus-circle' },
-  UNKNOWN: { label: 'Memastikan', tone: 'confirming', icon: 'hourglass-medium' },
+  QUEUED: { tone: 'process', icon: 'clock' },
+  PENDING_ACK: { tone: 'process', icon: 'clock' },
+  WORKING: { tone: 'process', icon: 'clock' },
+  PARTIALLY_FILLED: { tone: 'partial', icon: 'circle-half' },
+  FILLED: { tone: 'success', icon: 'check-circle' },
+  CANCELED: { tone: 'neutral', icon: 'minus-circle' },
+  REJECTED: { tone: 'failed', icon: 'x-circle' },
+  EXPIRED: { tone: 'neutral', icon: 'minus-circle' },
+  UNKNOWN: { tone: 'confirming', icon: 'hourglass-medium' },
 };
 
 /**
@@ -31,20 +32,22 @@ export const ORDER_STATUS = {
  * @returns {{ label: string, tone: string, icon: string }}
  */
 export function orderStatusInfo(status) {
-  return ORDER_STATUS[status] ?? { label: status, tone: 'neutral', icon: 'minus-circle' };
+  const info = ORDER_STATUS[status] ?? { tone: 'neutral', icon: 'minus-circle' };
+  return { ...info, label: texts.orderStatus[status] ?? status };
 }
 
 /**
  * Jumlah lot dari jumlah saham. Kuantitas adalah bilangan bulat saham, bukan uang.
  *
  * @param {number} quantity
- * @returns {string} Mis. "8 lot", atau "150 lembar" bila bukan kelipatan lot.
+ * @returns {string} Mis. "8 lot", atau "150 lembar" bila bukan kelipatan lot ("8 lots", "150 shares").
  */
 export function formatLots(quantity) {
   if (!Number.isInteger(quantity) || quantity < 0) return '';
-  return quantity % LOT_SIZE === 0 ? `${quantity / LOT_SIZE} lot` : `${quantity} lembar`;
+  return quantity % LOT_SIZE === 0
+    ? texts.lots(formatInteger(quantity / LOT_SIZE))
+    : texts.shares(formatInteger(quantity));
 }
-
 
 /** Status yang boleh dibatalkan (guide §13.2). UNKNOWN tidak: hasilnya belum pasti. */
 export const CANCELABLE_STATUSES = ['QUEUED', 'PENDING_ACK', 'WORKING', 'PARTIALLY_FILLED'];
@@ -55,6 +58,26 @@ export const CANCELABLE_STATUSES = ['QUEUED', 'PENDING_ACK', 'WORKING', 'PARTIAL
  */
 export function canCancel(order) {
   return CANCELABLE_STATUSES.includes(order?.status);
+}
+
+/** Status akhir: order tidak akan berubah lagi. Status yang belum dikenal app dianggap masih bisa berubah. */
+const FINISHED_STATUSES = ['FILLED', 'CANCELED', 'REJECTED', 'EXPIRED'];
+
+/**
+ * @param {{ status: string }|null|undefined} order
+ * @returns {boolean} true selama status order masih bisa berubah, jadi layak dimuat ulang otomatis.
+ */
+export function canStillChange(order) {
+  return order != null && !FINISHED_STATUSES.includes(order.status);
+}
+
+/**
+ * Ringkasan kemajuan satu halaman order; berubah begitu ada order yang masuk, terisi, atau selesai.
+ * @param {Array<{ orderId: number, status: string, filledQuantity: number }>|undefined} orders
+ * @returns {string|null} Null selama daftar belum dimuat.
+ */
+export function ordersProgress(orders) {
+  return orders?.map((order) => `${order.orderId}:${order.status}:${order.filledQuantity}`).join('|') ?? null;
 }
 
 /** Saringan daftar order (frame I14: Semua · Terbuka · Selesai) → `group` di GET /orders. */

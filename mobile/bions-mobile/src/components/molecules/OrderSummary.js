@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
-import { colors, radius, space } from '../../theme';
+import { texts } from '../../i18n/texts';
+import { largeTextRow, radius, space, useTheme } from '../../theme';
 import { formatRupiah } from '../../utils/money';
-import { texts } from '../../utils/texts';
 import AppText from '../atoms/AppText';
 
 /**
@@ -18,6 +18,7 @@ import AppText from '../atoms/AppText';
  * @returns {JSX.Element}
  */
 export default function OrderSummary({ side = 'BUY', buyingPower, sellableText, value, isOverLimit }) {
+  const { colors, styles } = useTheme(makeStyles);
   const isSell = side === 'SELL';
   return (
     <View style={styles.wrapper}>
@@ -32,13 +33,13 @@ export default function OrderSummary({ side = 'BUY', buyingPower, sellableText, 
             label={texts.orderValue}
             value={formatRupiah(value) ?? formatRupiah('0.00')}
             strong
-            color={isOverLimit ? colors.loss : colors.text}
+            color={isOverLimit ? colors.loss : colors.ink}
           />
         </View>
-        <Row label={texts.feeEstimate} value={texts.feeAtReview} color={colors.textSubtle} />
+        <Row label={texts.feeEstimate} value={texts.feeAtReview} color={colors.ink3} />
       </View>
       <View style={styles.note}>
-        <AppText variant="caption" color={colors.textSubtle}>
+        <AppText variant="caption" color={colors.ink3}>
           {isSell ? texts.sellHoldNote : texts.holdNote}
         </AppText>
       </View>
@@ -46,11 +47,13 @@ export default function OrderSummary({ side = 'BUY', buyingPower, sellableText, 
   );
 }
 
-function Row({ label, value, strong = false, color = colors.text }) {
+function Row({ label, value, strong = false, color }) {
+  const { colors, styles, layoutScale } = useTheme(makeStyles);
+  const isLarge = layoutScale > 1.1;
   return (
-    <View style={styles.row} accessible accessibilityLabel={`${label}: ${value}`}>
-      <View style={styles.label}>
-        <AppText color={colors.textSubtle}>{label}</AppText>
+    <View style={[styles.row, isLarge && largeTextRow.row]} accessible accessibilityLabel={`${label}: ${value}`}>
+      <View style={isLarge ? largeTextRow.label : styles.label}>
+        <AppText color={colors.ink3}>{label}</AppText>
       </View>
       <AppText variant={strong ? 'bodyStrong' : 'body'} align="right" color={color}>
         {value}
@@ -59,19 +62,18 @@ function Row({ label, value, strong = false, color = colors.text }) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   wrapper: {
     gap: space.s8,
   },
-  /** Ringkasan dibedakan dari isian dengan latar abu muda (canvas), tanpa garis luar. */
   card: {
-    paddingHorizontal: space.s16,
+    paddingHorizontal: space.s20,
     paddingVertical: space.s4,
-    borderRadius: radius.r16,
-    backgroundColor: colors.canvas,
+    borderRadius: radius.card,
+    backgroundColor: colors.panel,
   },
   note: {
-    paddingHorizontal: space.s4,
+    paddingHorizontal: space.s8,
   },
   valueRow: {
     borderTopWidth: 1,

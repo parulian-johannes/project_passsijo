@@ -12,11 +12,14 @@ export const ORDER_PAGE_SIZE = 50;
 
 /**
  * Satu order lengkap (GET /orders/{orderId}).
- * @param {number} orderId
+ * @param {number|null} orderId Null: nomor di tautan tidak sah, jadi server tidak dipanggil.
  * @param {number} reloadKey
  */
 export function useOrderDetail(orderId, reloadKey) {
-  return useRequest((signal) => orderService.getOrder(orderId, signal), `order:${orderId}`, { reloadKey });
+  return useRequest((signal) => orderService.getOrder(orderId, signal), `order:${orderId}`, {
+    enabled: orderId != null,
+    reloadKey,
+  });
 }
 
 /**

@@ -13,11 +13,11 @@ import Screen from '../components/molecules/Screen';
 import StaleNotice from '../components/molecules/StaleNotice';
 import { useSupportCase } from '../hooks/useAccountData';
 import { useFocusReload } from '../hooks/useFocusReload';
+import { texts } from '../i18n/texts';
 import { addMessage } from '../services/supportService';
-import { colors, space } from '../theme';
+import { space, useTheme } from '../theme';
 import { errorMessage, isUncertainSend } from '../utils/errors';
 import { MESSAGE_MAX, supportStatus } from '../utils/support';
-import { texts } from '../utils/texts';
 
 /**
  * Detail kasus bantuan: subjek, nomor kasus, status, percakapan, lalu kolom balas selama kasus masih berjalan.
@@ -27,6 +27,7 @@ import { texts } from '../utils/texts';
  * @returns {JSX.Element}
  */
 export default function SupportCaseScreen({ navigation, route }) {
+  const { colors, styles } = useTheme(makeStyles);
   const { caseId } = route.params;
   const focusTick = useFocusReload();
   const [tick, setTick] = useState(0);
@@ -106,7 +107,7 @@ export default function SupportCaseScreen({ navigation, route }) {
     </View>
   ) : (
     <View style={styles.closed}>
-      <AppText variant="small" color={colors.textSubtle}>
+      <AppText variant="small" color={colors.ink3}>
         {texts.supportClosedNote}
       </AppText>
     </View>
@@ -125,7 +126,7 @@ export default function SupportCaseScreen({ navigation, route }) {
               <StaleNotice updatedAt={query.updatedAt} error={query.error} onRetry={query.refetch} />
             ) : null}
             <AppText variant="heading">{item.subject}</AppText>
-            <AppText variant="small" color={colors.textSubtle}>
+            <AppText variant="small" color={colors.ink3}>
               {texts.supportCaseMeta(item.caseNumber, texts.supportCategories[item.category] ?? item.category)}
             </AppText>
             <StatusPill label={status.label} tone={status.tone} icon={status.icon} />
@@ -136,7 +137,7 @@ export default function SupportCaseScreen({ navigation, route }) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   list: {
     paddingHorizontal: space.s20,
     paddingBottom: space.s24,
@@ -154,7 +155,7 @@ const styles = StyleSheet.create({
     gap: space.s8,
     borderTopWidth: 1,
     borderTopColor: colors.line,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.panel,
   },
   closed: {
     padding: space.s20,

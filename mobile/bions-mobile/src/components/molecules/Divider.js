@@ -1,5 +1,5 @@
 import { StyleSheet, View } from 'react-native';
-import { colors, space } from '../../theme';
+import { space, useTheme } from '../../theme';
 
 /**
  * Pembatas antarbaris (inset 20) atau jeda antarbagian (8, warna kanvas), sesuai file v2.
@@ -9,10 +9,11 @@ import { colors, space } from '../../theme';
  * @returns {JSX.Element}
  */
 export default function Divider({ kind = 'inset' }) {
+  const { styles } = useTheme(makeStyles);
   return <View style={styles[kind] ?? styles.inset} />;
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   inset: {
     height: 1,
     marginHorizontal: space.s20,
@@ -26,10 +27,11 @@ const styles = StyleSheet.create({
   menu: {
     height: 1,
     marginLeft: 60,
+    marginRight: space.s20,
     backgroundColor: colors.line,
   },
   section: {
     height: space.s8,
-    backgroundColor: colors.canvas,
+    backgroundColor: colors.bg,
   },
 });

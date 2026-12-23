@@ -3,7 +3,18 @@
  * Tanpa retry otomatis untuk POST. Request lain diulang sekali setelah refresh karena TOKEN_EXPIRED
  * (server menolak sebelum memproses). POST yang kena TOKEN_EXPIRED hanya me-refresh token lalu
  * melempar SESSION_REFRESHED; pengguna yang menekan tombol lagi (dengan Idempotency-Key yang sama).
+ *
+ * Selama HP offline, permintaan yang mengubah data ditolak sebelum dikirim (OFFLINE_NOT_SENT), tidak diantrekan.
+ *
+ * Isi file (`file`) dikirim apa adanya lewat jalur yang sama, dengan jenis file itu sebagai Content-Type.
+ *
+ * Dengan Firebase (mode dev, lihat src/firebase/config.js), permintaan yang sama dijawab src/firebase/backend.js.
  */
+import { onlineManager } from '@tanstack/react-query';
+import { answer } from '../firebase/backend';
+import { isFirebaseBackend } from '../firebase/config';
+import { BackendFailure } from '../firebase/failure';
+
 const BASE_URL = (process.env.EXPO_PUBLIC_API_BASE_URL ?? '').replace(/\/+$/, '');
 const DEFAULT_TIMEOUT_MS = 15000;
 
@@ -37,8 +48,9 @@ export function configureSession(handlers) {
   session = handlers;
 }
 
-async function send(path, { method, body, headers: extraHeaders, token, signal, timeoutMs, binary }) {
-  if (!BASE_URL) throw new ApiError({ code: 'CONFIG_MISSING' });
+async function send(path, { method, body, file, headers: extraHeaders, token, signal, timeoutMs, binary }) {
+  if (!isFirebaseBackend && !BASE_URL) throw new ApiError({ code: 'CONFIG_MISSING' });
+  if (method !== 'GET' && !onlineManager.isOnline()) throw new ApiError({ code: 'OFFLINE_NOT_SENT' });
 
   // Hermes belum punya AbortSignal.any, jadi abort dari pemanggil diteruskan manual.
   const controller = new AbortController();
@@ -52,14 +64,18 @@ async function send(path, { method, body, headers: extraHeaders, token, signal, 
   signal?.addEventListener('abort', forwardAbort);
 
   try {
+    if (isFirebaseBackend) {
+      return await answer(path, { method, body, headers: extraHeaders, token, signal: controller.signal });
+    }
     const headers = { Accept: binary ? `${binary}, application/json` : 'application/json', ...extraHeaders };
-    if (body !== undefined) headers['Content-Type'] = 'application/json';
+    if (file) headers['Content-Type'] = file.type;
+    else if (body !== undefined) headers['Content-Type'] = 'application/json';
     if (token) headers.Authorization = `Bearer ${token}`;
 
     const response = await fetch(`${BASE_URL}/api/v1${path}`, {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: file?.bytes ?? (body === undefined ? undefined : JSON.stringify(body)),
       signal: controller.signal,
     });
     if (binary && response.ok) {
@@ -89,6 +105,7 @@ async function send(path, { method, body, headers: extraHeaders, token, signal, 
     return data;
   } catch (error) {
     if (error instanceof ApiError) throw error;
+    if (error instanceof BackendFailure) throw new ApiError(error);
     if (timedOut) throw new ApiError({ code: 'TIMEOUT' });
     if (signal?.aborted) throw error; // AbortError dari pemanggil: diabaikan di UI.
     throw new ApiError({ code: 'NETWORK_ERROR' });
@@ -103,6 +120,7 @@ async function send(path, { method, body, headers: extraHeaders, token, signal, 
  * @param {object} [options]
  * @param {'GET'|'POST'|'PUT'|'PATCH'|'DELETE'} [options.method='GET'] PUT/DELETE aman diulang setelah refresh; POST tidak.
  * @param {object} [options.body]
+ * @param {{ bytes: Uint8Array, type: string }} [options.file] Isi file mentah, sebagai pengganti `body`.
  * @param {Record<string, string>} [options.headers] Header tambahan, mis. Idempotency-Key.
  * @param {boolean} [options.auth=true] Kirim access token dari memori dan tangani 401.
  * @param {string} [options.token] Token eksplisit (dipakai hanya bila auth=false).
@@ -115,9 +133,9 @@ async function send(path, { method, body, headers: extraHeaders, token, signal, 
  */
 export async function request(
   path,
-  { method = 'GET', body, headers, auth = true, token, signal, timeoutMs = DEFAULT_TIMEOUT_MS, binary } = {},
+  { method = 'GET', body, file, headers, auth = true, token, signal, timeoutMs = DEFAULT_TIMEOUT_MS, binary } = {},
 ) {
-  const options = { method, body, headers, signal, timeoutMs, binary };
+  const options = { method, body, file, headers, signal, timeoutMs, binary };
   if (!auth) return send(path, { ...options, token });
 
   const used = session.getAccessToken();

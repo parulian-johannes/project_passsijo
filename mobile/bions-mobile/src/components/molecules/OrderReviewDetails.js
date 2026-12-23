@@ -1,9 +1,9 @@
 import { StyleSheet, View } from 'react-native';
-import { space } from '../../theme';
+import { texts } from '../../i18n/texts';
+import { cardMargin, space, useLanguage } from '../../theme';
 import { formatShortDate } from '../../utils/datetime';
 import { jakartaDate } from '../../utils/market';
 import { formatInteger, formatPrice, formatRupiah } from '../../utils/money';
-import { texts } from '../../utils/texts';
 import DetailCard, { DetailRow } from './DetailCard';
 
 /**
@@ -36,6 +36,7 @@ export default function OrderReviewDetails({
   isLoading = false,
   funds = null,
 }) {
+  useLanguage();
   const isSell = side === 'SELL';
   const lots = Math.floor(quantity / lotSize);
   const pending = isLoading && !estimate;
@@ -85,7 +86,7 @@ const styles = StyleSheet.create({
   wrapper: {
     paddingTop: space.s20,
     paddingBottom: space.s24,
-    paddingHorizontal: space.s20,
+    paddingHorizontal: cardMargin,
     gap: space.s20,
   },
 });

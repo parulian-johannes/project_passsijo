@@ -1,16 +1,9 @@
-import { Pressable, StyleSheet, View } from 'react-native';
-import { colors, radius, space } from '../../theme';
-import { texts } from '../../utils/texts';
-import AppText from '../atoms/AppText';
-
-const SIDES = [
-  { key: 'BUY', label: texts.sideBuy, active: colors.tealDark },
-  { key: 'SELL', label: texts.sideSell, active: colors.loss },
-];
+import { texts } from '../../i18n/texts';
+import { useTheme } from '../../theme';
+import SegmentedControl from './SegmentedControl';
 
 /**
- * Pilih sisi order (frame I12a "Pilih sisi"): latar sunken, padding 4; sisi aktif terisi
- * (Beli teal gelap, Jual merah) dengan teks putih tebal. Tinggi segmen 40 + bingkai 4 = 48.
+ * Pilihan sisi order di form (frame I5/I12a): Beli jingga, Jual hijau, sama dengan warna sisi di daftar order.
  *
  * @param {object} props
  * @param {'BUY'|'SELL'} props.value
@@ -19,51 +12,17 @@ const SIDES = [
  * @returns {JSX.Element}
  */
 export default function SideSwitch({ value, onChange, disabled = false }) {
+  const { colors } = useTheme();
   return (
-    <View style={styles.frame} accessibilityRole="radiogroup" accessibilityLabel={texts.sideLabel}>
-      {SIDES.map((side) => {
-        const isActive = side.key === value;
-        return (
-          <Pressable
-            key={side.key}
-            onPress={() => onChange(side.key)}
-            disabled={disabled || isActive}
-            hitSlop={{ top: space.s4, bottom: space.s4 }}
-            accessibilityRole="radio"
-            accessibilityState={{ selected: isActive, disabled }}
-            accessibilityLabel={side.label}
-            style={({ pressed }) => [
-              styles.segment,
-              isActive && { backgroundColor: side.active },
-              pressed && styles.pressed,
-            ]}
-          >
-            <AppText variant={isActive ? 'bodyStrong' : 'body'} color={isActive ? colors.onPrimary : colors.textMuted}>
-              {side.label}
-            </AppText>
-          </Pressable>
-        );
-      })}
-    </View>
+    <SegmentedControl
+      label={texts.sideLabel}
+      items={[
+        { key: 'BUY', label: texts.sideBuy, color: colors.orangeInk },
+        { key: 'SELL', label: texts.sideSell, color: colors.primaryInk },
+      ]}
+      value={value}
+      onChange={onChange}
+      disabled={disabled}
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  frame: {
-    flexDirection: 'row',
-    gap: space.s4,
-    padding: space.s4,
-    borderRadius: radius.r12,
-    backgroundColor: colors.sunken,
-  },
-  segment: {
-    flex: 1,
-    minHeight: 40,
-    borderRadius: radius.r8,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  pressed: {
-    opacity: 0.7,
-  },
-});

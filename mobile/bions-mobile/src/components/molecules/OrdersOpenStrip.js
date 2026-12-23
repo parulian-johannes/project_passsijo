@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
-import { colors, minTouchSize, radius, space } from '../../theme';
+import { texts } from '../../i18n/texts';
+import { minTouchSize, radius, space, useTheme } from '../../theme';
 import { formatRupiah, toCents } from '../../utils/money';
-import { texts } from '../../utils/texts';
 import AppText from '../atoms/AppText';
 import Icon from '../atoms/Icon';
 
@@ -17,6 +17,7 @@ import Icon from '../atoms/Icon';
  * @returns {JSX.Element}
  */
 export default function OrdersOpenStrip({ openCount, held, onPress }) {
+  const { colors, styles } = useTheme(makeStyles);
   const heldCents = toCents(held);
   const heldText = heldCents !== null && heldCents > 0n ? formatRupiah(held) : null;
   const label = [texts.ordersOpenSummary(openCount), heldText ? `${texts.heldShort} ${heldText}` : null]
@@ -31,21 +32,21 @@ export default function OrdersOpenStrip({ openCount, held, onPress }) {
       accessibilityHint={texts.ordersOpenSummaryHint}
       style={({ pressed }) => [styles.strip, pressed && styles.pressed]}
     >
-      <Icon name="hourglass-medium" size={18} color={colors.tealDark} />
+      <Icon name="hourglass-medium" size={18} color={colors.primaryInk} />
       <View style={styles.flex}>
         <AppText variant="label">{texts.ordersOpenSummary(openCount)}</AppText>
         {heldText ? (
-          <AppText variant="caption" color={colors.textMuted}>
+          <AppText variant="caption" color={colors.ink2}>
             {`${texts.heldShort} ${heldText}`}
           </AppText>
         ) : null}
       </View>
-      <Icon name="caret-right" size={16} color={colors.textSubtle} />
+      <Icon name="caret-right" size={16} color={colors.ink3} />
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   strip: {
     minHeight: minTouchSize,
     flexDirection: 'row',
@@ -54,7 +55,7 @@ const styles = StyleSheet.create({
     paddingVertical: space.s12,
     paddingHorizontal: space.s16,
     borderRadius: radius.r16,
-    backgroundColor: colors.tealTint,
+    backgroundColor: colors.primarySoft,
   },
   pressed: {
     opacity: 0.85,

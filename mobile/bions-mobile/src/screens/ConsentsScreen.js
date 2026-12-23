@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useState } from 'react';
-import { View } from 'react-native';
 import AppText from '../components/atoms/AppText';
+import Card from '../components/atoms/Card';
 import Skeleton from '../components/atoms/Skeleton';
 import ConsentRow from '../components/molecules/ConsentRow';
 import Divider from '../components/molecules/Divider';
@@ -10,11 +10,11 @@ import Screen from '../components/molecules/Screen';
 import Toast from '../components/molecules/Toast';
 import { useConsents } from '../hooks/useAccountData';
 import { useFocusReload } from '../hooks/useFocusReload';
+import { texts } from '../i18n/texts';
 import { decideConsent } from '../services/meService';
-import { colors, space } from '../theme';
+import { space, useTheme } from '../theme';
 import { consentAction, isRequired, shownConsents } from '../utils/consents';
 import { errorMessage } from '../utils/errors';
-import { texts } from '../utils/texts';
 
 /**
  * Persetujuan dan privasi (menu Profil dan Pengaturan). Setiap perubahan langsung dicatat di server untuk
@@ -24,6 +24,7 @@ import { texts } from '../utils/texts';
  * @returns {JSX.Element}
  */
 export default function ConsentsScreen({ navigation }) {
+  const { colors } = useTheme();
   const focusTick = useFocusReload();
   const [tick, setTick] = useState(0);
   const query = useConsents(focusTick + tick);
@@ -58,7 +59,7 @@ export default function ConsentsScreen({ navigation }) {
     body = <Skeleton width="80%" height={20} />;
   } else {
     body = (
-      <View>
+      <Card>
         {shownConsents(list).map((consent, index) => {
           const lockedOn = isRequired(consent) && consent.permitted;
           return (
@@ -73,17 +74,17 @@ export default function ConsentsScreen({ navigation }) {
             </Fragment>
           );
         })}
-      </View>
+      </Card>
     );
   }
 
   return (
     <Screen title={texts.menuConsents} onBack={() => navigation.goBack()} contentTop={space.s16}>
       {toast ? <Toast message={toast} onHide={() => setToast(null)} /> : null}
-      <AppText color={colors.textMuted}>{texts.consentIntro}</AppText>
+      <AppText color={colors.ink2}>{texts.consentIntro}</AppText>
       {failure ? <Notice kind="error" title={texts.settingsSaveFailed} body={errorMessage(failure)} /> : null}
       {body}
-      <AppText variant="caption" color={colors.textSubtle}>
+      <AppText variant="caption" color={colors.ink3}>
         {texts.consentTermsNote}
       </AppText>
     </Screen>

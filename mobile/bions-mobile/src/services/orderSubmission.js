@@ -9,7 +9,7 @@
  *   Kirim ulang niat yang sama memakai key yang sama.
  * - Server sudah menjawab pasti (diterima dengan data order, atau ditolak 4xx): key dilepas. Percobaan
  *   berikutnya niat baru.
- * - 503 lain, 429, 403, dan SESSION_REFRESHED tidak diproses server: key dipertahankan, pengguna boleh
+ * - 503 lain, 429, 403, SESSION_REFRESHED, dan OFFLINE_NOT_SENT tidak diproses server: key dipertahankan, pengguna boleh
  *   menekan lagi.
  */
 import * as Crypto from 'expo-crypto';
@@ -40,7 +40,7 @@ export function sameIntent(a, b) {
 export function classifySendError(error) {
   if (!(error instanceof ApiError)) return 'uncertain'; // mis. abort: request mungkin sudah sampai server
   if (UNCERTAIN_CODES.includes(error.code)) return 'uncertain';
-  if (error.code === 'SESSION_REFRESHED' || RETRYABLE_STATUSES.includes(error.status)) return 'retryable';
+  if (['SESSION_REFRESHED', 'OFFLINE_NOT_SENT'].includes(error.code) || RETRYABLE_STATUSES.includes(error.status)) return 'retryable';
   if (error.status >= 500 || error.status === 0) return 'uncertain';
   return 'rejected';
 }

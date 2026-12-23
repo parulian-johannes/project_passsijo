@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, View } from 'react-native';
-import { colors, space } from '../../theme';
+import { space, useTheme } from '../../theme';
 import AppText from '../atoms/AppText';
 import Icon from '../atoms/Icon';
 
@@ -18,30 +18,32 @@ import Icon from '../atoms/Icon';
  * @returns {JSX.Element}
  */
 export default function MenuRow({ icon, title, subtitle, onPress, danger = false, accessibilityHint }) {
-  const color = danger ? colors.loss : colors.text;
+  const { colors, ripple, styles } = useTheme(makeStyles);
+  const color = danger ? colors.loss : colors.ink;
   return (
     <Pressable
+      android_ripple={ripple}
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={subtitle ? `${title}, ${subtitle}` : title}
       accessibilityHint={accessibilityHint}
       style={({ pressed }) => [styles.row, subtitle ? styles.tall : null, pressed && styles.pressed]}
     >
-      <Icon name={icon} size={24} color={danger ? colors.loss : colors.tealDark} />
+      <Icon name={icon} size={24} color={danger ? colors.loss : colors.primaryInk} />
       <View style={styles.text}>
         <AppText color={color}>{title}</AppText>
         {subtitle ? (
-          <AppText variant="small" color={colors.textSubtle}>
+          <AppText variant="small" color={colors.ink3}>
             {subtitle}
           </AppText>
         ) : null}
       </View>
-      {danger ? null : <Icon name="caret-right" size={20} color={colors.textSubtle} />}
+      {danger ? null : <Icon name="caret-right" size={20} color={colors.ink3} />}
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   row: {
     minHeight: 56,
     flexDirection: 'row',
@@ -49,13 +51,13 @@ const styles = StyleSheet.create({
     gap: space.s16,
     paddingVertical: space.s16,
     paddingHorizontal: space.s20,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.panel,
   },
   tall: {
     minHeight: 76,
   },
   pressed: {
-    backgroundColor: colors.canvas,
+    backgroundColor: colors.bg,
   },
   text: {
     flex: 1,

@@ -1,76 +1,221 @@
-import { Fragment, useEffect } from 'react';
+import { useEffect } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 import AppText from '../components/atoms/AppText';
 import Avatar from '../components/atoms/Avatar';
+import Badge from '../components/atoms/Badge';
+import Button from '../components/atoms/Button';
+import Card from '../components/atoms/Card';
+import Skeleton from '../components/atoms/Skeleton';
+import AppBar from '../components/molecules/AppBar';
+import DisplaySettings from '../components/molecules/DisplaySettings';
 import Divider from '../components/molecules/Divider';
 import InlineError from '../components/molecules/InlineError';
 import MenuRow from '../components/molecules/MenuRow';
-import PageHeader from '../components/molecules/PageHeader';
-import Skeleton from '../components/atoms/Skeleton';
+import ProfileCover from '../components/molecules/ProfileCover';
+import ProfileStats from '../components/molecules/ProfileStats';
 import Screen from '../components/molecules/Screen';
+import SectionCard from '../components/molecules/SectionCard';
+import { useAppBar } from '../hooks/useAppBar';
+import { useFocusReload } from '../hooks/useFocusReload';
+import { usePublicProfile } from '../hooks/useProfileData';
+import { texts } from '../i18n/texts';
 import { useAccountStore } from '../store/useAccountStore';
 import { useAuthStore } from '../store/useAuthStore';
 import { useCommunityStore } from '../store/useCommunityStore';
-import { colors, space } from '../theme';
+import { cardMargin, radius, space, useTheme } from '../theme';
 import { formatDateWib } from '../utils/datetime';
-import { texts } from '../utils/texts';
 
 /**
- * Profil (frame A6). Data: pengguna dari GET /me (sudah dimuat saat masuk), akun dan run aktif dari
- * GET /accounts (store akun). Semua menu membuka layarnya (Tahap 17–20).
- * Keluar meminta konfirmasi dulu karena menghapus sesi di perangkat ini.
+ * Profil, dengan isi dan urutan seperti menu akun di web: kartu profil (sampul, avatar, nama, email), menu, pilihan tema
+ * dan bahasa, lalu Keluar. Data: pengguna dari GET /me (sudah dimuat saat masuk), profil komunitas dari
+ * GET /me/profile, jumlah pengikut dan postingannya dari GET /profiles/{handle}, akun dan run aktif dari GET /accounts. Keluar meminta konfirmasi dulu karena menghapus sesi di
+ * perangkat ini.
  *
  * @param {object} props
  * @param {any} props.navigation
  * @returns {JSX.Element}
  */
 export default function ProfileScreen({ navigation }) {
+  const { colors, styles } = useTheme(makeStyles);
   const user = useAuthStore((s) => s.user);
   const logout = useAuthStore((s) => s.logout);
-  const accountStatus = useAccountStore((s) => s.status);
-  const accountLabel = useAccountStore((s) => s.accountLabel);
-  const runNumber = useAccountStore((s) => s.activeRunNumber);
-  const runStartedAt = useAccountStore((s) => s.runStartedAt);
-  const accountError = useAccountStore((s) => s.error);
-  const loadAccount = useAccountStore((s) => s.load);
-  const communityProfile = useCommunityStore((s) => s.profile);
-  const communityStatus = useCommunityStore((s) => s.status);
-  const loadCommunityProfile = useCommunityStore((s) => s.loadProfile);
+  const profile = useCommunityStore((s) => s.profile);
+  const profileStatus = useCommunityStore((s) => s.status);
+  const profileError = useCommunityStore((s) => s.error);
+  const loadProfile = useCommunityStore((s) => s.loadProfile);
+  const focusTick = useFocusReload();
+  const appBar = useAppBar(navigation, focusTick);
+  const publicProfile = usePublicProfile(profile?.handle ?? null, focusTick);
 
   useEffect(() => {
-    if (communityStatus === 'idle') loadCommunityProfile();
-  }, [communityStatus, loadCommunityProfile]);
+    if (profileStatus === 'idle') loadProfile();
+  }, [profileStatus, loadProfile]);
 
   const confirmLogout = () =>
     Alert.alert(texts.logoutConfirmTitle, texts.logoutConfirmBody, [
       { text: texts.cancel, style: 'cancel' },
-      {
-        text: texts.logoutButton,
-        style: 'destructive',
-        onPress: () => logout(),
-      },
+      { text: texts.logoutButton, style: 'destructive', onPress: () => logout() },
     ]);
 
-  let accountRow;
-  if (accountStatus === 'ready') {
-    const since = runStartedAt ? formatDateWib(runStartedAt) : '';
-    accountRow = (
+  const name = profile?.displayName ?? user?.username ?? '';
+  const hasVerification = typeof user?.emailVerified === 'boolean';
+  const menu = [
+    {
+      key: 'watchlist',
+      icon: 'star',
+      title: texts.watchlistTitle,
+      subtitle: texts.menuWatchlistSub,
+      onPress: () => navigation.navigate('Invest', { tab: 'market', list: 'watchlist' }),
+    },
+    {
+      key: 'funds',
+      icon: 'arrow-circle-down',
+      title: texts.menuFunds,
+      subtitle: texts.menuFundsSub,
+      onPress: () => navigation.navigate('Funds'),
+    },
+    {
+      key: 'documents',
+      icon: 'file-text',
+      title: texts.menuDocuments,
+      subtitle: texts.menuDocumentsSub,
+      onPress: () => navigation.navigate('Documents'),
+    },
+    {
+      key: 'help',
+      icon: 'lifebuoy',
+      title: texts.menuHelp,
+      subtitle: texts.menuHelpSub,
+      onPress: () => navigation.navigate('Help'),
+    },
+    {
+      key: 'settings',
+      icon: 'gear-six',
+      title: texts.menuSettings,
+      subtitle: texts.menuSettingsSub,
+      onPress: () => navigation.navigate('Settings'),
+    },
+  ];
+
+  return (
+    <Screen header={<AppBar {...appBar} onPressProfile={undefined} />} fullWidth noBottomInset>
+      <View style={styles.sections}>
+        <Card flush>
+          <ProfileCover handle={profile?.handle} coverCode={profile?.coverCode} />
+          <View style={styles.identity}>
+            <View style={styles.avatar}>
+              <Avatar name={name} size={64} />
+            </View>
+            <View accessibilityRole="header">
+              <AppText variant="section">{name}</AppText>
+            </View>
+            {profile ? (
+              <AppText variant="small" color={colors.ink2}>
+                {`@${profile.handle}`}
+              </AppText>
+            ) : null}
+            {profile?.bio ? <AppText>{profile.bio}</AppText> : null}
+            {profileStatus === 'error' ? (
+              <InlineError title={texts.profileErrorTitle} error={profileError} onRetry={loadProfile} />
+            ) : null}
+            {profileStatus === 'none' ? <AppText color={colors.ink2}>{texts.menuCommunitySub}</AppText> : null}
+            {profile ? (
+              <>
+                <ProfileStats stats={publicProfile.data?.stats} />
+                <View style={styles.buttons}>
+                  <Button flex title={texts.profileSee} onPress={() => navigation.navigate('PublicProfile')} />
+                  <Button
+                    flex
+                    variant="secondary"
+                    title={texts.editProfile}
+                    onPress={() => navigation.navigate('CommunityProfile')}
+                  />
+                </View>
+              </>
+            ) : null}
+            {profileStatus === 'none' ? (
+              <Button title={texts.createProfile} onPress={() => navigation.navigate('CommunityProfile')} />
+            ) : null}
+            <Divider kind="line" />
+            <AppText variant="small" color={colors.ink2}>
+              {texts.username}
+            </AppText>
+            <AppText>{user?.username ?? ''}</AppText>
+            {user?.email ? (
+              <>
+                <AppText variant="small" color={colors.ink2}>
+                  {texts.emailLabel}
+                </AppText>
+                <View style={styles.email}>
+                  <AppText>{user.email}</AppText>
+                  {hasVerification ? (
+                    <Badge
+                      tone={user.emailVerified ? 'gain' : 'warning'}
+                      label={user.emailVerified ? texts.emailVerified : texts.emailUnverified}
+                    />
+                  ) : null}
+                </View>
+              </>
+            ) : null}
+          </View>
+        </Card>
+
+        <Card flush>
+          <View style={styles.rows}>
+            <AccountRow navigation={navigation} />
+            {menu.map((row) => (
+              <View key={row.key}>
+                <Divider kind="menu" />
+                <MenuRow icon={row.icon} title={row.title} subtitle={row.subtitle} onPress={row.onPress} />
+              </View>
+            ))}
+          </View>
+        </Card>
+
+        <SectionCard title={texts.menuDisplay} inset={false}>
+          <DisplaySettings />
+        </SectionCard>
+
+        <Card flush>
+          <View style={styles.rows}>
+            <MenuRow icon="sign-out" title={texts.logoutButton} danger onPress={confirmLogout} />
+          </View>
+        </Card>
+      </View>
+    </Screen>
+  );
+}
+
+/** Akun simulasi dan run aktif; ditekan membuka Portofolio. */
+function AccountRow({ navigation }) {
+  const { styles } = useTheme(makeStyles);
+  const status = useAccountStore((s) => s.status);
+  const label = useAccountStore((s) => s.accountLabel);
+  const runNumber = useAccountStore((s) => s.activeRunNumber);
+  const runStartedAt = useAccountStore((s) => s.runStartedAt);
+  const error = useAccountStore((s) => s.error);
+  const load = useAccountStore((s) => s.load);
+
+  if (status === 'ready') {
+    return (
       <MenuRow
         icon="wallet"
-        title={accountLabel ?? texts.simulationAccount}
-        subtitle={texts.runSince(runNumber, since)}
+        title={label ?? texts.simulationAccount}
+        subtitle={texts.runSince(runNumber, runStartedAt ? formatDateWib(runStartedAt) : '')}
         accessibilityHint={texts.openPortfolioHint}
         onPress={() => navigation.navigate('Invest', { tab: 'portfolio' })}
       />
     );
-  } else if (accountStatus === 'error') {
-    accountRow = (
+  }
+  if (status === 'error') {
+    return (
       <View style={styles.padded}>
-        <InlineError title={texts.accountErrorTitle} error={accountError} onRetry={loadAccount} />
+        <InlineError title={texts.accountErrorTitle} error={error} onRetry={load} />
       </View>
     );
-  } else if (accountStatus === 'empty') {
-    accountRow = (
+  }
+  if (status === 'empty') {
+    return (
       <MenuRow
         icon="wallet"
         title={texts.onboardingCta}
@@ -78,160 +223,65 @@ export default function ProfileScreen({ navigation }) {
         onPress={() => navigation.navigate('OnboardingConsent')}
       />
     );
-  } else {
-    accountRow = (
-      <View style={styles.skeletonRow} accessibilityState={{ busy: true }} accessibilityLabel={texts.accountLoading}>
-        <Skeleton width={24} height={24} />
-        <View style={styles.skeletonText}>
-          <Skeleton width={160} height={16} />
-          <Skeleton width={120} height={12} />
-        </View>
-      </View>
-    );
   }
-
-  const groups = [
-    {
-      key: 'simulation',
-      title: texts.profileGroupSimulation,
-      rows: [
-        { key: 'account', node: accountRow },
-        {
-          key: 'funds',
-          icon: 'arrow-circle-down',
-          title: texts.menuFunds,
-          subtitle: texts.menuFundsSub,
-          onPress: () => navigation.navigate('Funds'),
-        },
-        {
-          key: 'documents',
-          icon: 'file-text',
-          title: texts.menuDocuments,
-          subtitle: texts.menuDocumentsSub,
-          onPress: () => navigation.navigate('Documents'),
-        },
-      ],
-    },
-    {
-      key: 'account',
-      title: texts.profileGroupAccount,
-      rows: [
-        {
-          key: 'community',
-          icon: 'users-three',
-          title: texts.profileSetupTitle,
-          subtitle: communityProfile ? `@${communityProfile.handle}` : texts.menuCommunitySub,
-          onPress: () => navigation.navigate('CommunityProfile'),
-        },
-        {
-          key: 'notifications',
-          icon: 'bell',
-          title: texts.notificationsTitle,
-          onPress: () => navigation.navigate('Notifications'),
-        },
-        {
-          key: 'settings',
-          icon: 'gear-six',
-          title: texts.menuSettings,
-          subtitle: texts.menuSettingsSub,
-          onPress: () => navigation.navigate('Settings'),
-        },
-        {
-          key: 'consents',
-          icon: 'shield-check',
-          title: texts.menuConsents,
-          onPress: () => navigation.navigate('Consents'),
-        },
-      ],
-    },
-    {
-      key: 'help',
-      title: texts.profileGroupHelp,
-      rows: [
-        {
-          key: 'help',
-          icon: 'lifebuoy',
-          title: texts.menuHelp,
-          subtitle: texts.menuHelpSub,
-          onPress: () => navigation.navigate('Help'),
-        },
-      ],
-    },
-  ];
-
   return (
-    <Screen header={<PageHeader title={texts.tabProfile} />} fullWidth noBottomInset>
-      <View style={styles.identity} accessible accessibilityLabel={texts.profileIdentity(user?.username, user?.email)}>
-        <Avatar name={user?.username} />
-        <View style={styles.identityText}>
-          <AppText variant="title" numberOfLines={1}>
-            {user?.username ?? ''}
-          </AppText>
-          {user?.email ? (
-            <AppText variant="small" color={colors.textSubtle} numberOfLines={1}>
-              {user.email}
-            </AppText>
-          ) : null}
-        </View>
+    <View style={styles.skeletonRow} accessibilityState={{ busy: true }} accessibilityLabel={texts.accountLoading}>
+      <Skeleton width={24} height={24} />
+      <View style={styles.skeletonText}>
+        <Skeleton width={160} height={16} />
+        <Skeleton width={120} height={12} />
       </View>
-
-      {groups.map((group) => (
-        <View key={group.key}>
-          <View style={styles.groupTitle} accessibilityRole="header">
-            <AppText variant="small" color={colors.textSubtle}>
-              {group.title}
-            </AppText>
-          </View>
-          {group.rows.map((row, index) => (
-            <Fragment key={row.key}>
-              {index > 0 ? <Divider kind="menu" /> : null}
-              {row.node ?? <MenuRow icon={row.icon} title={row.title} subtitle={row.subtitle} onPress={row.onPress} />}
-            </Fragment>
-          ))}
-        </View>
-      ))}
-
-      <Divider kind="section" />
-      <MenuRow icon="sign-out" title={texts.logoutButton} danger onPress={confirmLogout} />
-      <View style={styles.bottom} />
-    </Screen>
+    </View>
   );
 }
 
-const styles = StyleSheet.create({
-  /** Frame A6 "Identitas": padding 16/20, jarak avatar–teks 16. */
-  identity: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.s16,
-    paddingVertical: space.s16,
-    paddingHorizontal: space.s20,
-  },
-  identityText: {
-    flex: 1,
-    gap: space.s4,
-  },
-  /** Frame A6 "Grup …": latar canvas, padding 20/20/8/20. */
-  groupTitle: {
-    backgroundColor: colors.canvas,
-    paddingTop: space.s20,
-    paddingBottom: space.s8,
-    paddingHorizontal: space.s20,
-  },
-  padded: {
-    padding: space.s20,
-  },
-  skeletonRow: {
-    minHeight: 76,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.s16,
-    paddingHorizontal: space.s20,
-  },
-  skeletonText: {
-    gap: space.s8,
-  },
-  bottom: {
-    height: space.s32,
-  },
-});
+const makeStyles = (colors) =>
+  StyleSheet.create({
+    sections: {
+      gap: space.s12,
+      paddingTop: space.s12,
+      paddingHorizontal: cardMargin,
+    },
+    identity: {
+      gap: space.s8,
+      paddingBottom: space.s20,
+      paddingHorizontal: space.s20,
+    },
+    /** Avatar menutup tepi bawah sampul, dengan cincin sewarna kartu. */
+    avatar: {
+      alignSelf: 'flex-start',
+      marginTop: -36,
+      padding: space.s4,
+      borderRadius: radius.pill,
+      backgroundColor: colors.panel,
+    },
+    buttons: {
+      flexDirection: 'row',
+      gap: space.s12,
+      paddingVertical: space.s4,
+    },
+    email: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      alignItems: 'center',
+      gap: space.s8,
+    },
+    rows: {
+      paddingVertical: space.s8,
+      borderRadius: radius.card,
+      overflow: 'hidden',
+    },
+    padded: {
+      padding: space.s12,
+    },
+    skeletonRow: {
+      minHeight: 76,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: space.s16,
+      paddingHorizontal: space.s20,
+    },
+    skeletonText: {
+      gap: space.s8,
+    },
+  });

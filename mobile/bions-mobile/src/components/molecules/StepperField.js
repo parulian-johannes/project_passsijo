@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
-import { colors, fontFamily, minTouchSize, radius, space, typeScale } from '../../theme';
-import { texts } from '../../utils/texts';
+import { texts } from '../../i18n/texts';
+import { minTouchSize, radius, space, textStyle, useTheme } from '../../theme';
 import AppText from '../atoms/AppText';
+import Button from '../atoms/Button';
 import Icon from '../atoms/Icon';
 import PresetChips from './PresetChips';
 
@@ -28,6 +29,9 @@ const STEP_SIZE = 40;
  * @param {string|null} [props.help] Teks bantuan saat tidak ada error.
  * @param {string|null} [props.error] Pesan error (role alert, ikon + teks, tidak hanya warna).
  * @param {boolean} [props.editable=true]
+ * @param {import('react').Ref<TextInput>} [props.inputRef]
+ * @param {{ label: string, hint: string, onPress: () => void }} [props.next] Pindah ke isian berikutnya: tombol
+ *   keyboard dan tombol di layar (keyboard angka iPhone tidak punya tombol itu).
  * @returns {JSX.Element}
  */
 export default function StepperField({
@@ -43,18 +47,21 @@ export default function StepperField({
   help,
   error,
   editable = true,
+  inputRef,
+  next,
 }) {
+  const { colors, styles, textScale } = useTheme(makeStyles);
   const [isFocused, setFocused] = useState(false);
-  const borderColor = error ? colors.loss : isFocused ? colors.tealLine : colors.canvas;
+  const borderColor = error ? colors.loss : isFocused ? colors.primary : colors.line;
 
   return (
     <View style={styles.wrapper}>
       <View style={styles.labelRow}>
-        <AppText variant="label" color={colors.text}>
+        <AppText variant="label" color={colors.ink}>
           {label}
         </AppText>
         {aside ? (
-          <AppText variant="caption" color={colors.textSubtle} align="right">
+          <AppText variant="caption" color={colors.ink3} align="right">
             {aside}
           </AppText>
         ) : null}
@@ -64,27 +71,40 @@ export default function StepperField({
         <StepButton icon="minus" label={texts.decrease(label)} onPress={onDecrease} disabled={!editable} />
         <View style={styles.center}>
           <TextInput
+            ref={inputRef}
             value={value}
             onChangeText={onChangeText}
+            returnKeyType={next ? 'next' : 'done'}
+            onSubmitEditing={next?.onPress}
+            submitBehavior={next ? 'submit' : 'blurAndSubmit'}
             onFocus={() => setFocused(true)}
             onBlur={() => setFocused(false)}
             keyboardType="number-pad"
             editable={editable}
             selectTextOnFocus
             placeholder="0"
-            placeholderTextColor={colors.textSubtle}
+            placeholderTextColor={colors.ink3}
             accessibilityLabel={`${label}, ${unit}`}
             accessibilityHint={error ?? help ?? undefined}
-            style={styles.input}
+            style={[textStyle('title', textScale), styles.input]}
           />
-          <AppText variant="caption" color={colors.textSubtle} align="center">
+          <AppText variant="caption" color={colors.ink3} align="center">
             {unit}
           </AppText>
         </View>
         <StepButton icon="plus" label={texts.increase(label)} onPress={onIncrease} disabled={!editable} />
       </View>
 
-      <PresetChips label={presetsLabel} items={presets} disabled={!editable} />
+      {next ? (
+        <View style={styles.chipsRow}>
+          <View style={styles.chips}>
+            <PresetChips label={presetsLabel} items={presets} disabled={!editable} />
+          </View>
+          <Button variant="link" title={next.label} accessibilityLabel={next.hint} onPress={next.onPress} />
+        </View>
+      ) : (
+        <PresetChips label={presetsLabel} items={presets} disabled={!editable} />
+      )}
 
       {error ? (
         <View style={styles.message} accessibilityRole="alert" accessibilityLiveRegion="polite">
@@ -96,7 +116,7 @@ export default function StepperField({
           </View>
         </View>
       ) : help ? (
-        <AppText variant="caption" color={colors.textSubtle}>
+        <AppText variant="caption" color={colors.ink3}>
           {help}
         </AppText>
       ) : null}
@@ -106,6 +126,7 @@ export default function StepperField({
 
 /** Tombol bulat 40 dp berlatar teal muda; area tekan 48 dp lewat hitSlop. */
 function StepButton({ icon, label, onPress, disabled }) {
+  const { colors, styles } = useTheme(makeStyles);
   return (
     <Pressable
       onPress={onPress}
@@ -116,20 +137,22 @@ function StepButton({ icon, label, onPress, disabled }) {
       accessibilityState={{ disabled: Boolean(disabled) }}
       style={({ pressed }) => [styles.stepButton, (pressed || disabled) && styles.pressed]}
     >
-      <Icon name={icon} size={20} color={colors.tealDark} />
+      <Icon name={icon} size={20} color={colors.primaryInk} />
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   wrapper: {
     gap: space.s8,
   },
   labelRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: space.s12,
+    columnGap: space.s12,
+    rowGap: space.s4,
   },
   box: {
     minHeight: BOX_HEIGHT,
@@ -138,7 +161,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.s12,
     borderWidth: 1.5,
     borderRadius: radius.r12,
-    backgroundColor: colors.canvas,
+    backgroundColor: colors.bg,
   },
   center: {
     flex: 1,
@@ -148,11 +171,7 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
     padding: 0,
     textAlign: 'center',
-    color: colors.text,
-    fontFamily,
-    fontSize: typeScale.title.fontSize + 2,
-    lineHeight: typeScale.figure.lineHeight - 4,
-    fontWeight: typeScale.title.fontWeight,
+    color: colors.ink,
   },
   stepButton: {
     width: STEP_SIZE,
@@ -160,10 +179,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.pill,
-    backgroundColor: colors.tealTint,
+    backgroundColor: colors.primarySoft,
   },
   pressed: {
     opacity: 0.5,
+  },
+  chipsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.s8,
+    marginRight: -space.s12, // tombol tautan punya jarak dalam sendiri
+  },
+  chips: {
+    flex: 1,
   },
   message: {
     flexDirection: 'row',

@@ -1,9 +1,9 @@
 import { Fragment, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { texts } from '../../i18n/texts';
 import { updateNotificationPreferences } from '../../services/meService';
-import { space } from '../../theme';
+import { space, useLanguage } from '../../theme';
 import { errorMessage } from '../../utils/errors';
-import { texts } from '../../utils/texts';
 import Skeleton from '../atoms/Skeleton';
 import Divider from './Divider';
 import InlineError from './InlineError';
@@ -11,7 +11,7 @@ import Notice from './Notice';
 import SwitchRow from './SwitchRow';
 
 /** Urutan kategori di layar (frame A9 dimulai dari "Order dan settlement", lalu "Komunitas"). */
-const ORDER = ['ORDER', 'CASH', 'COMMUNITY', 'RESEARCH', 'SUPPORT', 'ACCOUNT', 'SECURITY', 'MARKETING'];
+const ORDER = ['ORDER', 'SETTLEMENT', 'CASH', 'COMMUNITY', 'RESEARCH', 'SUPPORT', 'ACCOUNT', 'SECURITY', 'MARKETING'];
 
 /**
  * Saklar notifikasi satu saluran (frame A9 "Notifikasi di aplikasi"). Setiap perubahan langsung disimpan
@@ -24,6 +24,7 @@ const ORDER = ['ORDER', 'CASH', 'COMMUNITY', 'RESEARCH', 'SUPPORT', 'ACCOUNT', '
  * @returns {JSX.Element | null}
  */
 export default function NotificationSwitches({ query, channel }) {
+  useLanguage();
   const [list, setList] = useState(null);
   const [savingKey, setSavingKey] = useState(null);
   const [failure, setFailure] = useState(null);

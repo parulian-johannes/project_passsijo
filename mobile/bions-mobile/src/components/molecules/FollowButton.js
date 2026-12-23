@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Pressable, StyleSheet } from 'react-native';
 import { useAuthorRelation } from '../../hooks/useCommunityData';
+import { texts } from '../../i18n/texts';
 import { setFollow } from '../../services/communityService';
-import { colors, minTouchSize, space } from '../../theme';
+import { minTouchSize, space, useTheme } from '../../theme';
 import { errorMessage } from '../../utils/errors';
-import { texts } from '../../utils/texts';
 import AppText from '../atoms/AppText';
 
 /**
@@ -21,6 +21,7 @@ import AppText from '../atoms/AppText';
  * @returns {JSX.Element | null}
  */
 export default function FollowButton({ author, enabled, needsProfile = false, reloadKey, onNeedProfile }) {
+  const { colors } = useTheme();
   const relationQuery = useAuthorRelation(author.handle, enabled && !needsProfile, reloadKey);
   const [relation, setRelation] = useState(null);
   const [isBusy, setBusy] = useState(false);
@@ -37,7 +38,7 @@ export default function FollowButton({ author, enabled, needsProfile = false, re
         accessibilityHint={texts.followHint(author.displayName)}
         style={({ pressed }) => [styles.button, pressed && styles.pressed]}
       >
-        <AppText variant="small" color={colors.link}>
+        <AppText variant="small" color={colors.ink}>
           {texts.follow}
         </AppText>
       </Pressable>
@@ -71,7 +72,7 @@ export default function FollowButton({ author, enabled, needsProfile = false, re
       accessibilityState={{ selected: following, disabled: isBusy }}
       style={({ pressed }) => [styles.button, (pressed || isBusy) && styles.pressed]}
     >
-      <AppText variant="small" color={following ? colors.textSubtle : colors.link}>
+      <AppText variant="small" color={following ? colors.ink3 : colors.ink}>
         {following ? texts.following : texts.follow}
       </AppText>
     </Pressable>

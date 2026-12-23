@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
-import { colors, radius, space } from '../../theme';
+import { texts } from '../../i18n/texts';
+import { radius, space, useTheme } from '../../theme';
 import { formatDateTimeWib } from '../../utils/datetime';
-import { texts } from '../../utils/texts';
 import AppText from '../atoms/AppText';
 
 /**
@@ -13,6 +13,7 @@ import AppText from '../atoms/AppText';
  * @returns {JSX.Element}
  */
 export default function MessageBubble({ message }) {
+  const { colors, styles } = useTheme(makeStyles);
   const mine = message.authorType === 'CUSTOMER';
   const who = mine ? texts.postYou : texts.supportTeam;
   const when = formatDateTimeWib(message.createdAt);
@@ -22,18 +23,18 @@ export default function MessageBubble({ message }) {
       accessible
       accessibilityLabel={`${who}, ${when}. ${message.body}`}
     >
-      <AppText variant="label" color={mine ? colors.tealDark : colors.textMuted}>
+      <AppText variant="label" color={mine ? colors.primaryInk : colors.ink2}>
         {who}
       </AppText>
       <AppText>{message.body}</AppText>
-      <AppText variant="caption" color={colors.textSubtle}>
+      <AppText variant="caption" color={colors.ink3}>
         {when}
       </AppText>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   bubble: {
     maxWidth: '85%',
     gap: space.s4,
@@ -43,12 +44,12 @@ const styles = StyleSheet.create({
   },
   mine: {
     alignSelf: 'flex-end',
-    backgroundColor: colors.tealTint,
+    backgroundColor: colors.primarySoft,
     borderBottomRightRadius: radius.r8,
   },
   theirs: {
     alignSelf: 'flex-start',
-    backgroundColor: colors.canvas,
+    backgroundColor: colors.panel,
     borderBottomLeftRadius: radius.r8,
   },
 });

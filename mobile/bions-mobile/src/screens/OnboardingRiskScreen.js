@@ -10,15 +10,15 @@ import RadioRow from '../components/molecules/RadioRow';
 import Screen from '../components/molecules/Screen';
 import StepProgress from '../components/molecules/StepProgress';
 import { useRequest } from '../hooks/useRequest';
+import { texts } from '../i18n/texts';
 import {
   getQuestionnaire,
   newApplicationKey,
   submitApplication,
   submitRiskAssessment,
 } from '../services/onboardingService';
-import { colors, space } from '../theme';
+import { space, useTheme } from '../theme';
 import { errorMessage } from '../utils/errors';
-import { texts } from '../utils/texts';
 
 /**
  * Langkah 2 dari 3 (frame A4): satu pertanyaan per layar, pilihan berupa kartu radio. Jawaban terakhir
@@ -28,6 +28,7 @@ import { texts } from '../utils/texts';
  * @returns {JSX.Element}
  */
 export default function OnboardingRiskScreen({ navigation }) {
+  const { colors } = useTheme();
   const [tick, setTick] = useState(0);
   const query = useRequest((signal) => getQuestionnaire(signal), 'risk-questionnaire', { reloadKey: tick });
   const [index, setIndex] = useState(0);
@@ -108,7 +109,7 @@ export default function OnboardingRiskScreen({ navigation }) {
   } else {
     body = (
       <View style={styles.question}>
-        <AppText variant="small" color={colors.textSubtle}>
+        <AppText variant="small" color={colors.ink3}>
           {texts.questionOf(index + 1, questions.length)}
         </AppText>
         <AppText variant="heading" accessibilityRole="header">
@@ -126,7 +127,7 @@ export default function OnboardingRiskScreen({ navigation }) {
             />
           ))}
         </View>
-        <AppText variant="caption" color={colors.textSubtle}>
+        <AppText variant="caption" color={colors.ink3}>
           {questionnaire.disclaimer || texts.riskDisclaimer}
         </AppText>
       </View>
@@ -137,7 +138,7 @@ export default function OnboardingRiskScreen({ navigation }) {
     <Screen
       title={texts.onboardingTitle}
       onBack={() => navigation.goBack()}
-      contentTop={space.s16}
+      card
       noBottomInset
       footer={
         <BottomActionBar reason={isSending ? texts.onboardingOpening : null}>

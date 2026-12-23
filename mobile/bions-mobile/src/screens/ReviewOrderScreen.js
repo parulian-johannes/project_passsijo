@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import AppText from '../components/atoms/AppText';
 import Button from '../components/atoms/Button';
@@ -11,32 +11,36 @@ import Notice from '../components/molecules/Notice';
 import OrderReviewDetails from '../components/molecules/OrderReviewDetails';
 import ReviewHero from '../components/molecules/ReviewHero';
 import Screen from '../components/molecules/Screen';
+import SlideToConfirm from '../components/molecules/SlideToConfirm';
 import WhatNextSheet from '../components/molecules/WhatNextSheet';
 import { useFocusReload } from '../hooks/useFocusReload';
+import { useGuardedSubmit } from '../hooks/useGuardedSubmit';
 import { useCash, useOrderEstimate } from '../hooks/useOrderData';
 import { usePosition } from '../hooks/useStockData';
+import { texts } from '../i18n/texts';
 import { submitOrder } from '../services/orderSubmission';
 import { useAccountStore } from '../store/useAccountStore';
 import { useAuthStore } from '../store/useAuthStore';
-import { colors, space } from '../theme';
+import { cardMargin, space, useTheme } from '../theme';
 import { formatDateTimeWib, formatShortDate, formatTimeWib } from '../utils/datetime';
 import { isOrderRefusal, orderErrorMessage, plainError } from '../utils/errors';
 import { formatInteger, formatRupiah } from '../utils/money';
 import { LOT_SIZE } from '../utils/orders';
-import { texts } from '../utils/texts';
 
 /**
  * Tinjau order beli dan jual (frame I7, I12b, guide §12.4), mengikuti review web. Semua angka dari
  * GET /orders/estimate: tidak ada tarif di app. Order hanya bisa dikirim bila estimasi ada; penolakan server
  * (400/404/409) tampil sebagai alasan yang bisa diperbaiki, gangguan lain (503, jaringan) bisa dicoba lagi.
- * Kirim mengikuti guide §12.1/12.3 lewat services/orderSubmission (Idempotency-Key per niat,
- * disimpan sebelum kirim, tanpa retry otomatis). Selama mengirim, tombol dan navigasi terkunci (frame I8).
+ * Konfirmasi dengan geser atau tombol; keduanya lewat hooks/useGuardedSubmit, lalu services/orderSubmission
+ * (Idempotency-Key per niat, disimpan sebelum kirim, tanpa retry otomatis). Selama mengirim, tombol dan navigasi
+ * terkunci (frame I8).
  *
  * Params: { side ('BUY'|'SELL'), instrumentId, symbol, name, quantity (lembar), limitPrice (string uang), lotSize }.
  *
  * @returns {JSX.Element}
  */
 export default function ReviewOrderScreen({ navigation, route }) {
+  const { colors } = useTheme();
   const { instrumentId, symbol, name, quantity, limitPrice, lotSize = LOT_SIZE } = route.params;
   const side = route.params.side === 'SELL' ? 'SELL' : 'BUY';
   const isSell = side === 'SELL';
@@ -47,10 +51,7 @@ export default function ReviewOrderScreen({ navigation, route }) {
   const reloadAccount = useAccountStore((s) => s.load);
   const reloadKey = useFocusReload();
   const userId = useAuthStore((s) => s.user?.userId ?? null);
-  const [isSubmitting, setSubmitting] = useState(false);
-  const [sendError, setSendError] = useState(null);
   const [isWhatNextOpen, setWhatNextOpen] = useState(false);
-  const submittingRef = useRef(false);
 
   const order = useMemo(
     () =>
@@ -64,7 +65,7 @@ export default function ReviewOrderScreen({ navigation, route }) {
   const data = estimate.error ? null : estimate.data;
   const isRunClosed = estimate.error?.code === 'PAPER_RUN_CLOSED';
   const isRefused = isOrderRefusal(estimate.error) && !isRunClosed;
-  const canSend = data != null;
+  const canSend = data != null && userId != null;
 
   // Dana yang tersedia sekarang (seperti web): daya beli untuk Beli, saham yang bisa dijual untuk Jual.
   const cash = useCash(isSell ? null : accountId, reloadKey);
@@ -76,49 +77,32 @@ export default function ReviewOrderScreen({ navigation, route }) {
     funds = formatRupiah(cash.data?.buyingPower ?? null);
   }
 
-  // Frame I8: selama menunggu server, keluar dari layar (tombol kembali, gestur, Android back) ditahan.
-  useEffect(
-    () =>
-      navigation.addListener('beforeRemove', (event) => {
-        if (submittingRef.current) event.preventDefault();
-      }),
-    [navigation],
-  );
-
-  const send = async () => {
-    if (submittingRef.current || !order || !canSend || userId == null) return;
-    submittingRef.current = true;
-    setSubmitting(true);
-    setSendError(null);
-    const intent = { order, userId, symbol, name: name ?? null, lotSize };
-    let outcome;
-    try {
-      outcome = await submitOrder(intent);
-    } catch (error) {
-      // Gagal sebelum request terkirim (mis. penyimpanan perangkat): tidak ada order yang dibuat.
-      outcome = { kind: 'retryable', error };
-    } finally {
-      submittingRef.current = false;
-      setSubmitting(false);
-    }
-    if (outcome.kind === 'retryable') {
-      setSendError(outcome.error);
-      return;
-    }
-    if (outcome.kind === 'rejected' && outcome.error.code === 'PAPER_RUN_CLOSED') reloadAccount();
-    navigation.replace('OrderResult', {
-      result: outcome.kind,
-      intent: outcome.pending ?? { ...intent, sentAt: new Date().toISOString() },
-      order: outcome.order ?? null,
-      error: outcome.error ? plainError(outcome.error) : null,
-    });
-  };
+  const intent = { order, userId, symbol, name: name ?? null, lotSize };
+  const { confirm, isSubmitting, error: sendError } = useGuardedSubmit({
+    navigation,
+    isReady: canSend,
+    owner: { userId, accountId, paperRunId },
+    reviewedAt: estimate.updatedAt,
+    change: 'order',
+    submit: () => submitOrder(intent),
+    onStale: estimate.refetch,
+    onOutcome: (outcome) => {
+      if (outcome.kind === 'rejected' && outcome.error.code === 'PAPER_RUN_CLOSED') reloadAccount();
+      navigation.replace('OrderResult', {
+        result: outcome.kind,
+        intent: outcome.pending ?? { ...intent, sentAt: new Date().toISOString() },
+        order: outcome.order ?? null,
+        error: outcome.error ? plainError(outcome.error) : null,
+      });
+    },
+  });
 
   let blockedReason = null;
   if (isSubmitting) blockedReason = texts.sendingNote;
   else if (isRefused) blockedReason = texts.issuesReason;
   else if (!data) blockedReason = estimate.error ? null : texts.previewLoading;
 
+  const sendTitle = isSell ? texts.sendSell : texts.sendBuy;
   const lots = Math.floor(quantity / lotSize);
   const accountLine = accountLabel && paperRunId != null ? texts.accountLine(accountLabel, runNumber) : null;
   const expires = data?.expiresAt ? formatDateTimeWib(data.expiresAt) : '';
@@ -143,16 +127,21 @@ export default function ReviewOrderScreen({ navigation, route }) {
       fullWidth
       noBottomInset
       footer={
-        <BottomActionBar reason={blockedReason}>
-          <Button
-            flex
-            variant={isSell ? 'sell' : 'buy'}
-            title={isSell ? texts.sendSell : texts.sendBuy}
-            loading={isSubmitting}
-            loadingTitle={texts.sending}
-            disabled={!canSend || userId == null}
-            onPress={send}
-          />
+        <BottomActionBar stacked reason={blockedReason}>
+          {isSubmitting ? (
+            <Button title={sendTitle} loading loadingTitle={texts.sending} onPress={confirm} />
+          ) : (
+            <>
+              <SlideToConfirm title={texts.slideTo(sendTitle)} onConfirm={confirm} disabled={!canSend} />
+              <Button
+                variant="link"
+                title={texts.confirmWithoutSlide}
+                accessibilityLabel={texts.confirmLabel(sendTitle)}
+                disabled={!canSend}
+                onPress={confirm}
+              />
+            </>
+          )}
         </BottomActionBar>
       }
     >
@@ -209,7 +198,7 @@ export default function ReviewOrderScreen({ navigation, route }) {
         <Notice kind="info" title={texts.simOrderTitle} body={texts.simOrderBody} />
         {data?.asOf ? (
           <View style={styles.asOf}>
-            <AppText variant="caption" color={colors.textSubtle}>
+            <AppText variant="caption" color={colors.ink3}>
               {texts.previewAsOf(formatTimeWib(data.asOf))}
             </AppText>
           </View>
@@ -234,20 +223,20 @@ export default function ReviewOrderScreen({ navigation, route }) {
 const styles = StyleSheet.create({
   hero: {
     paddingTop: space.s12,
-    paddingHorizontal: space.s20,
+    paddingHorizontal: cardMargin,
   },
   padded: {
     paddingTop: space.s16,
-    paddingHorizontal: space.s20,
+    paddingHorizontal: cardMargin,
   },
   /** Pemberitahuan dipisah dari rincian angka oleh jeda bagian, lalu diberi ruang 20. */
   notices: {
     paddingTop: space.s20,
     paddingBottom: space.s20,
-    paddingHorizontal: space.s20,
+    paddingHorizontal: cardMargin,
     gap: space.s12,
   },
   asOf: {
-    paddingHorizontal: space.s4,
+    paddingHorizontal: space.s8,
   },
 });

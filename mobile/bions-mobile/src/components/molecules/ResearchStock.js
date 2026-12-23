@@ -1,8 +1,8 @@
 import { StyleSheet, View } from 'react-native';
 import { useQuote } from '../../hooks/useStockData';
-import { colors, space } from '../../theme';
+import { texts } from '../../i18n/texts';
+import { space, useLanguage, useTheme } from '../../theme';
 import { formatPrice } from '../../utils/money';
-import { texts } from '../../utils/texts';
 import AppText from '../atoms/AppText';
 import Button from '../atoms/Button';
 
@@ -18,12 +18,14 @@ import Button from '../atoms/Button';
  * @returns {JSX.Element}
  */
 export default function ResearchStock({ symbol, instrument, reloadKey, onOpen }) {
+  useLanguage();
   if (!instrument) return <StockText symbol={symbol} detail={texts.researchStockUnknown} />;
   return <KnownStock symbol={symbol} instrument={instrument} reloadKey={reloadKey} onOpen={onOpen} />;
 }
 
 /** Saham yang ada di pasar simulasi: harga terakhir dimuat dari /quote. */
 function KnownStock({ symbol, instrument, reloadKey, onOpen }) {
+  useLanguage();
   const quote = useQuote(instrument.instrumentId, reloadKey);
   const last = formatPrice(quote.data?.lastPrice ?? null);
   return (
@@ -35,10 +37,11 @@ function KnownStock({ symbol, instrument, reloadKey, onOpen }) {
 }
 
 function StockText({ symbol, detail }) {
+  const { colors } = useTheme();
   return (
     <View>
       <AppText variant="label">{symbol}</AppText>
-      <AppText variant="small" color={colors.textSubtle}>
+      <AppText variant="small" color={colors.ink3}>
         {detail}
       </AppText>
     </View>
