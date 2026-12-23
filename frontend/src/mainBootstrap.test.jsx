@@ -75,6 +75,7 @@ describe('main.jsx decides whether the mock API starts', () => {
     expect(showDemoUnavailable).toHaveBeenCalledTimes(1);
     expect(render).not.toHaveBeenCalled();
     expect(bootstrapSession).not.toHaveBeenCalled();
+    expect(log).not.toHaveBeenCalled(); // the notice on the page says it; nothing is printed in the console
     log.mockRestore();
   });
 

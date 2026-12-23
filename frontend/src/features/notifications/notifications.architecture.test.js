@@ -83,6 +83,6 @@ describe('Batch 17c: the notification feature', () => {
 
   it('no dependency was added', () => {
     const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
-    expect(Object.keys(pkg.dependencies).sort()).toEqual(['react', 'react-dom', 'react-router', 'zustand']);
+    expect(Object.keys(pkg.dependencies).sort()).toEqual(['immer', 'react', 'react-dom', 'react-router', 'zustand']);
   });
 });

@@ -194,7 +194,8 @@ describe('"Peran dan akses" (FigCraft s64) is read only, and "Log audit" (s63) i
     await heading('Peran dan akses');
     const roles = within(screen.getByRole('list', { name: 'Peran aktif' }));
     expect(roles.getAllByRole('listitem').map((item) => item.textContent)).toEqual(['DukunganMembuka: Dukungan.', 'ModeratorMembuka: Moderasi.']);
-    expect(screen.getByText('staf_multi_sari')).toBeInTheDocument();
+    expect(screen.getByText('st***i')).toBeInTheDocument(); // the user name is masked (utils/credentialMask.js)
+    expect(screen.queryByText('staf_multi_sari')).toBeNull();
     expect(screen.getByRole('heading', { name: 'Administrasi peran' })).toBeInTheDocument();
     expect(screen.getByText('Belum tersedia')).toBeInTheDocument();
     expect(within(screen.getByRole('main')).queryAllByRole('button')).toEqual([]);

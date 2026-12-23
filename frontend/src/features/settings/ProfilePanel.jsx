@@ -1,4 +1,4 @@
-import { DetailRow, ErrorState, InlineNotice, LoadingState, StatusBadge } from '../../components/index.js';
+import { DetailRow, ErrorState, InlineNotice, LoadingState, MaskedValue, StatusBadge } from '../../components/index.js';
 import { useT } from '../../i18n/index.js';
 import { SETTINGS_MESSAGES } from './messages.js';
 import { SettingsCard } from './SettingsCard.jsx';
@@ -22,9 +22,9 @@ export function ProfilePanel({ section }) {
         <>
           {section.stale ? <p role="status" className="mt-4 rounded-md bg-warning-soft px-4 py-3 text-label text-warning">{t('stale')}</p> : null}
           <dl className="mt-6 flex flex-col gap-4 text-body">
-            <DetailRow label={t('profile.username')}>{section.data.username}</DetailRow>
+            <DetailRow label={t('profile.username')}><MaskedValue value={section.data.username} kind="username" label={t('profile.username')} /></DetailRow>
             <DetailRow label={t('profile.email')}>
-              <span className="break-all">{section.data.emailLabel}</span>
+              {section.data.email === null ? <span className="break-all">{section.data.emailLabel}</span> : <MaskedValue value={section.data.email} kind="email" label={t('profile.email')} />}
               {section.data.emailVerifiedLabel ? <StatusBadge tone={section.data.emailVerified ? 'aktif' : 'menunggu'} className="ml-2 align-middle">{section.data.emailVerifiedLabel}</StatusBadge> : null}
             </DetailRow>
             <DetailRow label={t('profile.status')}>{section.data.statusLabel}</DetailRow>

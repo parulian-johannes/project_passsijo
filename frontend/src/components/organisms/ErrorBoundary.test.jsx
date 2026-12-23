@@ -18,6 +18,22 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 describe('ErrorBoundary', () => {
+  it('prints a caught error in development with any token redacted', () => {
+    const jwt = 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.c2lnbmF0dXJl';
+    function Leaky() {
+      throw new Error(`request failed with Authorization: Bearer ${jwt}`);
+    }
+    render(
+      <ErrorBoundary>
+        <Leaky />
+      </ErrorBoundary>,
+    );
+    const printed = console.error.mock.calls.filter((call) => call[0] === 'ErrorBoundary caught an error:');
+    expect(printed).toHaveLength(1);
+    expect(JSON.stringify(printed)).not.toContain(jwt);
+    expect(printed[0][1]).toContain('Bearer [REDACTED]');
+  });
+
   it('renders its children when nothing fails', () => {
     shouldThrow = false;
     render(

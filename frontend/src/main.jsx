@@ -39,8 +39,7 @@ async function start() {
       const { showDemoUnavailable } = await import('./mocks/demoBanner.js')
       try {
         await startMockWorker()
-      } catch (error) {
-        console.error(error)
+      } catch {
         showDemoUnavailable(rootElement) // a browser without service workers: say so instead of a blank page
         return
       }

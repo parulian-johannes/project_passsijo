@@ -28,10 +28,13 @@ describe('Batch 8a boundaries', () => {
     expect(imports.sort()).toEqual(['./dates.js', './identifiers.js']);
   });
 
-  it('auth store, API, errors and contracts keep browser storage out', () => {
-    for (const file of ['src/stores/useAuthStore.js', 'src/services/authApi.js', 'src/services/authErrors.js', 'src/utils/authContract.js']) {
+  it('auth store, API, errors and contracts keep browser storage out (the store: sessionStorage only, through persist)', () => {
+    for (const file of ['src/services/authApi.js', 'src/services/authErrors.js', 'src/utils/authContract.js']) {
       expect(read(file), file).not.toMatch(/localStorage|sessionStorage|indexedDB|document\.cookie/);
     }
+    const store = read('src/stores/useAuthStore.js');
+    expect(store).not.toMatch(/localStorage|indexedDB|document\.cookie/);
+    expect(store).toMatch(/partialize: partializeAuth/); // what reaches sessionStorage is the allowlist of useAuthStore.test.js
   });
 
   it('the service never builds a Bearer header, retries, refreshes by itself or logs (those are later batches)', () => {
@@ -60,7 +63,7 @@ describe('Batch 8a boundaries', () => {
 
   it('no new dependency was added for authentication', () => {
     const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
-    expect(Object.keys(pkg.dependencies).sort()).toEqual(['react', 'react-dom', 'react-router', 'zustand']);
+    expect(Object.keys(pkg.dependencies).sort()).toEqual(['immer', 'react', 'react-dom', 'react-router', 'zustand']); // immer: the auth store's zustand middleware
   });
 });
 
@@ -238,8 +241,10 @@ describe('Batch 8c-5e (sign-out marker storage)', () => {
   const sources = walk(src).map(rel).filter((file) => /\.jsx?$/.test(file) && !/\.test\./.test(file));
 
   it('does not allow alternate persistence or JavaScript cookie access', () => {
-    // The one exception (Batch 14e): the note of orders without an answer. It holds no token, see unresolvedOrderStore.test.js.
-    for (const file of sources.filter((name) => name !== 'src/services/unresolvedOrderStore.js')) {
+    // The exceptions: the note of orders without an answer (Batch 14e; no token, see unresolvedOrderStore.test.js), and the auth store's persist
+    // middleware, which keeps only the last user name and an unacknowledged session-ended notice (no token, see useAuthStore.test.js).
+    const allowed = ['src/services/unresolvedOrderStore.js', 'src/stores/useAuthStore.js'];
+    for (const file of sources.filter((name) => !allowed.includes(name))) {
       expect(read(file), file).not.toMatch(/\b(?:sessionStorage|indexedDB)\b|document\s*(?:\.\s*cookie\b|\[\s*['"]cookie['"]\s*\])/);
     }
   });

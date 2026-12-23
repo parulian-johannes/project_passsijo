@@ -4,6 +4,7 @@ import { leaveVerification } from '../../features/auth/authActions.js';
 import { LANGUAGES, useT } from '../../i18n/index.js';
 import { useAuthStore } from '../../stores/useAuthStore.js';
 import { usePreferencesStore } from '../../stores/usePreferencesStore.js';
+import { maskEmail, maskUsername } from '../../utils/credentialMask.js';
 import { usePageEntrance } from '../usePageEntrance.js';
 import { useRouteFocus } from '../useRouteFocus.js';
 import { BrandLogo } from './BrandLogo.jsx';
@@ -30,7 +31,12 @@ export function PublicLayout() {
   const onVerify = pathname === '/verify-device';
   // Batch 18c: /onboarding is a signed-in page in this layout (prototype s9: "Masuk sebagai ... Keluar"). "Keluar" is the same sign-out service as the account menu (useExit): no new lifecycle.
   const onOnboarding = pathname === '/onboarding';
-  const who = useAuthStore((state) => (onOnboarding && state.status === 'authenticated' ? state.user?.email ?? state.user?.username ?? null : null));
+  // masked: the header is in view on every step, so the sign-in data is never drawn in full there (utils/credentialMask.js)
+  const who = useAuthStore((state) => {
+    if (!onOnboarding || state.status !== 'authenticated') return null;
+    if (state.user?.email) return maskEmail(state.user.email);
+    return state.user?.username ? maskUsername(state.user.username) : null;
+  });
   const exit = useExit();
 
   return (

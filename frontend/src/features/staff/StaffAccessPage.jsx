@@ -1,5 +1,6 @@
 import { describeGrant, STAFF_GRANTS, STAFF_PAGES } from '../../utils/staffPermissions.js';
 import { EmptyState } from '../../components/index.js';
+import { maskUsername } from '../../utils/credentialMask.js';
 
 const CARD = 'min-w-0 rounded-card bg-panel p-5 shadow-card sm:p-8';
 const CHIP = 'inline-flex min-h-8 items-center rounded-pill bg-bg px-3 text-label text-ink';
@@ -25,7 +26,7 @@ export function StaffAccessPage({ username, grants }) {
       </div>
       <section aria-labelledby="akses-saya" className={CARD}>
         <h2 id="akses-saya" className="text-section text-ink">Akses saya saat ini</h2>
-        <p className="mt-1 text-label text-ink-2">Masuk sebagai <span className="break-words font-bold text-ink">{username}</span>.</p>
+        <p className="mt-1 text-label text-ink-2">Masuk sebagai <span className="break-words font-bold text-ink">{maskUsername(username)}</span>.</p>
         {grants.known.length + grants.unknown.length === 0 ? (
           <div className="mt-4"><EmptyState embedded title="Tidak ada peran aktif." description="Akun ini tidak memiliki peran staf yang aktif." /></div>
         ) : (

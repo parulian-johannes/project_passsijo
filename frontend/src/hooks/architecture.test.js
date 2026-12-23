@@ -82,21 +82,24 @@ describe('architecture of stores and hooks (Batch 6)', () => {
     }
   });
 
-  it('only the preferences store, the sign-out marker wrapper and the note of unresolved orders touch browser storage', () => {
+  it('only the two persisted stores, the sign-out marker wrapper and the note of unresolved orders touch browser storage', () => {
     const users = code.filter((p) => /localStorage|sessionStorage/.test(strip(readFileSync(p, 'utf8')))).map(rel);
-    expect(users.sort()).toEqual(['src/services/signOutMarker.js', 'src/services/unresolvedOrderStore.js', 'src/stores/usePreferencesStore.js']);
+    expect(users.sort()).toEqual(['src/services/signOutMarker.js', 'src/services/unresolvedOrderStore.js', 'src/stores/useAuthStore.js', 'src/stores/usePreferencesStore.js']);
   });
 
-  it('only the preferences store uses the persist middleware, and it always has a partialize allowlist', () => {
+  it('only the preferences and auth stores use the zustand middlewares, and persist always has a partialize allowlist', () => {
     const users = code.filter((p) => /zustand\/middleware/.test(readFileSync(p, 'utf8'))).map(rel);
-    expect(users).toEqual(['src/stores/usePreferencesStore.js']);
+    expect(users.sort()).toEqual(['src/stores/useAuthStore.js', 'src/stores/usePreferencesStore.js']);
     expect(read('src/stores/usePreferencesStore.js')).toMatch(/partialize:\s*partializePreferences/);
+    expect(read('src/stores/useAuthStore.js')).toMatch(/partialize:\s*partializeAuth/);
+    expect(read('src/stores/useWorkspaceStore.js')).not.toMatch(/persist|immer/); // the workspace stays in memory
   });
 
-  it('zustand is a pinned dependency, immer is not needed, and the project is still JavaScript only', () => {
+  it('zustand and immer are pinned dependencies (immer only for the auth store), and the project is still JavaScript only', () => {
     const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
     expect(pkg.dependencies.zustand).toMatch(/^\d+\.\d+\.\d+$/);
-    expect(pkg.dependencies.immer).toBeUndefined();
+    expect(pkg.dependencies.immer).toMatch(/^\d+\.\d+\.\d+$/);
+    expect(code.filter((p) => /from ['"](?:immer|zustand\/middleware\/immer)['"]/.test(readFileSync(p, 'utf8'))).map(rel)).toEqual(['src/stores/useAuthStore.js']);
     expect(pkg.devDependencies.typescript).toBeUndefined();
     expect(walk(src).filter((p) => /\.tsx?$/.test(p))).toEqual([]);
   });

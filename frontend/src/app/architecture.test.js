@@ -15,12 +15,19 @@ const app = code.filter((p) => rel(p).startsWith('src/app/'));
 const read = (p) => strip(readFileSync(p, 'utf8'));
 
 describe('architecture of layouts, routing and state components (Batch 7)', () => {
-  it('react-router is a pinned dependency (7.18.7), and no other router, i18n or state library was added', () => {
+  it('react-router is a pinned dependency (7.18.7), and no other router, i18n or state library was added (immer only as the zustand middleware of the auth store)', () => {
     const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
     expect(pkg.dependencies['react-router']).toBe('7.18.7');
-    for (const name of ['react-router-dom', 'immer', 'i18next', 'react-i18next', 'react-intl', 'typescript']) {
+    expect(pkg.dependencies.immer).toBe('11.2.26');
+    for (const name of ['react-router-dom', 'i18next', 'react-i18next', 'react-intl', 'typescript']) {
       expect(pkg.dependencies[name] ?? pkg.devDependencies[name], name).toBeUndefined();
     }
+  });
+
+  it('the access token is read only by the services and the auth store: no page, layout, hook or component holds it (so React DevTools never shows it)', () => {
+    const holders = code.filter((p) => /\baccessToken\b/.test(read(p))).map(rel);
+    for (const file of holders) expect(/^src\/(services|stores)\/|^src\/utils\/authContract\.js$|^src\/mocks\//.test(file), file).toBe(true);
+    expect(holders).toContain('src/stores/useAuthStore.js');
   });
 
   it('only src/app uses the router: components, stores, hooks and services do not', () => {

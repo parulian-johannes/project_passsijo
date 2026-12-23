@@ -12,7 +12,7 @@ describe('component folders follow Atomic Design', () => {
   });
 
   it('molecules', () => {
-    expect(Object.keys(molecules).sort()).toEqual(['ChoiceGroup', 'DetailRow', 'FormField', 'InlineNotice', 'ModeSwitch', 'QuoteSummary', 'Reveal', 'SearchBar', 'Skeleton']); // Batch 15c: DetailRow, the shared labelled line. Batch 17b: InlineNotice, the result of an action in words. Reveal and Skeleton: the motion work
+    expect(Object.keys(molecules).sort()).toEqual(['ChoiceGroup', 'DetailRow', 'FormField', 'InlineNotice', 'MaskedValue', 'ModeSwitch', 'QuoteSummary', 'Reveal', 'SearchBar', 'Skeleton']); // Batch 15c: DetailRow, the shared labelled line. Batch 17b: InlineNotice, the result of an action in words. Reveal and Skeleton: the motion work
   });
 
   it('organisms', () => {

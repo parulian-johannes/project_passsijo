@@ -4,6 +4,7 @@ import { LoginPage } from '../../features/auth/LoginPage.jsx';
 import { submitCredentials } from '../../features/auth/authActions.js';
 import { readRegistrationHandoff } from '../../features/auth/registrationHandoff.js';
 import { useLanguage } from '../../i18n/index.js';
+import { useAuthStore } from '../../stores/useAuthStore.js';
 import { verifyDevicePathFor } from '../routePolicy.js';
 import { SignedInRedirect } from './SignedInRedirect.jsx';
 import { useExitNotice } from './useExitNotice.js';
@@ -27,6 +28,8 @@ export function LoginRoute() {
     if (readRegistrationHandoff(arrival) !== null) navigate({ pathname, search }, { replace: true, state: null });
   }, [arrival, navigate, pathname, search]);
   const notice = exitNotice ?? handoff?.notice ?? null;
+  // The user name of this tab's last session (the auth store keeps it in sessionStorage over a reload; never a password).
+  const lastUsername = useAuthStore((state) => state.lastUsername);
 
   const onSubmit = useCallback(async ({ username, password, signal }) => {
     const outcome = await submitCredentials({ username, password, signal });
@@ -35,7 +38,7 @@ export function LoginRoute() {
 
   return (
     <SignedInRedirect>
-      <LoginPage onSubmit={onSubmit} notice={notice} initialUsername={handoff?.username ?? ''} ForgotLink={ForgotLink} />
+      <LoginPage onSubmit={onSubmit} notice={notice} initialUsername={handoff?.username ?? lastUsername ?? ''} ForgotLink={ForgotLink} />
     </SignedInRedirect>
   );
 }

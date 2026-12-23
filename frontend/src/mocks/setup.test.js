@@ -88,10 +88,10 @@ describe('an API request without a handler never reaches a real backend', () => 
 describe('startMockWorker', () => {
   const fakeWorker = () => ({ start: vi.fn().mockResolvedValue(undefined) });
 
-  it('starts the worker with the unhandled-request rule and the service worker file under the base path', async () => {
+  it('starts the worker quiet (no MSW lines in the console), with the unhandled-request rule and the service worker file under the base path', async () => {
     const mockWorker = fakeWorker();
     await startMockWorker({ baseUrl: '/app/', search: '', target: {}, mockWorker });
-    expect(mockWorker.start).toHaveBeenCalledWith({ onUnhandledFrame, serviceWorker: { url: '/app/mockServiceWorker.js' } });
+    expect(mockWorker.start).toHaveBeenCalledWith({ quiet: true, onUnhandledFrame, serviceWorker: { url: '/app/mockServiceWorker.js' } });
   });
 
   it('installs frozen developer controls on the window', async () => {

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ACCESS_EXPIRES_AT, CUSTOMER, SESSION_EXPIRES_AT, STAFF, sessionOf } from '../test/authFixtures.js';
-import { AUTH_STATUSES, resetAuthStoreForTests, selectIsAuthenticated, useAuthStore } from './useAuthStore.js';
+import { AUTH_STATUSES, AUTH_STORAGE_KEY, partializeAuth, resetAuthStoreForTests, sanitizeStoredAuth, selectIsAuthenticated, useAuthStore } from './useAuthStore.js';
 
 const act = () => useAuthStore.getState();
 const session = sessionOf(CUSTOMER);
@@ -13,6 +13,22 @@ const CHALLENGE = Object.freeze({
   expiresAt: '2026-12-14T08:10:00Z',
   attemptsLeft: 5,
 });
+
+/** What persist wrote for this tab, parsed (null when nothing). */
+const stored = () => {
+  const text = sessionStorage.getItem(AUTH_STORAGE_KEY);
+  return text === null ? null : JSON.parse(text);
+};
+
+/** Only the one allowed key in sessionStorage, nothing in localStorage, and only the allowlisted fields in it. */
+function expectOnlyAllowedStorage() {
+  expect(localStorage.length).toBe(0);
+  for (let index = 0; index < sessionStorage.length; index += 1) expect(sessionStorage.key(index)).toBe(AUTH_STORAGE_KEY);
+  const record = stored();
+  if (record !== null) expect(Object.keys(record.state).sort()).toEqual(['carriedNotice', 'lastUsername']);
+  const text = sessionStorage.getItem(AUTH_STORAGE_KEY) ?? '';
+  expect(text).not.toMatch(/token|password|"code"|challenge|refresh|ExpiresAt|userId|email/i);
+}
 
 beforeEach(() => {
   localStorage.clear();
@@ -159,8 +175,8 @@ describe('the challenge (the code screen) lives in memory only', () => {
   it('is never written to browser storage, and holds no code or password', () => {
     act().requireVerification(CHALLENGE);
     act().updateAttemptsLeft(2, act().generation);
-    expect(localStorage.length).toBe(0);
-    expect(sessionStorage.length).toBe(0);
+    expectOnlyAllowedStorage();
+    expect(JSON.stringify(stored())).not.toContain(CHALLENGE.challengeId);
     expect(Object.keys(act().challenge).sort()).toEqual(['attemptsLeft', 'challengeId', 'expiresAt', 'method', 'purpose', 'sentTo']);
     expect(JSON.stringify(act())).not.toMatch(/password|"code"|refreshToken/i);
   });
@@ -293,27 +309,39 @@ describe('an old session is invalidated', () => {
 });
 
 describe('nothing sensitive reaches browser storage', () => {
-  it('never writes to localStorage or sessionStorage, whatever happens', () => {
+  it('never writes the token, the profile or the challenge, whatever happens (only sessionStorage, only the allowlist)', () => {
     act().setSession(session);
     act().acceptRefreshedToken('another-token', act().generation);
     act().updateUser(CUSTOMER, act().generation);
+    expectOnlyAllowedStorage();
     act().requireVerification(CHALLENGE);
     act().markUnavailable();
     act().startChecking();
     act().clearSession();
     act().markAnonymous();
-    expect(localStorage.length).toBe(0);
-    expect(sessionStorage.length).toBe(0);
+    expectOnlyAllowedStorage();
+    act().setSession(session);
+    act().acceptRefreshedToken('another-token', act().generation);
+    act().endSession('SESSION_EXPIRED', act().generation); // the one case that writes
+    expectOnlyAllowedStorage();
+    expect(sessionStorage.getItem(AUTH_STORAGE_KEY)).not.toContain(session.accessToken);
+    expect(sessionStorage.getItem(AUTH_STORAGE_KEY)).not.toContain('another-token');
   });
 
-  it('has no persist API (it is not a persisted store)', () => {
-    expect(useAuthStore.persist).toBeUndefined();
+  it('is a persisted store (zustand persist) over sessionStorage, under one key, that writes only while a notice waits', () => {
+    expect(typeof useAuthStore.persist?.rehydrate).toBe('function');
+    expect(useAuthStore.persist.getOptions().name).toBe(AUTH_STORAGE_KEY);
+    act().setSession(session);
+    expect(localStorage.length + sessionStorage.length).toBe(0); // a session alone leaves no trace
+    act().endSession('SESSION_EXPIRED', act().generation);
+    expect(localStorage.length).toBe(0);
+    expect(stored()).toEqual({ state: { lastUsername: CUSTOMER.username, carriedNotice: { kind: 'sessionEnded', reason: 'SESSION_EXPIRED' } }, version: 1 });
   });
 
   it('holds no password, no code and no refresh token', () => {
     act().setSession(session);
     const keys = Object.keys(act()).filter((key) => typeof act()[key] !== 'function');
-    expect(keys.sort()).toEqual(['accessToken', 'accessTokenExpiresAt', 'challenge', 'generation', 'sessionExpiresAt', 'sessionNotice', 'status', 'user']);
+    expect(keys.sort()).toEqual(['accessToken', 'accessTokenExpiresAt', 'carriedNotice', 'challenge', 'generation', 'lastUsername', 'sessionExpiresAt', 'sessionNotice', 'status', 'user']);
   });
 });
 
@@ -470,5 +498,101 @@ describe('guarded sign-in actions (Batch 8e-3)', () => {
     act().requireVerification(CHALLENGE);
     act().acceptSignedInSession(fresh(), act().generation);
     expect(localStorage.length + sessionStorage.length).toBe(0);
+    expect(act().lastUsername).toBe(act().user.username); // in memory, for a session that may end by itself
+  });
+});
+
+describe('persist: what a reload may keep (sessionStorage, this tab only)', () => {
+  /** A reload: the page starts again from "checking", then persist reads storage back. */
+  async function reload() {
+    const text = sessionStorage.getItem(AUTH_STORAGE_KEY);
+    resetAuthStoreForTests();
+    if (text !== null) sessionStorage.setItem(AUTH_STORAGE_KEY, text);
+    await useAuthStore.persist.rehydrate();
+  }
+
+  it('a sign-out forgets the user name at once: nothing of one user is left for the next', async () => {
+    act().setSession(session);
+    act().clearSession();
+    expect(act().lastUsername).toBeNull();
+    act().setSession(session);
+    act().endSession('SIGNED_OUT', act().generation, { explicitSignOut: true });
+    expect(act().lastUsername).toBeNull();
+    expect(localStorage.length + sessionStorage.length).toBe(0);
+    await reload();
+    expect(act()).toMatchObject({ status: 'checking', lastUsername: null, accessToken: null, user: null, carriedNotice: null });
+  });
+
+  it('a session that ended by itself keeps the user name with its notice, over a reload, and never the token', async () => {
+    act().setSession(session);
+    act().endSession('TOKEN_EXPIRED', act().generation);
+    expect(act().lastUsername).toBe(CUSTOMER.username);
+    await reload();
+    expect(act()).toMatchObject({ status: 'checking', lastUsername: CUSTOMER.username, accessToken: null, user: null });
+    expect(sessionStorage.getItem(AUTH_STORAGE_KEY)).not.toContain(session.accessToken);
+  });
+
+  it('carries an unacknowledged "session ended" notice over a reload, to the anonymous context the startup check settles on', async () => {
+    act().setSession(session);
+    expect(act().endSession('SESSION_EXPIRED', act().generation)).toBe(true);
+    expect(stored().state.carriedNotice).toEqual({ kind: 'sessionEnded', reason: 'SESSION_EXPIRED' });
+    await reload();
+    expect(act()).toMatchObject({ status: 'checking', sessionNotice: null, carriedNotice: { kind: 'sessionEnded', reason: 'SESSION_EXPIRED' } });
+    act().markUnavailable(); // the check had to wait: the notice waits with it
+    act().startChecking();
+    expect(act().carriedNotice).toEqual({ kind: 'sessionEnded', reason: 'SESSION_EXPIRED' });
+    const generation = act().generation;
+    expect(act().completeBootstrap('anonymous', generation)).toBe(true);
+    expect(act()).toMatchObject({ status: 'anonymous', carriedNotice: null, sessionNotice: { kind: 'sessionEnded', reason: 'SESSION_EXPIRED', generation: generation + 1 } });
+    expect(act().consumeSessionNotice(generation + 1)).not.toBeNull();
+    expect(sessionStorage.length).toBe(0); // acknowledged: the key is gone, a later reload shows nothing
+    expect(act().lastUsername).toBe(CUSTOMER.username); // still offered on /login, from memory
+  });
+
+  it('drops the carried notice when the startup check finds a session, or when somebody signs in', async () => {
+    act().setSession(session);
+    act().endSession('SESSION_ENDED', act().generation);
+    await reload();
+    act().acceptBootstrappedSession(sessionOf(CUSTOMER), act().generation);
+    expect(act()).toMatchObject({ status: 'authenticated', carriedNotice: null, sessionNotice: null });
+    expect(sessionStorage.length).toBe(0);
+  });
+
+  it('does not keep the notices of a sign-out (they are shown once, on /login, and never come back on a reload)', () => {
+    act().setSession(session);
+    act().endSession('SIGNED_OUT', act().generation, { explicitSignOut: true });
+    expect(act().sessionNotice.kind).toBe('signedOut');
+    expect(sessionStorage.length).toBe(0);
+  });
+
+  it('treats storage as untrusted: only a valid user name and an allowlisted "session ended" notice come back', async () => {
+    sessionStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ state: { lastUsername: 'raka\u0007', carriedNotice: { kind: 'signedOut', reason: 'SIGNED_OUT' }, accessToken: 'stolen', status: 'authenticated' }, version: 1 }));
+    await useAuthStore.persist.rehydrate();
+    expect(act()).toMatchObject({ status: 'checking', accessToken: null, lastUsername: null, carriedNotice: null });
+    sessionStorage.setItem(AUTH_STORAGE_KEY, '{ not json');
+    await useAuthStore.persist.rehydrate();
+    expect(sessionStorage.getItem(AUTH_STORAGE_KEY)).toBeNull(); // a record that can not be read is removed
+    expect(sanitizeStoredAuth({ lastUsername: 'x'.repeat(51), carriedNotice: { kind: 'sessionEnded', reason: 'NOT_A_REASON' } })).toEqual({ lastUsername: null, carriedNotice: null });
+    expect(sanitizeStoredAuth({ lastUsername: 'raka_demo', carriedNotice: { kind: 'sessionEnded', reason: 'TOKEN_EXPIRED', message: '<b>x</b>' } }))
+      .toEqual({ lastUsername: 'raka_demo', carriedNotice: { kind: 'sessionEnded', reason: 'TOKEN_EXPIRED' } });
+  });
+
+  it('partialize picks exactly the two allowlisted fields, and both only while a "session ended" notice waits', () => {
+    act().setSession(session);
+    expect(partializeAuth(act())).toEqual({ lastUsername: null, carriedNotice: null });
+    act().endSession('SESSION_ENDED', act().generation);
+    expect(partializeAuth(act())).toEqual({ lastUsername: CUSTOMER.username, carriedNotice: { kind: 'sessionEnded', reason: 'SESSION_ENDED' } });
+  });
+});
+
+describe('immer: actions write to a draft and still hand out frozen, new objects', () => {
+  it('a wrong code updates a copy of the challenge, never the old one', () => {
+    act().requireVerification(CHALLENGE);
+    const before = act().challenge;
+    expect(act().updateAttemptsLeft(3, act().generation)).toBe(true);
+    expect(before.attemptsLeft).toBe(5);
+    expect(act().challenge).not.toBe(before);
+    expect(act().challenge.attemptsLeft).toBe(3);
+    expect(Object.isFrozen(act().challenge)).toBe(true);
   });
 });

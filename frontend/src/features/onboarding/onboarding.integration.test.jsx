@@ -19,6 +19,7 @@ import { useApplicationSubmission } from './useApplicationSubmission.js';
 import { useConsentAcceptance } from './useConsentAcceptance.js';
 import { useOnboardingState } from './useOnboardingState.js';
 import { useRiskAssessment } from './useRiskAssessment.js';
+import { maskEmail } from '../../utils/credentialMask.js';
 
 /**
  * Onboarding step 1 (Batch 18c) through the real routes, services and the ownership-aware mock. It proves behaviour against the MOCK, not the real backend. The terms below are a synthetic fixture, NOT legal text, and
@@ -159,7 +160,8 @@ describe('who may enter', () => {
     const { profile, token } = registeredCustomer();
     renderAt('/onboarding', { profile, token });
     await onboardingHeading();
-    expect(screen.getByText(`Masuk sebagai ${profile.email}`)).toBeInTheDocument();
+    expect(screen.getByText(`Masuk sebagai ${maskEmail(profile.email)}`)).toBeInTheDocument(); // masked in the header
+    expect(screen.queryByText(`Masuk sebagai ${profile.email}`)).toBeNull();
     expect(screen.getByRole('button', { name: 'Keluar' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Daftar' })).not.toBeInTheDocument();
   });
