@@ -78,6 +78,8 @@ export const accountTexts = {
   supportCheckCases: 'Check the list of cases',
 
   settingsDisplay: 'Display',
+  settingsCompactRows: 'Compact rows',
+  settingsCompactRowsHelp: 'Shows stocks, orders and holdings closer together. On this phone only.',
   settingsHideBalance: 'Hide balances',
   settingsHideBalanceHelp:
     'Balances on Home and Portfolio close again each time you leave the screen. Saved to your account and used on all your devices.',
@@ -159,6 +161,20 @@ export const accountTexts = {
   registerPasswordShort: (min) =>
     `The password needs at least ${min} characters. A short sentence that is easy to remember also works.`,
   registerPasswordLong: 'The password is too long.',
+  /** Texts that apply only while the app uses Firebase as its temporary backend. */
+  firebase: {
+    pictureUnavailable: 'Development mode: pictures cannot be attached, because Firebase is used without file storage.',
+    registerNote: 'Development mode: no code is sent to your email.',
+    devicesIntro: 'Remove any device you do not recognise. Its session ends; signing in again needs the password.',
+    deviceRemoveBody: (name) => `${name} will be signed out and needs the password to sign in again.`,
+    deviceRemoveCurrentBody: 'This is the device you are using. You will be signed out and need your password to sign in again.',
+    accountReadyTitle: 'Your simulation account is ready',
+    accountReadyBody: 'Your virtual starting cash is in. You can start practising.',
+    orderFilledTitle: (symbol) => `${symbol} order filled`,
+    orderFilledBody: (lots) => `${lots} ${lots === 1 ? 'lot' : 'lots'} filled in the simulated market.`,
+    orderExpiredTitle: (symbol) => `${symbol} order expired`,
+    orderExpiredBody: 'The order was not filled before the session ended.',
+  },
   registerNote: 'After you sign up, we email you a code to make sure this device is yours.',
   registerButton: 'Sign up',
   registerSending: 'Signing up...',

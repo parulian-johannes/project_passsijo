@@ -83,6 +83,10 @@ Tab aktif hanya **Beranda** dan **Investasi** (guide §6.1). Riset, Komunitas, d
 | 23 | Tampilan selaras dengan web, dua bahasa, tema terang/gelap | Halaman nasabah di web | Selesai (23 Des), belum dites di HP dan belum dites ke backend asli. Sudah dibandingkan dengan web di browser memakai server tiruan. |
 | 24 | Lima kekurangan dibanding web: isi postingan, balasan, pembaruan order, daftar pantauan, tombol mata password | Halaman nasabah di web | Selesai (23 Des), belum dites di HP dan belum dites ke backend asli. Sudah dicek di browser memakai server tiruan. |
 | 25 | Halaman profil komunitas | Halaman profil di web | Selesai (23 Des), belum dites di HP dan belum dites ke backend asli. Sudah dicek di browser memakai server tiruan. |
+| 26 | Merapikan susunan tampilan | Semua layar | Selesai (23 Des), belum dites di HP. Sudah dicek di browser. |
+| 27 | Firebase sebagai backend sementara di mode dev | — | Selesai (23 Des). Data contoh, aturan, dan pembacaan sudah dicek ke proyek Firebase asli. |
+| 28 | Fungsi dari materi guide yang belum ada di app | Guide §12.8 | Selesai (23 Des) kecuali peta, belum dites di HP dan unggah gambar belum dites ke backend asli. Sudah dicek di browser memakai server tiruan. |
+| 29 | Tes layar dan konfigurasi build | Guide S7.02–S7.05 | Selesai (23 Des). APK belum pernah dibuat, karena butuh akun Expo pemilik (`docs/BUILD.md`). |
 
 ## 6. Tahapan berikutnya
 
@@ -340,6 +344,28 @@ FlatList untuk daftar, tidak ada hex di luar `theme/`. Endpoint di bawah sudah a
 4. **Teks satu kata di ruang sempit** (tab, tombol, judul halaman) mengecil dengan `fit`, tidak terbelah. Label tab dibatasi dengan `maxScale`.
 5. **Cara memeriksa.** Pratinjau browser membuat teks menyusut sendiri di dalam baris, sedangkan HP tidak; jadi susunan baris perlu dilihat di HP, terutama dengan ukuran teks Terbesar.
 
+### Tahap 27 — Firebase sebagai backend sementara di mode dev
+
+Mode dev memakai proyek Firebase (`src/firebase/`), build produksi tetap memakai backend BIONS. Penyiapan, data contoh, dan batasnya ada di `docs/FIREBASE.md`.
+
+### Tahap 28 — Fungsi dari materi guide yang belum ada di app
+
+1. **TanStack Query** (`src/query/`). Semua pembacaan data lewat satu tempat penyimpanan, dan dimuat ulang saat HP tersambung lagi. Kirim order dan transfer tetap memakai Idempotency-Key dan tidak pernah diulang otomatis.
+2. **Offline (NetInfo).** Bilah "Anda sedang offline" muncul di semua layar. Selama offline, order dan transfer tidak dikirim, dan pesannya mengatakan begitu.
+3. **Geser untuk mengirim** (`SlideToConfirm`) di Tinjau order. Tautan "Konfirmasi tanpa menggeser" tetap ada untuk pembaca layar dan yang sulit menggeser. Keduanya, dan tombol di Tinjau dana, memakai penjaga yang sama, jadi menekan berkali-kali tetap satu kiriman.
+4. **Ketuk dua kali** pada kartu saldo untuk membuka atau menutup angka. Tombol mata tetap ada.
+5. **Unggah gambar** di postingan baru: PNG, JPG, atau WebP, paling besar 5 MB. File dikirim apa adanya ke `POST /uploads`, lalu status pemeriksaannya dibaca berkala; gambar baru ikut dikirim setelah lolos.
+6. **Kenyamanan.** Pintasan di Beranda, sampul riset, baris ringkas di Pengaturan, tombol Berikutnya dari harga ke lot, dan menekan tab yang sedang terbuka menggulir daftar ke atas.
+7. **Tidak dibuat:** peta (§9 no. 12).
+
+### Tahap 29 — Tes layar dan konfigurasi build
+
+1. **Tes layar** (`tests/screens/`, `npm run test:jest`), memakai layar yang asli dengan server tiruan:
+   - `BalanceCard.test.jsx`: menyembunyikan saldo menghapus angkanya dari layar dan dari teks pembaca layar.
+   - `TransferScreen.test.jsx`: jumlah di atas kas ditolak tanpa permintaan ke server; server sibuk menampilkan pesan dan kiriman ulang memakai Idempotency-Key yang sama; sambungan putus membuat app memeriksa hasil, bukan mengirim lagi.
+2. **Konfigurasi build.** Package, `versionCode`, ikon adaptif, gambar pembuka, dan tiga profil di `eas.json`. Ikon Android dan gambar pembuka sebelumnya masih bawaan contoh Expo.
+3. **Pilihan backend** sekarang ada di `src/firebase/config.js`: mode dev memakai Firebase, app yang dibangun memakai backend BIONS. File `.env.development` dihapus karena pemeriksaan rahasia di CI menolak file `.env` apa pun.
+
 ## 7. Definition of Done per tahap (guide §17.2)
 
 - [ ] Sesuai desain (token, jarak) kecuali konflik di §4.
@@ -349,7 +375,7 @@ FlatList untuk daftar, tidak ada hex di luar `theme/`. Endpoint di bawah sudah a
 - [ ] Effect punya cleanup (abort/timer); tanpa `useState` untuk nilai turunan.
 - [ ] Label Simulasi di setiap layar; teks Indonesia; checklist aksesibilitas §5.3.
 - [ ] Dites di HP lewat Expo Go.
-- [ ] `npx expo-doctor` dan `npx expo export --platform android` lolos.
+- [ ] `npm test`, `npm run test:jest`, `npx expo-doctor`, dan `npx expo export --platform android` lolos.
 - [ ] Catatan `log-*.md` (setelah izin, Tahap 21).
 
 ## 8. Hal yang perlu diperhatikan
@@ -364,7 +390,7 @@ FlatList untuk daftar, tidak ada hex di luar `theme/`. Endpoint di bawah sudah a
 - Menulis "dibatalkan" atau melepas dana sebelum server mengonfirmasi.
 - Menampilkan Rp0 saat saldo gagal dimuat.
 - Hardcode tarif biaya, jam bursa, atau ambang basi.
-- Menambah dependensi di luar materi tanpa bertanya (sudah disetujui: `expo-crypto`, `react-native-svg`, `@react-navigation/bottom-tabs`, `expo-file-system`, `expo-sharing`).
+- Menambah dependensi di luar materi tanpa bertanya (sudah disetujui: `expo-crypto`, `react-native-svg`, `@react-navigation/bottom-tabs`, `expo-file-system`, `expo-sharing`, `@react-native-community/netinfo`, `react-native-gesture-handler`, `react-native-reanimated`, `react-native-worklets`, `@tanstack/react-query`, `immer`, `expo-splash-screen`; hanya untuk tes: `jest-expo`, `jest`, `@testing-library/react-native`, `test-renderer`).
 - Mencatat token, kata sandi, kode, atau Idempotency-Key ke log.
 
 ## 9. Keputusan yang masih terbuka
@@ -382,6 +408,8 @@ FlatList untuk daftar, tidak ada hex di luar `theme/`. Endpoint di bawah sudah a
 | 8 | "Mulai run baru" dan tombol "Ikuti"? | "Ikuti" **selesai** (endpoint ada). "Mulai run baru" masih menunggu pemilik. |
 | 10 | Nilai warna gelap: guide v1.3 §5.2 atau web? | Keduanya berbeda. App memakai nilai web supaya kedua produk terlihat sama; guide belum diperbarui. |
 | 11 | Web memakai tema dan bahasa dari akun? | Belum. Web menyimpannya per browser dengan bawaan terang, sedangkan app dan backend `SYSTEM`. Perlu perubahan di `frontend/`. |
+| 12 | Peta dan lokasi (guide S5.01–S5.05)? | **Diputuskan 23 Des 2026:** tidak dibuat. Capstone meminta peta **atau** Firestore, jadi Firestore yang harus ditunjukkan saat demo. |
+| 13 | Package Android? | **Diputuskan 23 Des 2026:** `com.passsijo.bions`, bukan pola guide `id.co.bni.odp.<squad>`, karena nama BNI butuh persetujuan. |
 
 ## 10. Catatan keterbatasan (belum atau tidak bisa dibuat)
 
@@ -415,6 +443,7 @@ Daftar ini mencatat bagian desain atau guide yang tidak muncul di mobile, besert
 | B5 | Blokir beli saat HALTED/SUSPENDED | Hanya pemberitahuan sampai backend memutuskan (MB-D13). |
 | B6 | Tombol beli langsung dari Riset | Desain L2: order dibuat dari halaman saham. |
 | B7 | Bagian web yang tidak ada di HP: tabel data di bawah grafik dan gambar di panel judul | Web sendiri menyembunyikan gambar panel di lebar HP. Harga per hari dibaca dengan menyentuh grafik. |
+| B8 | Peta cabang dan lokasi pengguna | Keputusan pemilik 23 Des 2026 (§9 no. 12). |
 
 **C. Belum dibuat (menunggu tahap atau keputusan)**
 
@@ -426,14 +455,16 @@ Daftar ini mencatat bagian desain atau guide yang tidak muncul di mobile, besert
 | C4 | Onboarding pengguna baru | **Selesai 18 Des** (Tahap 20). |
 | C5 | Tautan notifikasi `/posts`, `/documents`, `/support`, `/settings` | **Selesai 18 Des**; `/research/{id}` sudah sejak Tahap 16. |
 | C6 | Penampil PDF di dalam app | Tidak ada dependensi penampil; PDF dibuka lewat lembar bagikan/buka bawaan HP. |
-| C7 | Tes otomatis di repo | **Selesai 18 Des**: 102 tes di `tests/` (`npm test`). Tes layar/komponen (render) belum ada karena butuh `jest-expo`. |
+| C7 | Tes otomatis di repo | 227 tes logika (`npm test`) dan 4 tes layar (`npm run test:jest`) per 23 Des. Keduanya belum dijalankan oleh CI. |
 | C8 | Uji di HP | Tahap 3–20 belum dites di HP; mesin ini tidak punya Android SDK/emulator dan iOS butuh macOS. Backend (Docker) mati saat Tahap 17–21, jadi belum dites ke backend asli. Login lokal sempat gagal karena `DEV_DEMO_PASSWORD` tidak cocok. |
 | C9 | Reaksi "Berguna" (USEFUL) | Backend mendukung; app hanya memakai Suka (desain hanya Suka). |
-| C10 | Menulis topik, judul, tesis, dan lampiran di postingan | Tidak ada di desain C4; tidak dibuat. Yang ditulis di web sudah ditampilkan (Tahap 24). |
+| C10 | Menulis topik, judul, dan tesis di postingan | Tidak ada di desain C4; tidak dibuat. Yang ditulis di web sudah ditampilkan (Tahap 24). Melampirkan satu gambar **selesai 23 Des** (Tahap 28), hanya di postingan baru, bukan di balasan. |
 | C11 | Sunting postingan | Belum dibuat. Lapor dan suka balasan **selesai 23 Des** (Tahap 24); blokir profil **selesai 23 Des** (Tahap 25). |
 | C12 | Notifikasi push dan email per kategori | Baris push nonaktif ("belum tersedia"); email tampil hanya bila server menyatakan `deliveryAvailable`. |
 | C13 | Commit | Selesai: kode masuk lewat PR #31 (branch `feat/mobile-expo-app`). |
 | C14 | Foto profil dan pilihan sampul | Backend tidak menyimpan foto, jadi yang tampil inisial, sama seperti web. Sampul bisa disimpan di server (`coverCode`), tetapi web dan app belum punya pilihannya. Melaporkan profil juga tidak ada di backend; yang bisa dilaporkan postingan dan balasannya. |
+| C15 | Gambar di mode Firebase | Paket gratis dipakai tanpa penyimpanan file, jadi di mode dev tombol gambar diganti keterangan. |
+| C16 | APK (guide S7.06) | Konfigurasinya selesai 23 Des (Tahap 29). APK belum dibuat: butuh akun Expo, dan backend BIONS yang bisa dibuka lewat `https://` atau Firebase. |
 
 ## 11. Pemecahan masalah
 
@@ -459,3 +490,6 @@ Daftar ini mencatat bagian desain atau guide yang tidak muncul di mobile, besert
 | 1.8 | 23 Des 2026 | Tahap 24: isi lengkap postingan, halaman dan aksi balasan, pembaruan order otomatis, semua daftar pantauan, dan tombol mata password. |
 | 1.9 | 23 Des 2026 | Tahap 25: halaman profil komunitas dengan jumlah pengikut, postingan, Ikuti, dan Blokir. |
 | 2.0 | 23 Des 2026 | Tahap 26: susunan tampilan semua halaman dirapikan, termasuk Diskusi komunitas, layar kecil, dan ukuran teks Terbesar. |
+| 2.1 | 23 Des 2026 | Tahap 27: mode dev memakai Firebase sebagai backend sementara, dengan perintah pengisi data contoh. |
+| 2.2 | 23 Des 2026 | Tahap 28: fungsi dari materi guide yang belum ada di app (TanStack Query, offline, geser, ketuk dua kali, unggah gambar, dan kenyamanan). Peta diputuskan tidak dibuat. |
+| 2.3 | 23 Des 2026 | Tahap 29: empat tes layar, konfigurasi build Android, ikon dan gambar pembuka BIONS. |

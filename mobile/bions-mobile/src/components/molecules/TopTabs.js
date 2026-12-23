@@ -14,13 +14,14 @@ import AppText from '../atoms/AppText';
  * @returns {JSX.Element}
  */
 export default function TopTabs({ label, items, value, onChange }) {
-  const { colors, styles } = useTheme(makeStyles);
+  const { colors, ripple, styles } = useTheme(makeStyles);
   return (
     <View style={styles.bar} accessibilityRole="tablist" accessibilityLabel={label}>
       {items.map((item) => {
         const isActive = item.key === value;
         return (
           <Pressable
+            android_ripple={ripple}
             key={item.key}
             onPress={() => onChange(item.key)}
             accessibilityRole="tab"

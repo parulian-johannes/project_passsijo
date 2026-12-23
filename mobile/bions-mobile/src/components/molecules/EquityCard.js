@@ -10,6 +10,7 @@ import MoneyText from '../atoms/MoneyText';
 import Skeleton from '../atoms/Skeleton';
 import CompositionBar from './CompositionBar';
 import Divider from './Divider';
+import DoubleTapArea from './DoubleTapArea';
 import EquityFigure from './EquityFigure';
 import InlineError from './InlineError';
 
@@ -71,10 +72,10 @@ export default function EquityCard({
     <Card>
       <EquityFigure performance={performance} hidden={hidden} onToggleHidden={onToggleHidden} />
 
-      <View style={styles.section}>
+      <DoubleTapArea onDoubleTap={onToggleHidden} style={styles.section}>
         <AppText>{texts.equityComposition}</AppText>
         <CompositionBar cash={performance.settledCash} stocks={performance.marketValue} hidden={hidden} />
-      </View>
+      </DoubleTapArea>
 
       <Divider kind="line" />
       <View>
@@ -89,7 +90,7 @@ export default function EquityCard({
       {hasHeld ? <Figure label={texts.heldShortLabel} value={cash.reservedForBuyOrders} hidden={hidden} /> : null}
 
       <Divider kind="line" />
-      <View style={styles.figures}>
+      <DoubleTapArea onDoubleTap={onToggleHidden} style={styles.figures}>
         <Figure label={texts.equityNetCapital} value={performance.netContributions} hidden={hidden} />
         <Figure
           label={texts.equityRealized}
@@ -99,7 +100,7 @@ export default function EquityCard({
           hidden={hidden}
         />
         <Figure label={texts.equityRunSince} text={runStartedAt ? formatDateWib(runStartedAt) : texts.notAvailable} />
-      </View>
+      </DoubleTapArea>
 
       <Button title={texts.exploreMarket} onPress={onExplore} />
     </Card>

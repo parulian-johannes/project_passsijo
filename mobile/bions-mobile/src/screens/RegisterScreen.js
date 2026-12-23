@@ -5,6 +5,7 @@ import Button from '../components/atoms/Button';
 import Input from '../components/atoms/Input';
 import Notice from '../components/molecules/Notice';
 import Screen from '../components/molecules/Screen';
+import { isFirebaseBackend } from '../firebase/config';
 import { texts } from '../i18n/texts';
 import { register } from '../services/onboardingService';
 import { useAuthStore } from '../store/useAuthStore';
@@ -97,7 +98,7 @@ export default function RegisterScreen({ navigation }) {
         error={issues.password}
       />
       <AppText variant="caption" color={colors.ink3}>
-        {texts.registerNote}
+        {(isFirebaseBackend ? texts.firebase : texts).registerNote}
       </AppText>
       <Button
         title={texts.registerButton}

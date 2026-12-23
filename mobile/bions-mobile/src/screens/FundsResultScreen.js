@@ -9,6 +9,7 @@ import ResultHero, { ToneBadge } from '../components/molecules/ResultHero';
 import Screen from '../components/molecules/Screen';
 import { useCash } from '../hooks/useOrderData';
 import { texts } from '../i18n/texts';
+import { refreshAfter } from '../query/queryClient';
 import { confirmTransfer, submitTransfer } from '../services/transferSubmission';
 import { useAccountStore } from '../store/useAccountStore';
 import { cardMargin, space, useTheme } from '../theme';
@@ -53,8 +54,10 @@ export default function FundsResultScreen({ navigation, route }) {
   const cash = useCash(isAccepted ? accountId : null, 0);
 
   const apply = useCallback((outcome) => {
-    if (outcome.kind === 'accepted') setState({ result: 'accepted', transfer: outcome.transfer, error: null });
-    else if (outcome.kind === 'rejected')
+    if (outcome.kind === 'accepted') {
+      setState({ result: 'accepted', transfer: outcome.transfer, error: null });
+      refreshAfter('transfer');
+    } else if (outcome.kind === 'rejected')
       setState({ result: 'rejected', transfer: null, error: plainError(outcome.error) });
     else return false;
     return true;

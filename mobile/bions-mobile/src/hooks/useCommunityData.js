@@ -108,6 +108,6 @@ export function useInstrumentDirectory(enabled = true) {
   return useRequest(
     async (signal) => (await listInstruments({ page: 1, pageSize: INSTRUMENT_DIRECTORY_SIZE }, signal)).data,
     'instruments:directory',
-    { enabled },
+    { enabled, mayReuse: true },
   );
 }

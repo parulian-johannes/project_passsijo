@@ -14,7 +14,7 @@ import Icon from '../atoms/Icon';
  * @returns {JSX.Element}
  */
 export default function TabBar({ state, descriptors, navigation }) {
-  const { colors, styles } = useTheme(makeStyles);
+  const { colors, ripple, styles } = useTheme(makeStyles);
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.bar, { paddingBottom: insets.bottom }]} accessibilityRole="tablist">
@@ -32,6 +32,7 @@ export default function TabBar({ state, descriptors, navigation }) {
 
         return (
           <Pressable
+            android_ripple={ripple}
             key={route.key}
             onPress={handlePress}
             accessibilityRole="tab"

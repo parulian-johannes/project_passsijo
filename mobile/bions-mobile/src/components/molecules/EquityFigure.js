@@ -8,6 +8,7 @@ import AppText from '../atoms/AppText';
 import Badge from '../atoms/Badge';
 import Icon from '../atoms/Icon';
 import MoneyText from '../atoms/MoneyText';
+import DoubleTapArea from './DoubleTapArea';
 
 /**
  * Angka total ekuitas dengan laba/rugi sejak run dimulai, seperti di kartu "Total ekuitas" web. Dipakai Beranda dan
@@ -52,18 +53,26 @@ export default function EquityFigure({ performance, hidden, onToggleHidden }) {
           <Icon name={hidden ? 'eye-slash' : 'eye'} size={24} color={colors.ink2} />
         </Pressable>
       </View>
-      <MoneyText value={performance.totalEquity} variant={variant} hidden={hidden} />
-      {performance.valuationComplete === false ? (
-        <AppText variant="small" color={colors.ink3}>
-          {texts.valuationIncomplete}
-        </AppText>
-      ) : null}
-      {sign !== null ? (
-        <View style={styles.profit}>
-          <MoneyText value={performance.netProfitLoss} variant="bodyStrong" color={signColor} signed hidden={hidden} />
-          <AppText color={colors.ink2}>{texts.equityNet}</AppText>
-        </View>
-      ) : null}
+      <DoubleTapArea onDoubleTap={onToggleHidden} style={styles.wrapper}>
+        <MoneyText value={performance.totalEquity} variant={variant} hidden={hidden} />
+        {performance.valuationComplete === false ? (
+          <AppText variant="small" color={colors.ink3}>
+            {texts.valuationIncomplete}
+          </AppText>
+        ) : null}
+        {sign !== null ? (
+          <View style={styles.profit}>
+            <MoneyText
+              value={performance.netProfitLoss}
+              variant="bodyStrong"
+              color={signColor}
+              signed
+              hidden={hidden}
+            />
+            <AppText color={colors.ink2}>{texts.equityNet}</AppText>
+          </View>
+        ) : null}
+      </DoubleTapArea>
       {showFormula ? (
         <AppText variant="small" color={colors.ink2}>
           {[texts.equityFormula, when].filter(Boolean).join('. ')}

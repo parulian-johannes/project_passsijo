@@ -14,13 +14,14 @@ import { useDevices, useNotificationPreferences } from '../hooks/useAccountData'
 import { useFocusReload } from '../hooks/useFocusReload';
 import { texts } from '../i18n/texts';
 import { usePreferencesStore } from '../store/usePreferencesStore';
+import { useUiStore } from '../store/useUiStore';
 import { space, useLanguage } from '../theme';
 import { errorMessage } from '../utils/errors';
 
 /**
  * Pengaturan (frame A9), satu kartu per kelompok. Hanya pengaturan yang benar-benar ada di server; keterbatasan ditulis
  * jujur (push belum tersedia). Tema, bahasa, ukuran teks, dan Sembunyikan saldo disimpan di akun
- * (PUT /me/preferences), bukan hanya di perangkat.
+ * (PUT /me/preferences), bukan hanya di perangkat. Baris ringkas hanya untuk HP ini (useUiStore).
  *
  * @returns {JSX.Element}
  */
@@ -32,6 +33,8 @@ export default function SettingsScreen({ navigation }) {
   const prefError = usePreferencesStore((s) => s.error);
   const loadPrefs = usePreferencesStore((s) => s.load);
   const saveHideBalances = usePreferencesStore((s) => s.saveHideBalances);
+  const compactRows = useUiStore((s) => s.prefs.compactRows);
+  const setCompactRows = useUiStore((s) => s.setCompactRows);
   const notif = useNotificationPreferences(reloadKey);
   const devices = useDevices(reloadKey);
   const [isSaving, setSaving] = useState(false);
@@ -69,6 +72,13 @@ export default function SettingsScreen({ navigation }) {
         <SectionCard title={texts.settingsDisplay}>
           <DisplaySettings withTextSize />
           <Divider />
+          <SwitchRow
+            title={texts.settingsCompactRows}
+            subtitle={texts.settingsCompactRowsHelp}
+            value={compactRows}
+            onValueChange={setCompactRows}
+          />
+          <Divider kind="inset" />
           {prefStatus === 'error' ? (
             <View style={styles.padded}>
               <InlineError title={texts.settingsPrefsError} error={prefError} onRetry={loadPrefs} />

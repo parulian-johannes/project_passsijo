@@ -4,6 +4,7 @@ import AppBar from '../components/molecules/AppBar';
 import Disclaimer from '../components/molecules/Disclaimer';
 import EquityCard from '../components/molecules/EquityCard';
 import HomePositions from '../components/molecules/HomePositions';
+import HomeShortcuts from '../components/molecules/HomeShortcuts';
 import InlineError from '../components/molecules/InlineError';
 import LatestOrders from '../components/molecules/LatestOrders';
 import LatestPosts from '../components/molecules/LatestPosts';
@@ -95,6 +96,12 @@ export default function HomeScreen({ navigation }) {
   const openMarket = () => goToInvest({ tab: 'market', list: 'all' });
   const openPortfolio = () => goToInvest({ tab: 'portfolio' });
   const openStock = ({ instrumentId, symbol }) => navigation.navigate('StockDetail', { instrumentId, symbol });
+  const shortcuts = {
+    market: openMarket,
+    orders: () => goToInvest({ tab: 'orders', filter: 'all' }),
+    funds: () => navigation.navigate('Funds'),
+    documents: () => navigation.navigate('Documents'),
+  };
   const steps = { learn: () => navigation.navigate('Research'), order: openMarket, review: openPortfolio };
 
   return (
@@ -149,6 +156,8 @@ export default function HomeScreen({ navigation }) {
             <StaleNotice updatedAt={balance.updatedAt} error={balance.error} onRetry={balance.refetch} />
           ) : null}
         </View>
+
+        <HomeShortcuts onOpen={(key) => shortcuts[key]()} />
 
         {balance.data ? (
           <HomePositions

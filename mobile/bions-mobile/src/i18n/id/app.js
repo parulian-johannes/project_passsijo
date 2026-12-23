@@ -91,6 +91,11 @@ export const texts = {
   asOf: (time) => `Per ${time}`,
   valuationStale: 'Sebagian harga belum diperbarui.',
   /** Label chip laba/rugi run di Beranda: singkat, ikut tanda angkanya. */
+  shortcuts: 'Pintasan',
+  shortcutMarket: 'Pasar',
+  shortcutOrders: 'Order',
+  shortcutFunds: 'Dana',
+  shortcutDocuments: 'Dokumen',
   heldShort: 'Dana ditahan',
   heldShortLabel: 'Dana ditahan untuk order beli',
   balanceLoading: 'Memuat saldo ...',
@@ -179,6 +184,7 @@ export const texts = {
   close: 'Tutup',
   syntheticNote: 'Harga sintetis dari simulator BIONS, bukan harga bursa.',
   buy: 'Beli',
+  offlineBar: 'Anda sedang offline. Data dimuat ulang begitu tersambung.',
   offlineTitle: 'Anda sedang offline',
   offlineBody: 'Harga di bawah adalah data terakhir yang berhasil dimuat.',
   haltedTitle: 'Perdagangan dihentikan sementara',
@@ -274,8 +280,14 @@ export const texts = {
     },
     { text: 'Settle: saham bisa dijual dan kas final berpindah.', when: 'T+2, 08.00 WIB' },
   ],
+  nextField: 'Berikutnya',
+  nextFieldLots: 'Berikutnya: isi jumlah lot',
   sendBuy: 'Kirim order beli',
   sendSell: 'Kirim order jual',
+  /** "Kirim order beli" → "Geser untuk kirim order beli". */
+  slideTo: (action) => `Geser untuk ${action.charAt(0).toLowerCase()}${action.slice(1)}`,
+  confirmWithoutSlide: 'Konfirmasi tanpa menggeser',
+  confirmLabel: (action) => `Konfirmasi: ${action.charAt(0).toLowerCase()}${action.slice(1)}`,
   whatNextSellSteps: (expires) => [
     { text: 'Diterima: saham ditahan, order menunggu dicocokkan.', when: 'Beberapa detik' },
     {
@@ -287,7 +299,7 @@ export const texts = {
     { text: 'Settle: uang hasil penjualan final masuk ke kas.', when: 'T+2, 08.00 WIB' },
   ],
   sending: 'Mengirim...',
-  sendingNote: 'Tombol terkunci sampai server menjawab. Satu ketukan, satu order.',
+  sendingNote: 'Tombol terkunci sampai server menjawab. Satu konfirmasi, satu order.',
   sendFailedTitle: 'Order belum terkirim',
   // Hasil order (frame I9, S7, S8b).
   resultTitle: 'Hasil order',

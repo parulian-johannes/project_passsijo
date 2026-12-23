@@ -20,6 +20,8 @@ const OFFLINE_CODES = new Set(['NETWORK_ERROR', 'TIMEOUT']);
 export default function StaleNotice({ updatedAt, error, onRetry }) {
   useLanguage();
   const time = updatedAt ? formatTimeWib(new Date(updatedAt).toISOString()) : '';
+  // Menunggu jaringan: OfflineBar sudah mengatakan offline, dan datanya dimuat sendiri begitu tersambung.
+  if (error?.code === 'OFFLINE') return <Notice kind="offline" title={texts.staleBody(time)} />;
   const isOffline = OFFLINE_CODES.has(error?.code);
   return (
     <Notice

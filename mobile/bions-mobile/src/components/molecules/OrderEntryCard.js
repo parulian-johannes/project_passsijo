@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { texts } from '../../i18n/texts';
 import { radius, space, useTheme } from '../../theme';
@@ -48,6 +49,7 @@ export default function OrderEntryCard({
   onStepLots,
 }) {
   const { styles } = useTheme(makeStyles);
+  const lotsInput = useRef(null);
   const lastDigits = lastPrice ? String(lastPrice).split('.')[0] : null;
   const versusLast = priceDigits && lastPrice ? priceChange(`${priceDigits}.00`, lastPrice) : null;
   let priceAside = null;
@@ -90,6 +92,7 @@ export default function OrderEntryCard({
         presetsLabel={texts.pricePresets}
         help={texts.priceRuleHelp(tickText, range)}
         error={priceError}
+        next={{ label: texts.nextField, hint: texts.nextFieldLots, onPress: () => lotsInput.current?.focus() }}
       />
 
       <View style={styles.rule} />
@@ -97,6 +100,7 @@ export default function OrderEntryCard({
       <StepperField
         label={texts.quantityLabel}
         aside={lots > 0 ? texts.lotsInShares(formatInteger(lots * lotSize)) : null}
+        inputRef={lotsInput}
         value={lotsDigits}
         onChangeText={onChangeLots}
         onDecrease={() => onStepLots(-1)}

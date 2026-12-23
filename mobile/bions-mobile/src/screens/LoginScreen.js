@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
+import { useMutation } from '@tanstack/react-query';
 import AppText from '../components/atoms/AppText';
 import Button from '../components/atoms/Button';
 import Card from '../components/atoms/Card';
@@ -25,9 +26,14 @@ export default function LoginScreen({ navigation, route }) {
   const notice = useAuthStore((s) => s.notice);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
-  const [isSubmitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
   const controller = useRef(null);
+  // Tanpa variabel, supaya kata sandi tidak ikut tersimpan di cache mutasi.
+  const signIn = useMutation({
+    mutationFn: () =>
+      login({ username: username.trim(), password, deviceLabel: `BIONS ${Platform.OS}` }, controller.current.signal),
+  });
+  const isSubmitting = signIn.isPending;
   const canSubmit = username.trim() !== '' && password !== '' && !isSubmitting;
 
   useEffect(() => () => controller.current?.abort(), []);
@@ -35,13 +41,9 @@ export default function LoginScreen({ navigation, route }) {
   async function handleSubmit() {
     if (!canSubmit) return;
     controller.current = new AbortController();
-    setSubmitting(true);
     setError(null);
     try {
-      const challenge = await login(
-        { username: username.trim(), password, deviceLabel: `BIONS ${Platform.OS}` },
-        controller.current.signal,
-      );
+      const challenge = await signIn.mutateAsync();
       if (challenge) {
         setPassword('');
         navigation.setParams({ reason: undefined });
@@ -49,8 +51,6 @@ export default function LoginScreen({ navigation, route }) {
       }
     } catch (failure) {
       if (failure.name !== 'AbortError') setError(errorMessage(failure));
-    } finally {
-      setSubmitting(false);
     }
   }
 

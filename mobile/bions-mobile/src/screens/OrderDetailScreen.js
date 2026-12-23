@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { RefreshControl, StyleSheet, View } from 'react-native';
+import { useMutation } from '@tanstack/react-query';
 import AppText from '../components/atoms/AppText';
 import Button from '../components/atoms/Button';
 import Skeleton from '../components/atoms/Skeleton';
@@ -18,9 +19,11 @@ import { useAutoRefresh } from '../hooks/useAutoRefresh';
 import { useFocusReload } from '../hooks/useFocusReload';
 import { useOrderDetail } from '../hooks/useInvestData';
 import { texts } from '../i18n/texts';
+import { refreshAfter } from '../query/queryClient';
 import { confirmCancel, submitCancel } from '../services/orderCancel';
 import { cardMargin, space, useTheme } from '../theme';
 import { formatDateTimeWib, formatWhenWib } from '../utils/datetime';
+import { parseId } from '../utils/ids';
 import { errorMessage, orderErrorMessage, plainError } from '../utils/errors';
 import { formatPrice, formatRupiah } from '../utils/money';
 import {
@@ -51,7 +54,7 @@ const IDLE = { phase: 'idle', pending: null, error: null, attempts: 0 };
  */
 export default function OrderDetailScreen({ navigation, route }) {
   const { colors } = useTheme();
-  const { orderId } = route.params;
+  const orderId = parseId(route.params?.orderId);
   const focusTick = useFocusReload();
   const [checkTick, setCheckTick] = useState(0);
   const detail = useOrderDetail(orderId, focusTick + checkTick);
@@ -61,6 +64,7 @@ export default function OrderDetailScreen({ navigation, route }) {
   const [cancel, setCancel] = useState(IDLE);
   const [toast, setToast] = useState(null);
   const isSubmitting = useRef(false);
+  const { mutateAsync: sendCancel } = useMutation({ mutationFn: submitCancel });
 
   const reload = () => setCheckTick((tick) => tick + 1);
 
@@ -105,11 +109,11 @@ export default function OrderDetailScreen({ navigation, route }) {
     const target = { orderId: order.orderId, version: order.version ?? null };
     setCancel({ ...IDLE, phase: 'sending' });
     try {
-      const outcome = await submitCancel(target);
+      const outcome = await sendCancel(target);
       setSheetOpen(false);
       if (outcome.kind === 'accepted') {
         setCancel({ ...IDLE, phase: 'processing' });
-        reload();
+        refreshAfter('order');
       } else if (outcome.kind === 'uncertain') {
         setCancel({ ...IDLE, phase: 'processing', pending: { ...target, idempotencyKey: outcome.idempotencyKey } });
       } else {
@@ -128,7 +132,7 @@ export default function OrderDetailScreen({ navigation, route }) {
 
   if (!order) {
     let body;
-    if (detail.error?.code === 'ORDER_NOT_FOUND') {
+    if (orderId == null || detail.error?.code === 'ORDER_NOT_FOUND') {
       body = <EmptyState icon="receipt" title={texts.orderNotFoundTitle} body={texts.orderNotFoundBody} />;
     } else if (detail.error) {
       body = (

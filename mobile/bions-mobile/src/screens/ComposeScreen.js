@@ -7,8 +7,11 @@ import SymbolChip from '../components/atoms/SymbolChip';
 import TextArea from '../components/atoms/TextArea';
 import AppHeader from '../components/molecules/AppHeader';
 import Notice from '../components/molecules/Notice';
+import PictureField from '../components/molecules/PictureField';
 import Screen from '../components/molecules/Screen';
 import StockPickerSheet from '../components/molecules/StockPickerSheet';
+import { isFirebaseBackend } from '../firebase/config';
+import { usePicture } from '../hooks/usePicture';
 import { texts } from '../i18n/texts';
 import { createPost, createReply } from '../services/communityService';
 import { useCommunityStore } from '../store/useCommunityStore';
@@ -22,6 +25,7 @@ import { errorMessage, isUncertainSend } from '../utils/errors';
  * - Batas 1.000 karakter dengan penghitung; pengungkapan kepentingan wajib (PostRequest.conflictDisclosure).
  * - POST tanpa Idempotency-Key: satu ketukan = satu kiriman, tanpa kirim ulang otomatis. Bila jawaban tidak
  *   datang, draf disimpan dan pengguna diminta memeriksa feed/balasan dulu.
+ * - Postingan boleh membawa satu gambar. Nomor filenya hanya dikirim setelah gambarnya lolos pemeriksaan keamanan.
  * - Menutup dengan draf berisi meminta konfirmasi (beforeRemove).
  *
  * @returns {JSX.Element}
@@ -35,12 +39,13 @@ export default function ComposeScreen({ navigation, route }) {
   const [disclosure, setDisclosure] = useState('');
   const [symbols, setSymbols] = useState([]);
   const [isPicking, setPicking] = useState(false);
+  const picture = usePicture();
   const [issues, setIssues] = useState({});
   const [isSending, setSending] = useState(false);
   const [failure, setFailure] = useState(null);
   const lock = useRef(false);
   const sent = useRef(false);
-  const dirty = body.trim() !== '' || disclosure.trim() !== '' || symbols.length > 0;
+  const dirty = body.trim() !== '' || disclosure.trim() !== '' || symbols.length > 0 || picture.stage !== 'none';
 
   useEffect(
     () =>
@@ -59,6 +64,7 @@ export default function ComposeScreen({ navigation, route }) {
   async function send() {
     if (lock.current) return;
     const found = checkCompose({ body, disclosure });
+    if (picture.stage !== 'none' && picture.fileId == null) found.picture = texts.pictureNotReady;
     setIssues(found);
     if (Object.keys(found).length) return;
     lock.current = true;
@@ -72,7 +78,11 @@ export default function ComposeScreen({ navigation, route }) {
         const toast = reply.status === 'PUBLISHED' ? texts.replySent : texts.replySentInReview;
         navigation.popTo('PostDetail', { postId, toast, repliesPage: 'last' });
       } else {
-        const post = await createPost({ ...content, symbols });
+        const post = await createPost({
+          ...content,
+          symbols,
+          ...(picture.fileId == null ? null : { attachments: [picture.fileId] }),
+        });
         sent.current = true;
         if (post.status !== 'PUBLISHED') addHeldPost(post.postId);
         const toast = post.status === 'PUBLISHED' ? texts.postSent : texts.postSentInReview;
@@ -122,7 +132,7 @@ export default function ComposeScreen({ navigation, route }) {
             action={{ label: texts.composeCheckFeed, onPress: checkTarget }}
           />
         ) : (
-          <Notice kind="error" title={texts.postActionFailed} body={errorMessage(failure)} />
+          <Notice kind="error" title={texts.postActionFailed} body={failure.code === 'SERVICE_PAUSED' ? texts.composePaused : errorMessage(failure)} />
         )
       ) : null}
       <TextArea
@@ -167,6 +177,14 @@ export default function ComposeScreen({ navigation, route }) {
           ))}
         </View>
       ) : null}
+      {isReply ? null : (
+        <PictureField
+          picture={picture}
+          error={picture.fileId == null && picture.stage !== 'none' ? issues.picture : undefined}
+          disabled={isSending}
+          unavailable={isFirebaseBackend ? texts.firebase.pictureUnavailable : undefined}
+        />
+      )}
       <Input
         label={texts.composeDisclosureLabel}
         value={disclosure}

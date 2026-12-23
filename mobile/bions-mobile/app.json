@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "bions-mobile",
+    "name": "BIONS Simulasi",
     "slug": "bions-mobile",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -10,16 +10,30 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "com.passsijo.bions",
+      "versionCode": 1,
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       }
     },
     "plugins": [
       "expo-secure-store",
-      "expo-sharing"
+      "expo-sharing",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#F3F5F7",
+          "dark": {
+            "image": "./assets/splash-icon-dark.png",
+            "backgroundColor": "#0F161D"
+          }
+        }
+      ]
     ]
   }
 }

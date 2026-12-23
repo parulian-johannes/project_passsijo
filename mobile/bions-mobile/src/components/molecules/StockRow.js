@@ -1,5 +1,6 @@
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { texts } from '../../i18n/texts';
+import { useUiStore } from '../../store/useUiStore';
 import { minTouchSize, radius, space, useTheme } from '../../theme';
 import { formatPrice } from '../../utils/money';
 import AppText from '../atoms/AppText';
@@ -21,7 +22,8 @@ import Icon from '../atoms/Icon';
  * @returns {JSX.Element}
  */
 export default function StockRow({ item, onPress, watch, market = false, change = null, isDelayed = false }) {
-  const { colors, styles, layoutScale } = useTheme(makeStyles);
+  const { colors, ripple, styles, layoutScale } = useTheme(makeStyles);
+  const isCompact = useUiStore((s) => s.prefs.compactRows);
   const price = formatPrice(item.quote?.lastPrice);
   const tradingStatus = item.quote?.tradingStatus;
   const isPaused =
@@ -41,12 +43,18 @@ export default function StockRow({ item, onPress, watch, market = false, change 
   return (
     <View style={styles.wrapper}>
       <Pressable
+        android_ripple={ripple}
         onPress={() => onPress(item)}
         accessibilityRole="button"
         accessibilityLabel={label}
-        style={({ pressed }) => [styles.row, watch && styles.rowWithWatch, pressed && styles.pressed]}
+        style={({ pressed }) => [
+          styles.row,
+          isCompact && styles.compact,
+          watch && styles.rowWithWatch,
+          pressed && styles.pressed,
+        ]}
       >
-        <View style={styles.identity}>
+        <View style={[styles.identity, isCompact && styles.tight]}>
           <View style={styles.symbolRow}>
             <AppText variant="label" numberOfLines={1}>
               {item.symbol}
@@ -63,7 +71,7 @@ export default function StockRow({ item, onPress, watch, market = false, change 
             {item.name}
           </AppText>
         </View>
-        <View style={styles.priceCol}>
+        <View style={[styles.priceCol, isCompact && styles.tight]}>
           {price ? (
             <View style={styles.priceRow}>
               {isDelayed ? <Icon name="clock-counter-clockwise" size={14} color={colors.warning} /> : null}
@@ -121,6 +129,13 @@ const makeStyles = (colors) => StyleSheet.create({
     gap: space.s12,
     paddingVertical: space.s12,
     paddingHorizontal: space.s20,
+  },
+  compact: {
+    minHeight: 52,
+    paddingVertical: space.s4,
+  },
+  tight: {
+    gap: 0,
   },
   rowWithWatch: {
     paddingRight: space.s4,

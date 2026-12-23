@@ -60,6 +60,6 @@ export function useInstrumentsBySymbol(symbols) {
       );
     },
     `instruments:symbols:${key}`,
-    { enabled: symbols.length > 0 },
+    { enabled: symbols.length > 0, mayReuse: true },
   );
 }

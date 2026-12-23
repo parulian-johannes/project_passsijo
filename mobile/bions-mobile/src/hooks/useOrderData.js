@@ -56,7 +56,7 @@ export function useSessionLimits(input, reloadKey) {
         signal,
       ),
     `limits:${accountId}:${paperRunId}:${instrumentId}:${side}`,
-    { enabled: !today && isReady, reloadKey },
+    { enabled: !today && isReady, reloadKey, isOneTime: true },
   );
   return today ?? activePriceLimits(estimate.data, estimate.data?.expiresAt);
 }
@@ -70,7 +70,11 @@ export function useOrderEstimate(order, reloadKey) {
   const key = order
     ? `estimate:${order.accountId}:${order.paperRunId}:${order.instrumentId}:${order.side}:${order.quantity}:${order.limitPrice}`
     : 'estimate:none';
-  return useRequest((signal) => orderService.estimateOrder(order, signal), key, { enabled: order != null, reloadKey });
+  return useRequest((signal) => orderService.estimateOrder(order, signal), key, {
+    enabled: order != null,
+    reloadKey,
+    isOneTime: true,
+  });
 }
 
 /**
@@ -80,6 +84,7 @@ export function useOrderEstimate(order, reloadKey) {
  */
 export function usePendingOrder(userId, reloadKey) {
   return useRequest(() => loadPendingOrder(userId), `pendingOrder:${userId}`, {
+    isLocal: true,
     enabled: userId != null,
     reloadKey,
   });

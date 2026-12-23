@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import AppText from '../components/atoms/AppText';
 import Skeleton from '../components/atoms/Skeleton';
@@ -16,7 +16,8 @@ import { ORDER_PAGE_SIZE, useOrderList } from '../hooks/useInvestData';
 import { useCash } from '../hooks/useOrderData';
 import { texts } from '../i18n/texts';
 import { useAccountStore } from '../store/useAccountStore';
-import { usePrivacyStore } from '../store/usePrivacyStore';
+import { useUiStore } from '../store/useUiStore';
+import { useScrollToTop } from '../hooks/useScrollToTop';
 import { useShownAccount } from '../hooks/useShownAccount';
 import { cardMargin, space, useTheme } from '../theme';
 import { formatDayHeading } from '../utils/datetime';
@@ -36,10 +37,12 @@ import { canStillChange, groupOrdersByDay, orderCounts, ordersProgress } from '.
  * @param {number} props.page
  * @param {(params: object) => void} props.onChangeParams
  * @param {number} props.reloadKey
+ * @param {number} props.reselectTick Naik saat tab yang sedang terbuka ditekan lagi.
  * @returns {JSX.Element}
  */
-export default function OrdersTab({ navigation, filter, page, onChangeParams, reloadKey }) {
+export default function OrdersTab({ navigation, filter, page, onChangeParams, reloadKey, reselectTick }) {
   const { colors, styles } = useTheme(makeStyles);
+  const listRef = useScrollToTop(navigation, reselectTick);
   const accountStatus = useAccountStore((s) => s.status);
   const accountId = useAccountStore((s) => s.activeAccountId);
   const paperRunId = useAccountStore((s) => s.activePaperRunId);
@@ -50,7 +53,7 @@ export default function OrdersTab({ navigation, filter, page, onChangeParams, re
   const [pullTick, setPullTick] = useState(0);
   const orders = useOrderList(accountId, paperRunId, filter, page, reloadKey + pullTick);
   const cash = useCash(accountId, reloadKey + pullTick);
-  const isRevealed = usePrivacyStore((s) => s.isRevealed);
+  const isRevealed = useUiStore((s) => s.balanceVisible);
   const shownAccount = useShownAccount();
   const filters = [
     { key: 'all', label: texts.filterAll },
@@ -79,6 +82,8 @@ export default function OrdersTab({ navigation, filter, page, onChangeParams, re
   useEffect(() => {
     if (isPastEnd) onChangeParams({ orderPage: 1 });
   }, [isPastEnd, onChangeParams]);
+
+  const openOrder = useCallback((order) => navigation.navigate('OrderDetail', { orderId: order.orderId }), [navigation]);
 
   if (accountStatus === 'error') {
     return (
@@ -190,6 +195,7 @@ export default function OrdersTab({ navigation, filter, page, onChangeParams, re
 
   return (
     <FlatList
+      ref={listRef}
       data={data ? rows : []}
       keyExtractor={(item) => item.key}
       style={styles.list}
@@ -202,10 +208,7 @@ export default function OrdersTab({ navigation, filter, page, onChangeParams, re
           </View>
         ) : (
           <View style={[styles.inset, styles.cardGap]}>
-            <OrderRow
-              order={item.order}
-              onPress={(order) => navigation.navigate('OrderDetail', { orderId: order.orderId })}
-            />
+            <OrderRow order={item.order} onPress={openOrder} />
           </View>
         )
       }

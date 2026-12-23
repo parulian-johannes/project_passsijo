@@ -12,14 +12,14 @@ import AppText from './AppText';
  * @param {string} [props.variant="body"] Preset tipografi.
  * @param {string} [props.color]
  * @param {boolean} [props.signed=false] Tampilkan + untuk nilai positif.
- * @param {boolean} [props.hidden=false] Sembunyikan angka (guard privasi).
+ * @param {boolean} [props.hidden=false] Sembunyikan angka (guard privasi), termasuk warna untung/ruginya.
  * @returns {JSX.Element}
  */
 export default function MoneyText({ value, variant = 'body', color, signed = false, hidden = false }) {
   useLanguage();
   if (hidden) {
     return (
-      <AppText variant={variant} color={color} accessibilityLabel={texts.balanceHidden}>
+      <AppText variant={variant} accessibilityLabel={texts.balanceHidden}>
         {HIDDEN_MONEY}
       </AppText>
     );

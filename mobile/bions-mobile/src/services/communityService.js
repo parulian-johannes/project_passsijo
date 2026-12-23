@@ -84,7 +84,8 @@ export async function getRepliesPage(postId, page, signal) {
 }
 
 /**
- * @param {{ body: string, conflictDisclosure: string, symbols?: string[] }} post
+ * @param {{ body: string, conflictDisclosure: string, symbols?: string[], attachments?: number[] }} post `attachments`:
+ *   nomor file dari uploadService yang sudah lolos pemeriksaan.
  * @returns {Promise<CommunityPost>} Status PUBLISHED atau HELD_FOR_REVIEW.
  */
 export function createPost(post, signal) {

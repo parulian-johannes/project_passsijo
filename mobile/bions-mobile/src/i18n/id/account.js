@@ -78,6 +78,8 @@ export const accountTexts = {
 
   // Pengaturan (frame A9).
   settingsDisplay: 'Tampilan',
+  settingsCompactRows: 'Baris ringkas',
+  settingsCompactRowsHelp: 'Daftar saham, order, dan portofolio lebih rapat. Hanya di HP ini.',
   settingsHideBalance: 'Sembunyikan saldo',
   settingsHideBalanceHelp:
     'Saldo di Beranda dan Portofolio tertutup lagi setiap kali Anda pindah layar. Tersimpan di akun Anda dan berlaku di semua perangkat.',
@@ -161,6 +163,20 @@ export const accountTexts = {
   registerEmailRule: 'Periksa lagi alamat email Anda.',
   registerPasswordShort: (min) => `Kata sandi minimal ${min} karakter. Kalimat pendek yang mudah diingat juga bisa.`,
   registerPasswordLong: 'Kata sandi terlalu panjang.',
+  /** Teks yang hanya berlaku saat app memakai Firebase sebagai backend sementara. */
+  firebase: {
+    pictureUnavailable: 'Mode pengembangan: gambar tidak bisa dilampirkan, karena Firebase dipakai tanpa penyimpanan file.',
+    registerNote: 'Mode pengembangan: tidak ada kode yang dikirim ke email.',
+    devicesIntro: 'Hapus perangkat yang tidak Anda kenali. Sesinya berakhir; untuk masuk lagi perlu kata sandi.',
+    deviceRemoveBody: (name) => `${name} akan keluar dan perlu kata sandi untuk masuk lagi.`,
+    deviceRemoveCurrentBody: 'Ini perangkat yang sedang Anda pakai. Anda akan keluar dan perlu kata sandi untuk masuk lagi.',
+    accountReadyTitle: 'Akun simulasi Anda siap',
+    accountReadyBody: 'Modal awal virtual sudah masuk. Anda bisa mulai berlatih.',
+    orderFilledTitle: (symbol) => `Order ${symbol} terisi`,
+    orderFilledBody: (lots) => `${lots} lot terisi di pasar simulasi.`,
+    orderExpiredTitle: (symbol) => `Order ${symbol} kedaluwarsa`,
+    orderExpiredBody: 'Order tidak terisi sampai sesi berakhir.',
+  },
   registerNote: 'Setelah daftar, kami kirim kode ke email untuk memastikan perangkat ini milik Anda.',
   registerButton: 'Daftar',
   registerSending: 'Mendaftarkan...',

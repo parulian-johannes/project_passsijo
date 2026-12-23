@@ -7,7 +7,7 @@ import { useAuthStore } from './useAuthStore';
 /**
  * Preferensi pengguna dari server (GET/PUT /me/preferences), jadi ikut ke HP lain. Web belum membacanya: tema dan
  * bahasa di web masih disimpan per browser (frontend/docs/decisions/0006-theme-and-language.md). Isinya
- * tema, bahasa, ukuran teks, dan "Sembunyikan saldo". Keadaan saldo di layar saat ini ada di usePrivacyStore; gagal
+ * tema, bahasa, ukuran teks, dan "Sembunyikan saldo". Keadaan saldo di layar saat ini ada di useUiStore; gagal
  * memuat preferensi tidak pernah membuka saldo.
  *
  * Tampilan (tema, bahasa, ukuran teks) langsung berganti saat dipilih, lalu disimpan; bila server menolak, kembali ke

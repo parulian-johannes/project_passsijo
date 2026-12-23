@@ -9,6 +9,7 @@ import OrderResultDetails from '../components/molecules/OrderResultDetails';
 import ResultHero, { ToneBadge } from '../components/molecules/ResultHero';
 import Screen from '../components/molecules/Screen';
 import { texts } from '../i18n/texts';
+import { refreshAfter } from '../query/queryClient';
 import { confirmOutcome, submitOrder } from '../services/orderSubmission';
 import { useAccountStore } from '../store/useAccountStore';
 import { cardMargin, space, useTheme } from '../theme';
@@ -45,13 +46,18 @@ export default function OrderResultScreen({ navigation, route }) {
 
   const isUncertain = state.result === 'uncertain' || state.result === 'blocked';
 
+  const showAccepted = useCallback((order) => {
+    setState({ result: 'accepted', order, error: null });
+    refreshAfter('order');
+  }, []);
+
   const check = useCallback(async () => {
     if (isChecking.current) return;
     isChecking.current = true;
     setBusy(true);
     try {
       const outcome = await confirmOutcome(intent);
-      if (outcome.kind === 'accepted') setState({ result: 'accepted', order: outcome.order, error: null });
+      if (outcome.kind === 'accepted') showAccepted(outcome.order);
       else if (outcome.kind === 'rejected')
         setState({ result: 'rejected', order: null, error: plainError(outcome.error) });
       else setMisses((count) => count + 1);
@@ -59,7 +65,7 @@ export default function OrderResultScreen({ navigation, route }) {
       isChecking.current = false;
       setBusy(false);
     }
-  }, [intent]);
+  }, [intent, showAccepted]);
 
   // Pemeriksaan otomatis dan berulang selama hasil belum pasti (S8b "Otomatis, berulang").
   useEffect(() => {
@@ -77,7 +83,7 @@ export default function OrderResultScreen({ navigation, route }) {
     setBusy(true);
     try {
       const outcome = await submitOrder(intent);
-      if (outcome.kind === 'accepted') setState({ result: 'accepted', order: outcome.order, error: null });
+      if (outcome.kind === 'accepted') showAccepted(outcome.order);
       else if (outcome.kind === 'rejected')
         setState({ result: 'rejected', order: null, error: plainError(outcome.error) });
       else if (outcome.kind === 'retryable') Alert.alert(texts.sendFailedTitle, orderErrorMessage(outcome.error));

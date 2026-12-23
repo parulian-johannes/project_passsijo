@@ -13,6 +13,7 @@ import StaleNotice from '../components/molecules/StaleNotice';
 import Toast from '../components/molecules/Toast';
 import { useDevices } from '../hooks/useAccountData';
 import { useFocusReload } from '../hooks/useFocusReload';
+import { isFirebaseBackend } from '../firebase/config';
 import { texts } from '../i18n/texts';
 import { revokeDevice } from '../services/meService';
 import { useAuthStore } from '../store/useAuthStore';
@@ -36,6 +37,8 @@ export default function DevicesScreen({ navigation }) {
   const [busyId, setBusyId] = useState(null);
   const [toast, setToast] = useState(null);
 
+  const wording = isFirebaseBackend ? texts.firebase : texts;
+
   async function revoke(device) {
     setBusyId(device.deviceId);
     try {
@@ -56,7 +59,7 @@ export default function DevicesScreen({ navigation }) {
   const confirm = (device) =>
     Alert.alert(
       texts.deviceRemoveTitle,
-      device.current ? texts.deviceRemoveCurrentBody : texts.deviceRemoveBody(device.label ?? texts.deviceUnnamed),
+      device.current ? wording.deviceRemoveCurrentBody : wording.deviceRemoveBody(device.label ?? texts.deviceUnnamed),
       [
         { text: texts.cancel, style: 'cancel' },
         { text: texts.deviceRemove, style: 'destructive', onPress: () => revoke(device) },
@@ -85,7 +88,7 @@ export default function DevicesScreen({ navigation }) {
                 <StaleNotice updatedAt={devices.updatedAt} error={devices.error} onRetry={devices.refetch} />
               ) : null}
               <AppText variant="small" color={colors.ink2}>
-                {texts.devicesIntro}
+                {wording.devicesIntro}
               </AppText>
             </View>
             {devices.data?.length ? <ListBoxTop /> : null}

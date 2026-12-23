@@ -22,9 +22,10 @@ function topicLine(item) {
  * @returns {JSX.Element}
  */
 export default function ResearchRow({ item, onPress }) {
-  const { colors, styles } = useTheme(makeStyles);
+  const { colors, ripple, styles } = useTheme(makeStyles);
   return (
     <Pressable
+      android_ripple={ripple}
       onPress={() => onPress(item)}
       accessibilityRole="button"
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}

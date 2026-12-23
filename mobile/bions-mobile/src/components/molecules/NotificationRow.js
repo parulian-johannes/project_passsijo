@@ -18,13 +18,14 @@ import Icon from '../atoms/Icon';
  * @returns {JSX.Element}
  */
 export default function NotificationRow({ notification, isRead, canOpen, onPress }) {
-  const { colors, styles } = useTheme(makeStyles);
+  const { colors, ripple, styles } = useTheme(makeStyles);
   const when = formatNotificationTime(notification.createdAt, texts.yesterday);
   const label = [isRead ? null : texts.unreadBadge, notification.title, notification.body, when]
     .filter(Boolean)
     .join('. ');
   return (
     <Pressable
+      android_ripple={ripple}
       onPress={() => onPress(notification)}
       accessibilityRole="button"
       accessibilityLabel={label}

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import AppBar from '../components/molecules/AppBar';
 import Screen from '../components/molecules/Screen';
 import TopTabs from '../components/molecules/TopTabs';
@@ -34,10 +35,12 @@ export default function InvestScreen({ navigation, route }) {
   ];
 
   const setParams = (next) => navigation.setParams(next);
+  const [reselectTick, setReselectTick] = useState(0);
+  const openTab = (key) => (key === tab ? setReselectTick((tick) => tick + 1) : setParams({ tab: key }));
 
   return (
     <Screen header={<AppBar {...appBar} />} noBottomInset scroll={false}>
-      <TopTabs label={texts.investTabsLabel} items={tabs} value={tab} onChange={(key) => setParams({ tab: key })} />
+      <TopTabs label={texts.investTabsLabel} items={tabs} value={tab} onChange={openTab} />
       {tab === 'market' ? (
         <MarketTab
           navigation={navigation}
@@ -47,10 +50,16 @@ export default function InvestScreen({ navigation, route }) {
           search={params.search ?? ''}
           onChangeParams={setParams}
           reloadKey={reloadKey}
+          reselectTick={reselectTick}
         />
       ) : null}
       {tab === 'portfolio' ? (
-        <PortfolioTab navigation={navigation} onChangeParams={setParams} reloadKey={reloadKey} />
+        <PortfolioTab
+          navigation={navigation}
+          onChangeParams={setParams}
+          reloadKey={reloadKey}
+          reselectTick={reselectTick}
+        />
       ) : null}
       {tab === 'orders' ? (
         <OrdersTab
@@ -59,6 +68,7 @@ export default function InvestScreen({ navigation, route }) {
           page={params.orderPage ?? 1}
           onChangeParams={setParams}
           reloadKey={reloadKey}
+          reselectTick={reselectTick}
         />
       ) : null}
     </Screen>

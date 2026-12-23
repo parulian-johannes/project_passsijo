@@ -3,6 +3,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { cardMargin, space, useTheme } from '../../theme';
 import Card from '../atoms/Card';
 import AppHeader from './AppHeader';
+import OfflineBar from './OfflineBar';
 import SimulationBanner from './SimulationBanner';
 
 /**
@@ -43,6 +44,7 @@ export default function Screen({
   return (
     <SafeAreaView style={styles.frame} edges={edges}>
       <SimulationBanner />
+      <OfflineBar />
       {header ?? (title ? <AppHeader title={title} onBack={onBack} /> : null)}
       <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         {scroll ? (

@@ -7,6 +7,12 @@ import { resolveScheme, stylesFor } from './scheme';
 /** Di bawah lebar ini, label dan jumlah uang sering tidak muat sebaris. */
 const NARROW_WIDTH = 340;
 
+/** Riak sentuhan Android (`android_ripple`); di iOS sentuhan ditandai gaya `pressed` tiap komponen. */
+const RIPPLE = {
+  light: { color: 'rgba(0, 0, 0, 0.1)' },
+  dark: { color: 'rgba(255, 255, 255, 0.16)' },
+};
+
 const DisplayContext = createContext({
   scheme: 'light',
   colors: palettes.light,
@@ -52,11 +58,12 @@ export function ThemeProvider({ children }) {
  * @param {(colors: import('./colors').Colors) => T} [makeStyles] `const makeStyles = (colors) => StyleSheet.create({...})`
  *   di tingkat modul.
  * @returns {{ scheme: 'light'|'dark', colors: import('./colors').Colors, textScale: number, layoutScale: number,
- *   styles: T }} `textScale` untuk ukuran huruf; `layoutScale` (ikut ukuran font dan lebar HP) untuk memilih susunan baris.
+ *   ripple: { color: string }, styles: T }} `textScale` untuk ukuran huruf; `layoutScale` (ikut ukuran font dan lebar HP) untuk memilih susunan baris.
  */
 export function useTheme(makeStyles) {
   const { scheme, colors, textScale, layoutScale } = useContext(DisplayContext);
-  return { scheme, colors, textScale, layoutScale, styles: makeStyles ? stylesFor(makeStyles, colors) : undefined };
+  const ripple = RIPPLE[scheme];
+  return { scheme, colors, ripple, textScale, layoutScale, styles: makeStyles ? stylesFor(makeStyles, colors) : undefined };
 }
 
 /**

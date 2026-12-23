@@ -1,5 +1,7 @@
+import { memo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { texts } from '../../i18n/texts';
+import { useUiStore } from '../../store/useUiStore';
 import { radius, space, useTheme } from '../../theme';
 import { formatTimeWib } from '../../utils/datetime';
 import { formatPrice, formatRupiah } from '../../utils/money';
@@ -21,8 +23,9 @@ import FillProgress from './FillProgress';
  * @param {(order: any) => void} props.onPress
  * @returns {JSX.Element}
  */
-export default function OrderRow({ order, onPress }) {
-  const { colors, styles } = useTheme(makeStyles);
+function OrderRow({ order, onPress }) {
+  const { colors, ripple, styles } = useTheme(makeStyles);
+  const isCompact = useUiStore((s) => s.prefs.compactRows);
   const isOpen = OPEN_STATUSES.includes(order.status);
   const sideColor = order.side === 'SELL' ? colors.primaryInk : colors.orangeInk;
   const sideLabel = texts.orderSide(order.side);
@@ -39,10 +42,11 @@ export default function OrderRow({ order, onPress }) {
 
   return (
     <Pressable
+      android_ripple={ripple}
       onPress={() => onPress(order)}
       accessibilityRole="button"
       accessibilityLabel={[`${sideLabel} ${order.symbol}`, line, value, reason, time].filter(Boolean).join(', ')}
-      style={({ pressed }) => [styles.card, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.card, isCompact && styles.compact, pressed && styles.pressed]}
     >
       <View style={styles.main}>
         <View style={styles.row}>
@@ -87,12 +91,19 @@ export default function OrderRow({ order, onPress }) {
   );
 }
 
+export default memo(OrderRow);
+
 const makeStyles = (colors) => StyleSheet.create({
   card: {
     gap: space.s8,
     padding: space.s20,
     borderRadius: radius.card,
+    overflow: 'hidden',
     backgroundColor: colors.panel,
+  },
+  compact: {
+    gap: space.s4,
+    paddingVertical: space.s8,
   },
   pressed: {
     backgroundColor: colors.bg,

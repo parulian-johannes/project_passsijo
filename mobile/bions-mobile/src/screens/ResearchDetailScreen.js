@@ -9,6 +9,7 @@ import InlineError from '../components/molecules/InlineError';
 import Notice from '../components/molecules/Notice';
 import ResearchAttachment from '../components/molecules/ResearchAttachment';
 import ResearchAuthors from '../components/molecules/ResearchAuthors';
+import ResearchCover from '../components/molecules/ResearchCover';
 import ResearchStock from '../components/molecules/ResearchStock';
 import Screen from '../components/molecules/Screen';
 import SectionCard from '../components/molecules/SectionCard';
@@ -89,6 +90,7 @@ export default function ResearchDetailScreen({ navigation, route }) {
         {research.error ? (
           <StaleNotice updatedAt={research.updatedAt} error={research.error} onRetry={research.refetch} />
         ) : null}
+        <ResearchCover documentType={doc.documentType} size="page" />
         <Card>
           <View style={styles.author}>
             <Avatar name={doc.publisher} />
@@ -159,6 +161,11 @@ export default function ResearchDetailScreen({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
+  group: {
+    gap: space.s12,
+    paddingTop: space.s12,
+    paddingHorizontal: cardMargin,
+  },
   sections: {
     gap: space.s12,
     paddingTop: space.s12,

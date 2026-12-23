@@ -20,3 +20,18 @@ export function readDisplay() {
 export async function saveDisplay(value) {
   await SecureStore.setItemAsync(KEY, JSON.stringify(value)).catch(() => {});
 }
+
+const COMPACT_KEY = 'bions.compactRows';
+
+/** Baris daftar ringkas: pilihan untuk HP ini saja, tidak ikut ke akun. */
+export function readCompactRows() {
+  try {
+    return SecureStore.getItem(COMPACT_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+export async function saveCompactRows(value) {
+  await SecureStore.setItemAsync(COMPACT_KEY, String(value)).catch(() => {});
+}

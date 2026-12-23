@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { texts } from '../../i18n/texts';
 import { minTouchSize, radius, space, textStyle, useTheme } from '../../theme';
 import AppText from '../atoms/AppText';
+import Button from '../atoms/Button';
 import Icon from '../atoms/Icon';
 import PresetChips from './PresetChips';
 
@@ -28,6 +29,9 @@ const STEP_SIZE = 40;
  * @param {string|null} [props.help] Teks bantuan saat tidak ada error.
  * @param {string|null} [props.error] Pesan error (role alert, ikon + teks, tidak hanya warna).
  * @param {boolean} [props.editable=true]
+ * @param {import('react').Ref<TextInput>} [props.inputRef]
+ * @param {{ label: string, hint: string, onPress: () => void }} [props.next] Pindah ke isian berikutnya: tombol
+ *   keyboard dan tombol di layar (keyboard angka iPhone tidak punya tombol itu).
  * @returns {JSX.Element}
  */
 export default function StepperField({
@@ -43,6 +47,8 @@ export default function StepperField({
   help,
   error,
   editable = true,
+  inputRef,
+  next,
 }) {
   const { colors, styles, textScale } = useTheme(makeStyles);
   const [isFocused, setFocused] = useState(false);
@@ -65,8 +71,12 @@ export default function StepperField({
         <StepButton icon="minus" label={texts.decrease(label)} onPress={onDecrease} disabled={!editable} />
         <View style={styles.center}>
           <TextInput
+            ref={inputRef}
             value={value}
             onChangeText={onChangeText}
+            returnKeyType={next ? 'next' : 'done'}
+            onSubmitEditing={next?.onPress}
+            submitBehavior={next ? 'submit' : 'blurAndSubmit'}
             onFocus={() => setFocused(true)}
             onBlur={() => setFocused(false)}
             keyboardType="number-pad"
@@ -85,7 +95,16 @@ export default function StepperField({
         <StepButton icon="plus" label={texts.increase(label)} onPress={onIncrease} disabled={!editable} />
       </View>
 
-      <PresetChips label={presetsLabel} items={presets} disabled={!editable} />
+      {next ? (
+        <View style={styles.chipsRow}>
+          <View style={styles.chips}>
+            <PresetChips label={presetsLabel} items={presets} disabled={!editable} />
+          </View>
+          <Button variant="link" title={next.label} accessibilityLabel={next.hint} onPress={next.onPress} />
+        </View>
+      ) : (
+        <PresetChips label={presetsLabel} items={presets} disabled={!editable} />
+      )}
 
       {error ? (
         <View style={styles.message} accessibilityRole="alert" accessibilityLiveRegion="polite">
@@ -164,6 +183,15 @@ const makeStyles = (colors) => StyleSheet.create({
   },
   pressed: {
     opacity: 0.5,
+  },
+  chipsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.s8,
+    marginRight: -space.s12, // tombol tautan punya jarak dalam sendiri
+  },
+  chips: {
+    flex: 1,
   },
   message: {
     flexDirection: 'row',

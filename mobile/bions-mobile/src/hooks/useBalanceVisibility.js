@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { usePreferencesStore } from '../store/usePreferencesStore';
-import { usePrivacyStore } from '../store/usePrivacyStore';
+import { useUiStore } from '../store/useUiStore';
 
 /**
  * Tampilan saldo untuk layar yang menampilkan kekayaan pengguna (Beranda, Portofolio). Bila pengaturan
@@ -10,17 +10,17 @@ import { usePrivacyStore } from '../store/usePrivacyStore';
  * @returns {{ hidden: boolean, toggle: () => void }}
  */
 export function useBalanceVisibility() {
-  const isRevealed = usePrivacyStore((s) => s.isRevealed);
-  const toggle = usePrivacyStore((s) => s.toggle);
+  const isVisible = useUiStore((s) => s.balanceVisible);
+  const toggle = useUiStore((s) => s.toggleBalance);
 
   useFocusEffect(
     useCallback(
       () => () => {
-        if (usePreferencesStore.getState().hideBalances) usePrivacyStore.getState().hide();
+        if (usePreferencesStore.getState().hideBalances) useUiStore.getState().hideBalance();
       },
       [],
     ),
   );
 
-  return { hidden: !isRevealed, toggle };
+  return { hidden: !isVisible, toggle };
 }

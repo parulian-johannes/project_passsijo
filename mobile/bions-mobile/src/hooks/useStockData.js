@@ -5,7 +5,9 @@ import { useRequest } from './useRequest';
 
 /** @param {number} instrumentId */
 export function useInstrument(instrumentId) {
-  return useRequest((signal) => instrumentService.getInstrument(instrumentId, signal), `instrument:${instrumentId}`);
+  return useRequest((signal) => instrumentService.getInstrument(instrumentId, signal), `instrument:${instrumentId}`, {
+    mayReuse: true,
+  });
 }
 
 /**
@@ -35,7 +37,9 @@ export function useBars(instrumentId, periodKey, reloadKey) {
 
 /** Jam dan fase bursa hari ini. Dimuat ulang saat tanggal Jakarta berganti. */
 export function useTodaySession() {
-  return useRequest((signal) => instrumentService.getTodaySession(signal), `session:${jakartaDate()}`);
+  return useRequest((signal) => instrumentService.getTodaySession(signal), `session:${jakartaDate()}`, {
+    mayReuse: true,
+  });
 }
 
 /**

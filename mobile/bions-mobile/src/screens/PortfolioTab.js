@@ -14,6 +14,7 @@ import { usePerformance, usePositions } from '../hooks/useInvestData';
 import { useCash } from '../hooks/useOrderData';
 import { texts } from '../i18n/texts';
 import { useAccountStore } from '../store/useAccountStore';
+import { useScrollToTop } from '../hooks/useScrollToTop';
 import { useShownAccount } from '../hooks/useShownAccount';
 import { cardMargin, space, useTheme } from '../theme';
 
@@ -34,10 +35,12 @@ function Gap() {
  * @param {any} props.navigation
  * @param {(params: object) => void} props.onChangeParams
  * @param {number} props.reloadKey
+ * @param {number} props.reselectTick Naik saat tab yang sedang terbuka ditekan lagi.
  * @returns {JSX.Element}
  */
-export default function PortfolioTab({ navigation, onChangeParams, reloadKey }) {
+export default function PortfolioTab({ navigation, onChangeParams, reloadKey, reselectTick }) {
   const { colors, styles } = useTheme(makeStyles);
+  const listRef = useScrollToTop(navigation, reselectTick);
   const accountStatus = useAccountStore((s) => s.status);
   const accountId = useAccountStore((s) => s.activeAccountId);
   const accountError = useAccountStore((s) => s.error);
@@ -124,6 +127,7 @@ export default function PortfolioTab({ navigation, onChangeParams, reloadKey }) 
 
   return (
     <FlatList
+      ref={listRef}
       data={positions.data ?? []}
       extraData={hidden}
       keyExtractor={(item) => String(item.positionId ?? item.instrumentId)}

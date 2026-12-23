@@ -17,6 +17,7 @@ import { useWatchlists } from '../hooks/useHomeData';
 import { INSTRUMENT_PAGE_SIZE, useInstrumentPage, useLatestDays } from '../hooks/useInvestData';
 import { useTodaySession } from '../hooks/useStockData';
 import { useWatchlistEditor } from '../hooks/useWatchlistToggle';
+import { useScrollToTop } from '../hooks/useScrollToTop';
 import { useShownAccount } from '../hooks/useShownAccount';
 import { texts } from '../i18n/texts';
 import { cardMargin, space, useTheme } from '../theme';
@@ -42,10 +43,21 @@ const SEARCH_DELAY_MS = 350;
  * @param {string} props.search Kata cari yang sudah dikirim ke server.
  * @param {(params: object) => void} props.onChangeParams
  * @param {number} props.reloadKey
+ * @param {number} props.reselectTick Naik saat tab yang sedang terbuka ditekan lagi.
  * @returns {JSX.Element}
  */
-export default function MarketTab({ navigation, list, watchlistId, page, search, onChangeParams, reloadKey }) {
+export default function MarketTab({
+  navigation,
+  list,
+  watchlistId,
+  page,
+  search,
+  onChangeParams,
+  reloadKey,
+  reselectTick,
+}) {
   const { colors, styles } = useTheme(makeStyles);
+  const listRef = useScrollToTop(navigation, reselectTick);
   const [pullTick, setPullTick] = useState(0);
   const [filter, setFilter] = useState(search);
   const isWatchlist = list === 'watchlist';
@@ -213,6 +225,7 @@ export default function MarketTab({ navigation, list, watchlistId, page, search,
 
   return (
     <FlatList
+      ref={listRef}
       data={hasData ? rows : []}
       keyExtractor={(item) => String(item.instrumentId)}
       renderItem={({ item }) => (

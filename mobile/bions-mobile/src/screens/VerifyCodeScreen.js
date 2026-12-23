@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
+import { useMutation } from '@tanstack/react-query';
 import AppText from '../components/atoms/AppText';
 import Button from '../components/atoms/Button';
 import CodeInput from '../components/molecules/CodeInput';
@@ -23,11 +24,14 @@ export default function VerifyCodeScreen({ navigation, route }) {
   const { challenge } = route.params;
   const verifyCode = useAuthStore((s) => s.verifyCode);
   const [code, setCode] = useState('');
-  const [isSubmitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
   const [isRejected, setRejected] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const controller = useRef(null);
+  const verify = useMutation({
+    mutationFn: () => verifyCode({ challengeId: challenge.challengeId, code }, controller.current.signal),
+  });
+  const isSubmitting = verify.isPending;
 
   const expiresAt = Date.parse(challenge.expiresAt);
   const remaining = Number.isNaN(expiresAt) ? null : expiresAt - now;
@@ -50,17 +54,14 @@ export default function VerifyCodeScreen({ navigation, route }) {
   async function handleSubmit() {
     if (!canSubmit) return;
     controller.current = new AbortController();
-    setSubmitting(true);
     setError(null);
     try {
-      await verifyCode({ challengeId: challenge.challengeId, code }, controller.current.signal);
+      await verify.mutateAsync();
     } catch (failure) {
       if (failure.name === 'AbortError') return;
       setError(errorMessage(failure));
       setCode('');
       if (CHALLENGE_OVER_CODES.includes(failure.code)) setRejected(true);
-    } finally {
-      setSubmitting(false);
     }
   }
 

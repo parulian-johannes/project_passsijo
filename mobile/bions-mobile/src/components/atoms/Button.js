@@ -28,7 +28,7 @@ export default function Button({
   accessibilityLabel,
   flex = false,
 }) {
-  const { colors, styles } = useTheme(makeStyles);
+  const { colors, ripple, styles } = useTheme(makeStyles);
   const isInactive = disabled || loading;
   const isLink = variant === 'link';
   let textColor = colors.ink;
@@ -37,6 +37,7 @@ export default function Button({
 
   return (
     <Pressable
+      android_ripple={ripple}
       onPress={onPress}
       disabled={isInactive}
       accessibilityRole="button"
@@ -81,6 +82,7 @@ const makeStyles = (colors) =>
     base: {
       minHeight: minTouchSize,
       minWidth: minTouchSize,
+      overflow: 'hidden', // riak mengikuti bentuk kapsul
       paddingVertical: space.s8,
       paddingHorizontal: space.s20,
       borderRadius: radius.pill,

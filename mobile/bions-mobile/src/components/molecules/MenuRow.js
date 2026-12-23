@@ -18,10 +18,11 @@ import Icon from '../atoms/Icon';
  * @returns {JSX.Element}
  */
 export default function MenuRow({ icon, title, subtitle, onPress, danger = false, accessibilityHint }) {
-  const { colors, styles } = useTheme(makeStyles);
+  const { colors, ripple, styles } = useTheme(makeStyles);
   const color = danger ? colors.loss : colors.ink;
   return (
     <Pressable
+      android_ripple={ripple}
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={subtitle ? `${title}, ${subtitle}` : title}

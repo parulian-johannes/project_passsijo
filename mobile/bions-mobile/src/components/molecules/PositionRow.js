@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { texts } from '../../i18n/texts';
+import { useUiStore } from '../../store/useUiStore';
 import { radius, space, useTheme } from '../../theme';
 import { formatDateWib } from '../../utils/datetime';
 import { formatPrice, formatRupiah, HIDDEN_MONEY, moneySign, percentOf } from '../../utils/money';
@@ -22,7 +23,8 @@ import Icon from '../atoms/Icon';
  * @returns {JSX.Element}
  */
 export default function PositionRow({ position, holding, hidden, onViewStock, onSell }) {
-  const { colors, styles } = useTheme(makeStyles);
+  const { colors, ripple, styles } = useTheme(makeStyles);
+  const isCompact = useUiStore((s) => s.prefs.compactRows);
   const pnl = holding?.unrealizedProfitLoss ?? null;
   const sign = moneySign(pnl);
   const pnlColor = sign === 1 ? colors.gain : sign === -1 ? colors.loss : colors.ink2;
@@ -41,11 +43,12 @@ export default function PositionRow({ position, holding, hidden, onViewStock, on
   return (
     <View style={styles.card}>
       <Pressable
+        android_ripple={ripple}
         onPress={onViewStock}
         accessibilityRole="button"
         accessibilityLabel={[position.symbol, position.name, lots, spokenValue].filter(Boolean).join(', ')}
         accessibilityHint={texts.positionHint}
-        style={({ pressed }) => [styles.main, pressed && styles.pressed]}
+        style={({ pressed }) => [styles.main, isCompact && styles.compact, pressed && styles.pressed]}
       >
         <View style={styles.lines}>
           <View style={styles.titleRow}>
@@ -84,7 +87,7 @@ export default function PositionRow({ position, holding, hidden, onViewStock, on
         ))}
       </Pressable>
 
-      <View style={styles.bottom}>
+      <View style={[styles.bottom, isCompact && styles.compactBottom]}>
         <View style={styles.flex}>
           <AppText variant="small" color={colors.ink2}>
             {sellable}
@@ -111,6 +114,13 @@ const makeStyles = (colors) => StyleSheet.create({
   main: {
     gap: space.s12,
     padding: space.s20,
+  },
+  compact: {
+    gap: space.s4,
+    paddingVertical: space.s8,
+  },
+  compactBottom: {
+    paddingVertical: 0,
   },
   pressed: {
     backgroundColor: colors.bg,

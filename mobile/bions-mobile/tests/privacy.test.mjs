@@ -4,13 +4,14 @@ import assert from 'node:assert/strict';
 process.env.EXPO_PUBLIC_API_BASE_URL = 'http://api.test';
 const { useAuthStore } = await import('../src/store/useAuthStore.js');
 const { usePreferencesStore } = await import('../src/store/usePreferencesStore.js');
-const { usePrivacyStore } = await import('../src/store/usePrivacyStore.js');
+const { useUiStore } = await import('../src/store/useUiStore.js');
+const { readCompactRows } = await import('../src/services/displayStorage.js');
 
 const realFetch = globalThis.fetch;
-const isRevealed = () => usePrivacyStore.getState().isRevealed;
+const isRevealed = () => useUiStore.getState().balanceVisible;
 const reveal = () => {
-  usePrivacyStore.getState().hide();
-  usePrivacyStore.getState().toggle();
+  useUiStore.getState().hideBalance();
+  useUiStore.getState().toggleBalance();
   assert.equal(isRevealed(), true);
 };
 let calls;
@@ -25,7 +26,7 @@ beforeEach(() => {
   calls = [];
   useAuthStore.setState({ status: 'signedIn', accessToken: 'tok', user: { userId: 1 } });
   usePreferencesStore.getState().reset();
-  usePrivacyStore.getState().hide();
+  useUiStore.getState().hideBalance();
 });
 afterEach(() => {
   globalThis.fetch = realFetch;
@@ -35,14 +36,14 @@ test('a server answer never opens the balance; the eye button does', async () =>
   preferences(false);
   await usePreferencesStore.getState().load();
   assert.equal(isRevealed(), false);
-  usePrivacyStore.getState().toggle();
+  useUiStore.getState().toggleBalance();
   assert.equal(isRevealed(), true);
 });
 
 test('hiding is local: it sends no preference update', () => {
   preferences(false);
   reveal();
-  usePrivacyStore.getState().hide();
+  useUiStore.getState().hideBalance();
   assert.equal(isRevealed(), false);
   assert.deepEqual(calls, []);
 });
@@ -63,4 +64,16 @@ test('signing out or changing person closes the balance', () => {
   reveal();
   useAuthStore.setState({ status: 'signedOut', user: null, accessToken: null });
   assert.equal(isRevealed(), false);
+});
+
+test('compact rows stay on this phone: nothing is sent, and signing out keeps the choice', () => {
+  const before = useUiStore.getState();
+  useUiStore.getState().setCompactRows(true);
+  assert.equal(useUiStore.getState().prefs.compactRows, true);
+  assert.equal(before.prefs.compactRows, false, 'Immer publishes a new object and leaves the old one alone');
+  assert.equal(readCompactRows(), true);
+  useAuthStore.setState({ status: 'signedOut', user: null, accessToken: null });
+  assert.equal(useUiStore.getState().prefs.compactRows, true);
+  assert.deepEqual(calls, []);
+  useUiStore.getState().setCompactRows(false);
 });
