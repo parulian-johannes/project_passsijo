@@ -249,6 +249,6 @@ const styles = StyleSheet.create({
     gap: space.s12,
   },
   asOf: {
-    paddingHorizontal: space.s4,
+    paddingHorizontal: space.s8,
   },
 });

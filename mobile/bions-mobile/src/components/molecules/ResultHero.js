@@ -33,7 +33,7 @@ export default function ResultHero({ tone, title, body, badge, announce = true, 
         <Icon name={style.icon} size={48} color={style.fg} />
       </View>
       <View
-        style={[styles.text, centered && styles.centered]}
+        style={styles.text}
         accessible
         accessibilityRole={announce ? 'alert' : 'header'}
       >
@@ -85,7 +85,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  /** Selebar layar, supaya judul panjang membungkus dan jumlah uang mengecil bila tidak muat. */
   text: {
+    alignSelf: 'stretch',
     gap: space.s8,
   },
   badge: {

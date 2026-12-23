@@ -75,6 +75,7 @@ export default function NewSupportCaseScreen({ navigation, route }) {
           {texts.supportCategoryLabel}
         </AppText>
         <ChipGroup
+          wrap
           label={texts.supportCategoryLabel}
           items={SUPPORT_CATEGORIES.map((key) => ({ key, label: texts.supportCategories[key] }))}
           value={category}

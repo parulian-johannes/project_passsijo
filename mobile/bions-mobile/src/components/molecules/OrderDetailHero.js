@@ -25,11 +25,11 @@ export default function OrderDetailHero({ side, symbol, status, meta, progress, 
   return (
     <View style={styles.card}>
       <View style={styles.titleRow}>
-        <Badge label={isSell ? texts.sideSell : texts.sideBuy} tone={isSell ? 'sell' : 'buy'} />
-        <View style={styles.symbol} accessibilityRole="header">
-          <AppText variant="title" numberOfLines={1}>
-            {symbol}
-          </AppText>
+        <View style={styles.symbol}>
+          <Badge label={isSell ? texts.sideSell : texts.sideBuy} tone={isSell ? 'sell' : 'buy'} />
+          <View accessibilityRole="header">
+            <AppText variant="title">{symbol}</AppText>
+          </View>
         </View>
         <OrderStatusBadge status={status} />
       </View>
@@ -49,13 +49,19 @@ const makeStyles = (colors) => StyleSheet.create({
     borderRadius: radius.card,
     backgroundColor: colors.panel,
   },
+  /** Label status turun ke baris berikutnya bila tidak muat; kode saham tidak dipotong. */
   titleRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    columnGap: space.s12,
+    rowGap: space.s8,
+  },
+  symbol: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.s12,
-  },
-  symbol: {
-    flex: 1,
   },
   rule: {
     height: 1,

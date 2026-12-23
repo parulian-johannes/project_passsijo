@@ -31,7 +31,9 @@ export default function ProfileHeader({ profile, relation, children }) {
           <Avatar name={profile.displayName} size={80} />
         </View>
         <View accessibilityRole="header">
-          <AppText variant="page">{profile.displayName}</AppText>
+          <AppText variant="page" fit={!profile.displayName.includes(' ')}>
+            {profile.displayName}
+          </AppText>
         </View>
         <AppText color={colors.ink2}>{`@${profile.handle}`}</AppText>
         <AppText variant="small" color={colors.ink2}>

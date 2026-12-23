@@ -104,6 +104,8 @@ Jam bursa: Senin–Kamis 09:00–12:00 dan 13:30–15:50 WIB; Jumat 09:00–11:3
 - [ ] Log Metro tidak berisi `console.error`, token, kata sandi, atau kode.
 - [ ] Label Simulasi ada di setiap layar.
 - [ ] Ukuran teks HP diperbesar (Pengaturan HP → Ukuran font maks.): teks tidak terpotong.
+- [ ] Beranda → Diskusi komunitas: avatar, nama, dan tanggal rapi di atas isi postingan; tidak ada teks bertumpuk.
+- [ ] Ukuran teks app Terbesar: Beranda, Portofolio, Beli, dan Dana virtual tidak punya kata terbelah atau angka terpotong.
 - [ ] Tombol mudah ditekan (minimal 48 dp).
 - [ ] Tema Perangkat mengikuti mode gelap HP, juga saat diganti ketika app terbuka.
 - [ ] Tidak ada teks Indonesia yang tertinggal di mode English, selain isi dari server.

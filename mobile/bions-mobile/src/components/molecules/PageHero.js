@@ -22,7 +22,9 @@ export default function PageHero({ title, intro, surface, account = null, childr
     <View style={[styles.hero, surface ? [styles.panel, { backgroundColor: colors[surface] }] : styles.plain]}>
       <View style={styles.text}>
         <View accessibilityRole="header">
-          <AppText variant="page">{title}</AppText>
+          <AppText variant="page" fit={!title.includes(' ')}>
+            {title}
+          </AppText>
         </View>
         {intro ? <AppText color={colors.ink2}>{intro}</AppText> : null}
       </View>

@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import { texts } from '../../i18n/texts';
-import { radius, space, useTheme } from '../../theme';
+import { largeTextRow, radius, space, useTheme } from '../../theme';
 import { HIDDEN_MONEY } from '../../utils/money';
 import AppText from '../atoms/AppText';
 import Skeleton from '../atoms/Skeleton';
@@ -52,20 +52,21 @@ export function DetailRow({
   hidden = false,
   color,
 }) {
-  const { colors, styles } = useTheme(makeStyles);
+  const { colors, styles, layoutScale } = useTheme(makeStyles);
+  const isLarge = layoutScale > 1.1;
   return (
     <View
-      style={[styles.row, divided && styles.divided]}
+      style={[styles.row, isLarge && largeTextRow.row, divided && styles.divided]}
       accessible
       accessibilityLabel={`${label}: ${hidden ? texts.balanceHidden : (value ?? texts.notAvailable)}`}
     >
-      <View style={styles.label}>
+      <View style={isLarge ? largeTextRow.label : styles.label}>
         <AppText color={colors.ink3}>{label}</AppText>
       </View>
       {pending ? (
         <Skeleton width={112} height={16} />
       ) : (
-        <View style={styles.value}>
+        <View style={isLarge ? largeTextRow.value : styles.value}>
           <AppText variant={strong ? 'bodyStrong' : 'body'} align="right" color={value ? color : colors.ink3}>
             {hidden ? HIDDEN_MONEY : (value ?? texts.notAvailable)}
           </AppText>
@@ -80,7 +81,7 @@ const makeStyles = (colors) => StyleSheet.create({
     gap: space.s8,
   },
   title: {
-    paddingHorizontal: space.s4,
+    paddingHorizontal: space.s8,
   },
   card: {
     paddingHorizontal: space.s20,

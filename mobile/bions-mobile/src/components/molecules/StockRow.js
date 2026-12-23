@@ -21,7 +21,7 @@ import Icon from '../atoms/Icon';
  * @returns {JSX.Element}
  */
 export default function StockRow({ item, onPress, watch, market = false, change = null, isDelayed = false }) {
-  const { colors, styles } = useTheme(makeStyles);
+  const { colors, styles, layoutScale } = useTheme(makeStyles);
   const price = formatPrice(item.quote?.lastPrice);
   const tradingStatus = item.quote?.tradingStatus;
   const isPaused =
@@ -59,7 +59,7 @@ export default function StockRow({ item, onPress, watch, market = false, change 
               </View>
             ) : null}
           </View>
-          <AppText variant="small" color={colors.ink3} numberOfLines={1}>
+          <AppText variant="small" color={colors.ink3} numberOfLines={layoutScale > 1.25 ? 2 : 1}>
             {item.name}
           </AppText>
         </View>

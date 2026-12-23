@@ -195,8 +195,10 @@ export default function ComposeScreen({ navigation, route }) {
 const styles = StyleSheet.create({
   meta: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
+    columnGap: space.s12,
     marginTop: -space.s8,
   },
   link: {

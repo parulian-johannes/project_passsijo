@@ -174,13 +174,13 @@ export default function PriceChart({
             </View>
             {layout.ticks.map(({ cents, y }, index) => (
               <View key={index} style={[styles.axisLabel, { top: y - 9 }]} pointerEvents="none">
-                <AppText variant="caption" color={colors.ink2} align="right" fit>
+                <AppText variant="caption" color={colors.ink2} align="right" maxScale={1.15} fit>
                   {formatPrice(fromCents(cents - (cents % 100n)), { cents: false })}
                 </AppText>
               </View>
             ))}
             <View style={[styles.axisLabel, { top: VOLUME_BOTTOM - VOLUME_HEIGHT }]} pointerEvents="none">
-              <AppText variant="caption" color={colors.ink2} align="right" fit>
+              <AppText variant="caption" color={colors.ink2} align="right" maxScale={1.15} fit>
                 {texts.chartVolume}
               </AppText>
             </View>

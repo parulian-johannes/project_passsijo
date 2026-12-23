@@ -27,6 +27,7 @@ const makeStyles = (colors) => StyleSheet.create({
   menu: {
     height: 1,
     marginLeft: 60,
+    marginRight: space.s20,
     backgroundColor: colors.line,
   },
   section: {

@@ -84,7 +84,7 @@ const makeStyles = (colors) => StyleSheet.create({
   titleRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: space.s8,
+    gap: space.s12,
   },
   flex: {
     flex: 1,

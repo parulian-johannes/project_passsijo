@@ -18,20 +18,26 @@ import Skeleton from '../atoms/Skeleton';
  * @returns {JSX.Element}
  */
 export default function CashChange({ beforeLabel, before, afterLabel, after, isLoading = false }) {
-  const { colors, styles } = useTheme(makeStyles);
+  const { colors, styles, layoutScale } = useTheme(makeStyles);
+  // Dengan teks besar, dua jumlah tidak muat sebaris tanpa terpotong, jadi disusun ke bawah.
+  const stacked = layoutScale > 1.1;
   return (
-    <View style={styles.box}>
-      <Column label={beforeLabel} value={formatRupiah(before)} isLoading={isLoading} />
-      <Icon name="caret-right" size={16} color={colors.ink3} />
-      <Column label={afterLabel} value={formatRupiah(after)} isLoading={isLoading} />
+    <View style={[styles.box, stacked && styles.stacked]}>
+      <Column label={beforeLabel} value={formatRupiah(before)} isLoading={isLoading} stacked={stacked} />
+      {stacked ? null : <Icon name="caret-right" size={16} color={colors.ink3} />}
+      <Column label={afterLabel} value={formatRupiah(after)} isLoading={isLoading} stacked={stacked} />
     </View>
   );
 }
 
-function Column({ label, value, isLoading }) {
+function Column({ label, value, isLoading, stacked }) {
   const { colors, styles } = useTheme(makeStyles);
   return (
-    <View style={styles.column} accessible accessibilityLabel={`${label}: ${value ?? texts.notAvailable}`}>
+    <View
+      style={[styles.column, !stacked && styles.half]}
+      accessible
+      accessibilityLabel={`${label}: ${value ?? texts.notAvailable}`}
+    >
       <AppText variant="caption" color={colors.ink3}>
         {label}
       </AppText>
@@ -50,13 +56,21 @@ const makeStyles = (colors) => StyleSheet.create({
   box: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space.s12,
-    padding: space.s16,
-    borderRadius: radius.r16,
+    gap: space.s8,
+    paddingVertical: space.s16,
+    paddingHorizontal: space.s20,
+    borderRadius: radius.card,
     backgroundColor: colors.panel,
   },
-  column: {
+  stacked: {
+    flexDirection: 'column',
+    alignItems: 'stretch',
+    gap: space.s12,
+  },
+  half: {
     flex: 1,
+  },
+  column: {
     gap: space.s4,
   },
 });

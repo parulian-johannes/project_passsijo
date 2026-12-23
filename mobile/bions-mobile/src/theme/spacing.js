@@ -48,3 +48,14 @@ export const headerHeight = 52;
 
 /** Kotak kode verifikasi: lebar 48, tinggi 56 (frame A2). */
 export const codeBoxHeight = 56;
+
+/**
+ * Baris "label — nilai" saat pengguna memilih teks besar (layoutScale > 1.1): bila keduanya tidak muat sebaris, nilai
+ * turun ke baris berikutnya, rata kanan. Tanpa ini label terjepit sampai katanya terpotong di tengah.
+ * Pakai sebagai PENGGANTI gaya label dan nilai, bukan ditumpuk: di ponsel `flex: 1` mengalahkan `flexBasis: 'auto'`.
+ */
+export const largeTextRow = {
+  row: { flexWrap: 'wrap', justifyContent: 'flex-end', rowGap: 0 },
+  label: { flexGrow: 1, flexShrink: 1, flexBasis: 'auto' },
+  value: { flexShrink: 1, maxWidth: '100%' },
+};

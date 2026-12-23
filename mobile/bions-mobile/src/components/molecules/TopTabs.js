@@ -31,6 +31,9 @@ export default function TopTabs({ label, items, value, onChange }) {
               <AppText
                 variant={isActive ? 'bodyStrong' : 'body'}
                 color={isActive ? colors.ink : colors.ink2}
+                align="center"
+                maxScale={1.25}
+                fit
               >
                 {item.label}
               </AppText>

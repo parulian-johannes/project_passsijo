@@ -26,7 +26,7 @@ const STATUS_DOT = { TRADING: 'gain', HALTED: 'warning', SUSPENDED: 'loss', CLOS
  * @returns {JSX.Element}
  */
 export default function TodayStats({ dayBar, dayLabel, bars, periodLabel, tradingStatus, lastPrice = null }) {
-  const { colors, styles } = useTheme(makeStyles);
+  const { colors, styles, layoutScale } = useTheme(makeStyles);
   const statusLabel = texts.tradingStatus[tradingStatus] ?? null;
   return (
     <Card flush>
@@ -38,7 +38,12 @@ export default function TodayStats({ dayBar, dayLabel, bars, periodLabel, tradin
           <Cell label={texts.statOpen} value={formatPrice(dayBar?.open)} />
           <Cell label={texts.statPrevClose} value={formatPrice(dayBar?.previousClose)} />
           <Cell label={texts.statVolume} value={dayBar ? formatInteger(dayBar.volume) : null} />
-          <Cell label={texts.statTradingStatus} value={statusLabel} dot={colors[STATUS_DOT[tradingStatus]]} />
+          <Cell
+            label={texts.statTradingStatus}
+            value={statusLabel}
+            dot={colors[STATUS_DOT[tradingStatus]]}
+            wide={layoutScale > 1.1}
+          />
           <Cell label={texts.statRange(periodLabel)} value={priceRange(bars)} wide />
         </View>
       </View>
@@ -89,9 +94,11 @@ function Cell({ label, value, dot = null, wide = false, alignRight = false }) {
       </AppText>
       <View style={styles.valueRow}>
         {dot && value ? <View style={[styles.dot, { backgroundColor: dot }]} /> : null}
-        <AppText variant="valueStrong" color={value ? colors.ink : colors.ink3} align={align} fit>
-          {value ?? texts.notAvailable}
-        </AppText>
+        <View style={styles.value}>
+          <AppText variant="valueStrong" color={value ? colors.ink : colors.ink3} align={align} fit>
+            {value ?? texts.notAvailable}
+          </AppText>
+        </View>
       </View>
     </View>
   );
@@ -161,6 +168,9 @@ const makeStyles = (colors) => StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.s8,
+  },
+  value: {
+    flexShrink: 1,
   },
   dot: {
     width: 8,

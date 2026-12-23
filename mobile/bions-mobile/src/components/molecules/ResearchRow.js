@@ -100,7 +100,7 @@ const makeStyles = (colors) => StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.s12,
-    paddingTop: space.s4,
+    paddingVertical: space.s4,
   },
   flex: {
     flex: 1,

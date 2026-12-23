@@ -27,20 +27,18 @@ export default function OrderLine({ order, onPress }) {
       accessibilityLabel={[title, line, texts.orderStatus[order.status], when].filter(Boolean).join(', ')}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
-      <View style={styles.text}>
-        <AppText variant="bodyStrong" numberOfLines={1}>
-          {title}
-        </AppText>
-        <AppText variant="small" color={colors.ink2}>
-          {line}
-        </AppText>
-        {when ? (
-          <AppText variant="caption" color={colors.ink3}>
-            {when}
-          </AppText>
-        ) : null}
+      <View style={styles.head}>
+        <AppText variant="bodyStrong">{title}</AppText>
+        <OrderStatusBadge status={order.status} />
       </View>
-      <OrderStatusBadge status={order.status} />
+      <AppText variant="small" color={colors.ink2}>
+        {line}
+      </AppText>
+      {when ? (
+        <AppText variant="caption" color={colors.ink3}>
+          {when}
+        </AppText>
+      ) : null}
     </Pressable>
   );
 }
@@ -49,17 +47,21 @@ const makeStyles = (colors) =>
   StyleSheet.create({
     row: {
       minHeight: 68,
-      flexDirection: 'row',
-      alignItems: 'flex-start',
-      gap: space.s12,
+      gap: 2,
       paddingVertical: space.s12,
       paddingHorizontal: space.s20,
     },
     pressed: {
       backgroundColor: colors.bg,
     },
-    text: {
-      flex: 1,
-      gap: 2,
+    /** Label status yang panjang turun ke baris berikutnya, tidak menyempitkan rincian di bawahnya. */
+    head: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      columnGap: space.s12,
+      rowGap: space.s4,
+      paddingBottom: 2,
     },
   });

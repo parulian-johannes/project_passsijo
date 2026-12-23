@@ -9,6 +9,7 @@ import { textStyle, useTheme } from '../../theme';
  * @param {string} [props.color] Warna teks dari useTheme(). Default: `ink`.
  * @param {'left'|'center'|'right'} [props.align='left'] Perataan teks.
  * @param {number} [props.numberOfLines] Batasi jumlah baris untuk teks panjang.
+ * @param {number} [props.maxScale] Batas pembesaran untuk label di ruang tetap (tab), agar tidak terpotong.
  * @param {boolean} [props.fit=false] Satu baris yang mengecil (sampai 70%) bila tidak muat, bukan terpotong "…".
  *   Untuk angka uang: digit tidak boleh hilang di layar sempit (frame R1, 360 dp).
  * @param {boolean} [props.tabular=false] Angka berlebar sama (tabular), supaya kolom harga lurus.
@@ -22,6 +23,7 @@ export default function AppText({
   color,
   align = 'left',
   numberOfLines,
+  maxScale,
   fit = false,
   tabular = false,
   underline = false,
@@ -34,9 +36,10 @@ export default function AppText({
       numberOfLines={fit ? 1 : numberOfLines}
       adjustsFontSizeToFit={fit}
       minimumFontScale={fit ? 0.7 : undefined}
+      maxFontSizeMultiplier={maxScale ? Math.max(1, maxScale / textScale) : undefined}
       accessibilityLabel={accessibilityLabel}
       style={[
-        textStyle(variant, textScale),
+        textStyle(variant, maxScale ? Math.min(textScale, maxScale) : textScale),
         {
           color: color ?? colors.ink,
           textAlign: align,

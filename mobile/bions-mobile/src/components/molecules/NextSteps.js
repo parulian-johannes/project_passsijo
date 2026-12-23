@@ -1,6 +1,6 @@
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { texts } from '../../i18n/texts';
-import { radius, screenMargin, space, useTheme } from '../../theme';
+import { radius, cardMargin, space, useTheme } from '../../theme';
 import AppText from '../atoms/AppText';
 import Icon from '../atoms/Icon';
 
@@ -56,11 +56,13 @@ export default function NextSteps({ onOpen }) {
           <View style={[styles.picture, { backgroundColor: colors[step.surface] }]}>
             <Image source={step.image} style={styles.image} resizeMode="cover" accessible={false} />
           </View>
-          <AppText variant="section">{texts[step.title]}</AppText>
-          <AppText color={colors.ink2}>{texts[step.text]}</AppText>
-          <View style={styles.action}>
-            <AppText variant="label">{texts[step.action]}</AppText>
-            <Icon name="caret-right" size={16} />
+          <View style={styles.text}>
+            <AppText variant="section">{texts[step.title]}</AppText>
+            <AppText color={colors.ink2}>{texts[step.text]}</AppText>
+            <View style={styles.action}>
+              <AppText variant="label">{texts[step.action]}</AppText>
+              <Icon name="caret-right" size={16} />
+            </View>
           </View>
         </Pressable>
       ))}
@@ -73,14 +75,17 @@ const makeStyles = (colors) =>
     list: {
       gap: space.s24,
       paddingVertical: space.s12,
-      paddingHorizontal: screenMargin,
+      paddingHorizontal: cardMargin,
     },
     step: {
+      gap: space.s12,
+    },
+    text: {
       gap: space.s8,
+      paddingHorizontal: space.s8,
     },
     picture: {
       aspectRatio: 410 / 200,
-      marginBottom: space.s8,
       borderRadius: radius.card,
       borderWidth: StyleSheet.hairlineWidth,
       borderColor: colors.line,

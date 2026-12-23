@@ -12,12 +12,14 @@ import AppText from '../atoms/AppText';
  * @param {string} props.value
  * @param {(key: string) => void} props.onChange
  * @param {boolean} [props.scroll=false] Digeser ke samping, untuk pilihan yang jumlah dan panjangnya tidak tetap.
+ * @param {boolean} [props.wrap=false] Chip terpisah yang membungkus ke baris berikutnya, untuk pilihan yang tidak muat
+ *   sebaris (mis. enam topik kasus bantuan).
  * @returns {JSX.Element}
  */
-export default function ChipGroup({ label, items, value, onChange, scroll = false }) {
+export default function ChipGroup({ label, items, value, onChange, scroll = false, wrap = false }) {
   const { colors, styles } = useTheme(makeStyles);
   const group = (
-    <View style={[styles.row, scroll && styles.free]} accessibilityRole="radiogroup" accessibilityLabel={label}>
+    <View style={wrap ? styles.wrapRow : [styles.row, scroll && styles.free]} accessibilityRole="radiogroup" accessibilityLabel={label}>
       {items.map((item) => {
         const isActive = item.key === value;
         return (
@@ -30,13 +32,14 @@ export default function ChipGroup({ label, items, value, onChange, scroll = fals
             style={({ pressed }) => [
               styles.chip,
               scroll && styles.limited,
-              isActive && styles.active,
+              wrap && styles.wrapChip,
+              isActive && (wrap ? styles.wrapActive : styles.active),
               pressed && styles.pressed,
             ]}
           >
             <AppText
               variant={isActive ? 'label' : 'small'}
-              color={isActive ? colors.ink : colors.ink2}
+              color={isActive ? (wrap ? colors.primaryInk : colors.ink) : colors.ink2}
               align="center"
               numberOfLines={scroll ? 1 : undefined}
             >
@@ -60,12 +63,28 @@ const makeStyles = (colors) => StyleSheet.create({
     alignSelf: 'flex-start',
     maxWidth: '100%',
     flexDirection: 'row',
+    flexWrap: 'wrap',
     padding: space.s4,
-    borderRadius: radius.pill,
+    borderRadius: radius.card,
     backgroundColor: colors.disabled,
   },
   free: {
     maxWidth: undefined,
+    flexWrap: 'nowrap',
+  },
+  wrapRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: space.s8,
+  },
+  wrapChip: {
+    borderWidth: 1,
+    borderColor: colors.ink3,
+    backgroundColor: colors.panel,
+  },
+  wrapActive: {
+    borderColor: colors.primary,
+    backgroundColor: colors.primarySoft,
   },
   /** Nama daftar boleh panjang; dipotong supaya chip lain tetap terlihat. */
   limited: {

@@ -28,7 +28,7 @@ import { errorMessage } from '../utils/errors';
  * @returns {JSX.Element}
  */
 export default function DevicesScreen({ navigation }) {
-  const { colors } = useTheme();
+  const { colors, layoutScale } = useTheme();
   const focusTick = useFocusReload();
   const [tick, setTick] = useState(0);
   const devices = useDevices(focusTick + tick);
@@ -95,9 +95,9 @@ export default function DevicesScreen({ navigation }) {
         ListFooterComponent={devices.data?.length ? <ListBoxBottom /> : null}
         renderItem={({ item }) => (
           <ListBoxRow>
-            <View style={styles.row}>
+            <View style={[styles.row, layoutScale > 1.1 && styles.rowLarge]}>
               <Icon name="device-mobile" size={24} color={colors.primaryInk} />
-              <View style={styles.text}>
+              <View style={layoutScale > 1.1 ? styles.textLarge : styles.text}>
                 <AppText variant="bodyStrong">{item.label ?? texts.deviceUnnamed}</AppText>
                 <AppText variant="small" color={colors.ink3}>
                   {item.lastSeenAt ? texts.deviceLastSeen(formatDateTimeWib(item.lastSeenAt)) : texts.deviceNeverSeen}
@@ -139,6 +139,17 @@ const styles = StyleSheet.create({
   },
   text: {
     flex: 1,
+    gap: space.s4,
+  },
+  /** Teks besar: tombol Hapus turun ke bawah keterangan supaya nama perangkat tidak terpotong. */
+  rowLarge: {
+    flexWrap: 'wrap',
+    justifyContent: 'flex-end',
+  },
+  textLarge: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: '75%',
     gap: space.s4,
   },
 });

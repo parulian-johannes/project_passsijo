@@ -332,6 +332,14 @@ FlatList untuk daftar, tidak ada hex di luar `theme/`. Endpoint di bawah sudah a
 3. **Blokir.** Meminta konfirmasi. Postingan orang itu langsung disembunyikan; membuka blokir memuatnya lagi, tetapi tidak mengembalikan saling mengikuti.
 4. **Sampul.** Dipilih dari handle dengan hitungan yang sama seperti web (`utils/profile.js`), atau dari `coverCode` bila server mengirimnya.
 
+### Tahap 26 — Merapikan susunan tampilan
+
+1. **Jarak yang sama di semua layar.** Kartu 12 dari tepi layar, isi kartu berjarak 20, teks di luar kartu mulai 20 dari tepi, garis pemisah berjarak 20 di kiri dan kanan.
+2. **Diskusi komunitas di Beranda.** Avatar, nama, dan tanggal sebaris; di bawahnya judul, isi, dan jumlah balasan selebar kartu.
+3. **Baris "label — nilai".** Lencana status, harga, dan jumlah uang tidak lagi mendesak teks di sebelahnya. Dengan teks besar atau di HP kecil, nilainya turun ke baris berikutnya (`largeTextRow` dan `layoutScale` di `src/theme`; `layoutScale` ikut ukuran font HP dan layar sempit).
+4. **Teks satu kata di ruang sempit** (tab, tombol, judul halaman) mengecil dengan `fit`, tidak terbelah. Label tab dibatasi dengan `maxScale`.
+5. **Cara memeriksa.** Pratinjau browser membuat teks menyusut sendiri di dalam baris, sedangkan HP tidak; jadi susunan baris perlu dilihat di HP, terutama dengan ukuran teks Terbesar.
+
 ## 7. Definition of Done per tahap (guide §17.2)
 
 - [ ] Sesuai desain (token, jarak) kecuali konflik di §4.
@@ -450,3 +458,4 @@ Daftar ini mencatat bagian desain atau guide yang tidak muncul di mobile, besert
 | 1.7 | 23 Des 2026 | Tahap 23: tampilan diselaraskan dengan halaman nasabah di web, dua bahasa (Indonesia dan Inggris), tema terang/gelap/perangkat, pilihan ukuran teks, dan grafik lilin/garis dengan volume. |
 | 1.8 | 23 Des 2026 | Tahap 24: isi lengkap postingan, halaman dan aksi balasan, pembaruan order otomatis, semua daftar pantauan, dan tombol mata password. |
 | 1.9 | 23 Des 2026 | Tahap 25: halaman profil komunitas dengan jumlah pengikut, postingan, Ikuti, dan Blokir. |
+| 2.0 | 23 Des 2026 | Tahap 26: susunan tampilan semua halaman dirapikan, termasuk Diskusi komunitas, layar kecil, dan ukuran teks Terbesar. |

@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import { texts } from '../../i18n/texts';
-import { cardMargin, space, useTheme } from '../../theme';
+import { cardMargin, largeTextRow, space, useTheme } from '../../theme';
 import { formatRupiah, HIDDEN_MONEY, moneySign, signedPercent } from '../../utils/money';
 import AppText from '../atoms/AppText';
 import Button from '../atoms/Button';
@@ -140,12 +140,17 @@ function Group({ title, children }) {
 
 /** Satu angka. `sign` memberi warna untung/rugi; tandanya selalu ikut tertulis di angkanya. */
 function Row({ label, value, sign = null, pending = false, hidden }) {
-  const { colors } = useTheme();
+  const { colors, layoutScale } = useTheme();
+  const isLarge = layoutScale > 1.1;
   const color = sign === 1 ? colors.gain : sign === -1 ? colors.loss : colors.ink;
   const text = value ?? texts.notAvailable;
   return (
-    <View style={styles.row} accessible accessibilityLabel={`${label}: ${hidden ? texts.balanceHidden : text}`}>
-      <View style={styles.flex}>
+    <View
+      style={[styles.row, isLarge && largeTextRow.row]}
+      accessible
+      accessibilityLabel={`${label}: ${hidden ? texts.balanceHidden : text}`}
+    >
+      <View style={isLarge ? largeTextRow.label : styles.flex}>
         <AppText color={colors.ink2}>{label}</AppText>
       </View>
       {pending ? (

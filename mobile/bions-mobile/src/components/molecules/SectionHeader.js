@@ -4,8 +4,9 @@ import AppText from '../atoms/AppText';
 import Badge from '../atoms/Badge';
 
 /**
- * Judul bagian, dengan tag pilar (INVEST, LEARN, CONNECT), keterangan, dan tautan. Tautan turun ke baris berikutnya
- * bila judulnya panjang atau teks diperbesar. Area tekan tautan diperbesar ke 48 lewat hitSlop.
+ * Judul bagian, dengan tag pilar (INVEST, LEARN, CONNECT), keterangan, dan tautan. Dengan tag: tag di kiri dan tautan di
+ * kanan pada satu baris, lalu judul di bawahnya memakai seluruh lebar. Tanpa tag: keterangan atau tautan di kanan judul,
+ * dan turun ke baris berikutnya bila tidak muat. Area tekan tautan diperbesar ke 48 lewat hitSlop.
  *
  * @param {object} props
  * @param {string} props.title
@@ -17,14 +18,13 @@ import Badge from '../atoms/Badge';
  */
 export default function SectionHeader({ title, pillar, linkLabel, onPressLink, meta }) {
   const { colors } = useTheme();
-  return (
-    <View style={styles.wrapper}>
-      <View style={styles.title}>
-        <View style={styles.shrink} accessibilityRole="header">
-          <AppText variant="section">{title}</AppText>
-        </View>
-        {pillar ? <Badge pill tone={pillar.tone} label={pillar.label} /> : null}
-      </View>
+  const heading = (
+    <View style={styles.title} accessibilityRole="header">
+      <AppText variant="section">{title}</AppText>
+    </View>
+  );
+  const aside = (
+    <>
       {meta ? (
         <AppText variant="small" color={colors.ink3}>
           {meta}
@@ -43,29 +43,43 @@ export default function SectionHeader({ title, pillar, linkLabel, onPressLink, m
           </AppText>
         </Pressable>
       ) : null}
+    </>
+  );
+  if (pillar) {
+    return (
+      <View style={styles.wrapper}>
+        <View style={styles.row}>
+          <Badge pill tone={pillar.tone} label={pillar.label} />
+          {aside}
+        </View>
+        {heading}
+      </View>
+    );
+  }
+  return (
+    <View style={[styles.wrapper, styles.row]}>
+      {heading}
+      {aside}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   wrapper: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    columnGap: space.s12,
-    rowGap: space.s4,
+    gap: space.s8,
     paddingTop: space.s20,
     paddingBottom: space.s8,
     paddingHorizontal: space.s20,
   },
-  title: {
-    flexGrow: 1,
-    flexShrink: 1,
+  row: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
-    gap: space.s12,
+    justifyContent: 'space-between',
+    columnGap: space.s12,
+    rowGap: space.s4,
   },
-  shrink: {
+  title: {
     flexShrink: 1,
   },
   pressed: {

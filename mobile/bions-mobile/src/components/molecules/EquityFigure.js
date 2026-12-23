@@ -20,7 +20,9 @@ import MoneyText from '../atoms/MoneyText';
  * @returns {JSX.Element}
  */
 export default function EquityFigure({ performance, hidden, onToggleHidden }) {
-  const { colors } = useTheme();
+  const { colors, layoutScale } = useTheme();
+  // Dengan teks besar, jumlah puluhan juta ke atas tidak muat memakai ukuran judul halaman.
+  const variant = layoutScale > 1.25 ? 'heading' : layoutScale > 1.1 ? 'figure' : 'page';
   const [showFormula, setShowFormula] = useState(false);
   const sign = moneySign(performance.netProfitLoss);
   const signColor = sign === 1 ? colors.gain : sign === -1 ? colors.loss : colors.ink;
@@ -50,7 +52,7 @@ export default function EquityFigure({ performance, hidden, onToggleHidden }) {
           <Icon name={hidden ? 'eye-slash' : 'eye'} size={24} color={colors.ink2} />
         </Pressable>
       </View>
-      <MoneyText value={performance.totalEquity} variant="page" hidden={hidden} />
+      <MoneyText value={performance.totalEquity} variant={variant} hidden={hidden} />
       {performance.valuationComplete === false ? (
         <AppText variant="small" color={colors.ink3}>
           {texts.valuationIncomplete}

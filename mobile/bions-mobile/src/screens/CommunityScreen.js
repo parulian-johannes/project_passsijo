@@ -80,10 +80,12 @@ export default function CommunityScreen({ navigation, route }) {
             </Pressable>
           </View>
         </Card>
-        <SectionHeader
-          title={texts.communityPosts}
-          meta={data ? texts.communityPostCount(data.page.total) : undefined}
-        />
+        <View style={styles.heading}>
+          <SectionHeader
+            title={texts.communityPosts}
+            meta={data ? texts.communityPostCount(data.page.total) : undefined}
+          />
+        </View>
         <SegmentedControl
           label={texts.communityFilterLabel}
           items={[
@@ -213,6 +215,10 @@ const makeStyles = (colors) => StyleSheet.create({
     paddingVertical: space.s12,
     paddingHorizontal: cardMargin,
     gap: space.s12,
+  },
+  /** Judul di luar kartu mulai 20 dari tepi layar, sama dengan teks lain di luar kartu. */
+  heading: {
+    marginHorizontal: -cardMargin,
   },
   composer: {
     flexDirection: 'row',

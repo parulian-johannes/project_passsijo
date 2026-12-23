@@ -1,4 +1,4 @@
-import { Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { radius, space, useTheme } from '../../theme';
 import AppText from '../atoms/AppText';
 
@@ -16,9 +16,8 @@ import AppText from '../atoms/AppText';
  * @returns {JSX.Element}
  */
 export default function SegmentedControl({ label, items, value, onChange, disabled = false }) {
-  const { colors, styles, textScale } = useTheme(makeStyles);
-  const { fontScale } = useWindowDimensions();
-  const isWrapped = items.length > 3 && textScale * fontScale > 1.25;
+  const { colors, styles, layoutScale } = useTheme(makeStyles);
+  const isWrapped = items.length > 3 && layoutScale > 1.25;
   return (
     <View style={[styles.frame, isWrapped && styles.wrapped]} accessibilityRole="radiogroup" accessibilityLabel={label}>
       {items.map((item) => {
@@ -43,6 +42,7 @@ export default function SegmentedControl({ label, items, value, onChange, disabl
               variant={isActive ? 'label' : 'small'}
               color={isActive ? (item.color ?? colors.ink) : colors.ink2}
               align="center"
+              fit={!item.label.includes(' ')}
             >
               {item.label}
             </AppText>

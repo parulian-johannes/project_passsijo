@@ -4,6 +4,7 @@ export {
   codeBoxHeight,
   headerHeight,
   inputHeight,
+  largeTextRow,
   minTouchSize,
   radius,
   screenMargin,

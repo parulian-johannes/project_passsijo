@@ -44,16 +44,21 @@ export default function OrderRow({ order, onPress }) {
       accessibilityLabel={[`${sideLabel} ${order.symbol}`, line, value, reason, time].filter(Boolean).join(', ')}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >
-      <View style={styles.row}>
-        <View style={styles.flex}>
-          <View style={styles.titleRow}>
-            <AppText variant="bodyStrong" color={sideColor} numberOfLines={1}>
-              {`${sideLabel} ${order.symbol}`}
-            </AppText>
-          </View>
-          <AppText variant="small" color={colors.ink3}>
-            {line}
+      <View style={styles.main}>
+        <View style={styles.row}>
+          <AppText variant="bodyStrong" color={sideColor}>
+            {`${sideLabel} ${order.symbol}`}
           </AppText>
+          {value ? (
+            <AppText variant="bodyStrong" color={mainColor}>
+              {value}
+            </AppText>
+          ) : null}
+        </View>
+        <AppText variant="small" color={colors.ink3}>
+          {line}
+        </AppText>
+        <View style={styles.row}>
           {time ? (
             <View style={styles.time}>
               <Icon name="clock" size={14} color={colors.ink3} />
@@ -62,16 +67,7 @@ export default function OrderRow({ order, onPress }) {
               </AppText>
             </View>
           ) : null}
-        </View>
-        <View style={styles.right}>
-          {value ? (
-            <AppText variant="bodyStrong" color={mainColor} align="right">
-              {value}
-            </AppText>
-          ) : null}
-          <View style={styles.badge}>
-            <OrderStatusBadge status={order.status} />
-          </View>
+          <OrderStatusBadge status={order.status} />
         </View>
       </View>
 
@@ -101,26 +97,20 @@ const makeStyles = (colors) => StyleSheet.create({
   pressed: {
     backgroundColor: colors.bg,
   },
+  main: {
+    gap: space.s4,
+  },
+  /** Dua isi di kiri dan kanan; yang kanan turun bila tidak muat. */
   row: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: space.s12,
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    columnGap: space.s12,
+    rowGap: space.s4,
   },
   flex: {
     flex: 1,
-    gap: space.s4,
-  },
-  titleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.s8,
-  },
-  right: {
-    alignItems: 'flex-end',
-    gap: space.s8,
-  },
-  badge: {
-    alignItems: 'flex-end',
   },
   reason: {
     flexDirection: 'row',

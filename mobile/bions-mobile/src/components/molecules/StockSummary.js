@@ -43,7 +43,9 @@ export default function StockSummary({ avatar, symbol, name, lastPrice, change, 
           </AppText>
         </View>
       </View>
-      <AppText variant="page">{formatPrice(lastPrice) ?? texts.notAvailable}</AppText>
+      <AppText variant="page" fit>
+        {formatPrice(lastPrice) ?? texts.notAvailable}
+      </AppText>
       <View style={styles.changeRow}>
         {change ? (
           <View style={styles.change}>
@@ -94,12 +96,16 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: space.s8,
   },
+  /** Selebar isinya: bila jamnya tidak muat, jam yang turun baris, bukan angka perubahannya yang terbelah. */
   change: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 'auto',
     flexDirection: 'row',
     alignItems: 'center',
     flexWrap: 'wrap',
-    gap: space.s4,
+    columnGap: 6,
+    rowGap: space.s4,
   },
   time: {
     flexDirection: 'row',

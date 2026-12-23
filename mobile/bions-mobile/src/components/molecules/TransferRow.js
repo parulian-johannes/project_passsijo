@@ -23,7 +23,7 @@ export default function TransferRow({ transfer }) {
   const isTopUp = transfer.direction === 'TOP_UP';
   const isFailed = transfer.status === 'FAILED';
   const time = formatTimeWib(transfer.completedAt ?? transfer.failedAt ?? transfer.createdAt);
-  // Hanya jam: nama dompet simulasi sama untuk semua baris dan membuat teks terpotong.
+  // Hanya jam: nama dompet simulasi sama untuk semua baris.
   const subtitle = time;
   const amount = formatRupiah(transfer.amount);
   const amountText = isFailed ? amount : `${isTopUp ? '+' : '−'}${amount}`;
@@ -40,20 +40,22 @@ export default function TransferRow({ transfer }) {
         <Icon name={isTopUp ? 'plus' : 'minus'} size={20} color={isFailed ? colors.loss : colors.primaryInk} />
       </View>
       <View style={styles.text}>
-        <AppText>{title}</AppText>
-        <AppText variant="caption" color={colors.ink3} numberOfLines={1}>
-          {subtitle}
-        </AppText>
-      </View>
-      <View style={styles.right}>
-        <AppText variant="bodyStrong" align="right" color={isFailed ? colors.ink3 : colors.ink}>
-          {amountText}
-        </AppText>
-        {status ? (
-          <AppText variant="captionStrong" align="right" color={colors[STATUS_COLOR[transfer.status]] ?? colors.ink3}>
-            {status}
+        <View style={styles.line}>
+          <AppText>{title}</AppText>
+          <AppText variant="bodyStrong" color={isFailed ? colors.ink3 : colors.ink} fit>
+            {amountText}
           </AppText>
-        ) : null}
+        </View>
+        <View style={styles.line}>
+          <AppText variant="caption" color={colors.ink3}>
+            {subtitle}
+          </AppText>
+          {status ? (
+            <AppText variant="captionStrong" color={colors[STATUS_COLOR[transfer.status]] ?? colors.ink3}>
+              {status}
+            </AppText>
+          ) : null}
+        </View>
       </View>
     </View>
   );
@@ -82,8 +84,12 @@ const makeStyles = (colors) => StyleSheet.create({
     flex: 1,
     gap: space.s4,
   },
-  right: {
-    alignItems: 'flex-end',
-    gap: space.s4,
+  /** Jumlah yang panjang turun ke baris berikutnya, supaya judul dan jam tidak terpotong. */
+  line: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    columnGap: space.s12,
   },
 });

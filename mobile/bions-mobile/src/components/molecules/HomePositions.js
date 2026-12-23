@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { texts } from '../../i18n/texts';
-import { space, useTheme } from '../../theme';
+import { largeTextRow, space, useTheme } from '../../theme';
 import { formatPrice, formatRupiah, HIDDEN_MONEY, moneySign } from '../../utils/money';
 import { formatLots } from '../../utils/orders';
 import AppText from '../atoms/AppText';
@@ -23,7 +23,8 @@ const MAX_ROWS = 5;
  * @returns {JSX.Element}
  */
 export default function HomePositions({ holdings, hidden, onSelect, onSeeAll }) {
-  const { colors, styles } = useTheme(makeStyles);
+  const { colors, styles, layoutScale } = useTheme(makeStyles);
+  const isLarge = layoutScale > 1.1;
   const rows = holdings.slice(0, MAX_ROWS);
   return (
     <SectionCard
@@ -56,9 +57,9 @@ export default function HomePositions({ holdings, hidden, onSelect, onSeeAll }) 
               accessibilityRole="button"
               accessibilityLabel={[holding.symbol, lots, price, money].filter(Boolean).join(', ')}
               accessibilityHint={texts.positionHint}
-              style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+              style={({ pressed }) => [styles.row, isLarge && largeTextRow.row, pressed && styles.pressed]}
             >
-              <View style={styles.flex}>
+              <View style={isLarge ? largeTextRow.label : styles.flex}>
                 <AppText variant="bodyStrong">{holding.symbol}</AppText>
                 <AppText variant="small" color={colors.ink2}>
                   {[lots, price].filter(Boolean).join(' · ')}

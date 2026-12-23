@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import { texts } from '../../i18n/texts';
-import { space, useTheme } from '../../theme';
+import { largeTextRow, space, useTheme } from '../../theme';
 import { moneySign } from '../../utils/money';
 import { formatLots } from '../../utils/orders';
 import AppText from '../atoms/AppText';
@@ -17,12 +17,13 @@ import MoneyText from '../atoms/MoneyText';
  * @returns {JSX.Element}
  */
 export default function PositionSummary({ position, holding }) {
-  const { colors } = useTheme();
+  const { colors, layoutScale } = useTheme();
+  const isLarge = layoutScale > 1.1;
   const sign = moneySign(holding?.unrealizedProfitLoss);
   const color = sign === 1 ? colors.gain : sign === -1 ? colors.loss : colors.ink2;
   return (
-    <View style={styles.row}>
-      <View style={styles.text}>
+    <View style={[styles.row, isLarge && largeTextRow.row]}>
+      <View style={isLarge ? largeTextRow.label : styles.text}>
         <AppText variant="small" color={colors.ink2}>
           {texts.yourPosition}
         </AppText>

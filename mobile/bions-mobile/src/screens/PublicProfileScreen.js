@@ -160,7 +160,6 @@ export default function PublicProfileScreen({ navigation, route }) {
         {buttons}
       </ProfileHeader>
       <View
-        style={styles.padded}
         onLayout={({ nativeEvent }) => {
           postsTop.current = nativeEvent.layout.y;
         }}
@@ -170,7 +169,9 @@ export default function PublicProfileScreen({ navigation, route }) {
           meta={isReady ? texts.communityPostCount(posts.data.total) : undefined}
         />
         {isReady && posts.error ? (
-          <StaleNotice updatedAt={posts.updatedAt} error={posts.error} onRetry={posts.refetch} />
+          <View style={styles.padded}>
+            <StaleNotice updatedAt={posts.updatedAt} error={posts.error} onRetry={posts.refetch} />
+          </View>
         ) : null}
       </View>
     </View>

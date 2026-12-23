@@ -38,14 +38,18 @@ export default function LastPriceBox({ lastPrice, observedAt, isOld }) {
 const makeStyles = (colors) => StyleSheet.create({
   box: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
-    gap: space.s12,
-    padding: space.s12,
-    borderRadius: radius.r16,
+    columnGap: space.s12,
+    rowGap: space.s4,
+    paddingVertical: space.s12,
+    paddingHorizontal: space.s20,
+    borderRadius: radius.card,
     backgroundColor: colors.panel,
   },
+  /** Harga tidak pernah terpotong; di teks besar, jamnya yang turun ke baris berikutnya. */
   left: {
-    flex: 1,
+    flexGrow: 1,
     gap: space.s4,
   },
 });

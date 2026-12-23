@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import { texts } from '../../i18n/texts';
-import { space, useTheme } from '../../theme';
+import { largeTextRow, space, useTheme } from '../../theme';
 import { formatDateWib } from '../../utils/datetime';
 import { moneySign, toCents } from '../../utils/money';
 import AppText from '../atoms/AppText';
@@ -77,12 +77,14 @@ export default function EquityCard({
       </View>
 
       <Divider kind="line" />
-      <View style={styles.power}>
-        <View style={styles.grow}>
+      <View>
+        <View style={styles.power}>
           <AppText color={colors.ink2}>{texts.buyingPower}</AppText>
-          <MoneyText value={cash.buyingPower} variant="heading" hidden={hidden} />
+          <View style={styles.link}>
+            <Button variant="link" title={texts.addVirtualFunds} onPress={onAddFunds} />
+          </View>
         </View>
-        <Button variant="link" title={texts.addVirtualFunds} onPress={onAddFunds} />
+        <MoneyText value={cash.buyingPower} variant="heading" hidden={hidden} />
       </View>
       {hasHeld ? <Figure label={texts.heldShortLabel} value={cash.reservedForBuyOrders} hidden={hidden} /> : null}
 
@@ -106,10 +108,11 @@ export default function EquityCard({
 
 /** Satu baris keterangan dan nilainya: uang (`value`) atau teks (`text`). */
 function Figure({ label, value, text, color, signed = false, hidden = false }) {
-  const { colors } = useTheme();
+  const { colors, layoutScale } = useTheme();
+  const isLarge = layoutScale > 1.1;
   return (
-    <View style={styles.figure}>
-      <View style={styles.flex}>
+    <View style={[styles.figure, isLarge && largeTextRow.row]}>
+      <View style={isLarge ? largeTextRow.label : styles.flex}>
         <AppText color={colors.ink2}>{label}</AppText>
       </View>
       {text ? (
@@ -134,13 +137,14 @@ const styles = StyleSheet.create({
   power: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    alignItems: 'flex-end',
+    alignItems: 'center',
     justifyContent: 'space-between',
-    columnGap: space.s8,
+    columnGap: space.s12,
   },
-  grow: {
-    flexGrow: 1,
-    gap: space.s4,
+  /** Teks tautan rata dengan tepi isi kartu; tinggi sentuh 48 dari Button tidak merenggangkan barisnya. */
+  link: {
+    marginHorizontal: -space.s12,
+    marginVertical: -space.s12,
   },
   figures: {
     gap: space.s8,

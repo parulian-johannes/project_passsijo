@@ -29,7 +29,7 @@ export default function ProfileStats({ stats }) {
             <AppText variant="headerTitle" align="center" fit>
               {value}
             </AppText>
-            <AppText variant="caption" color={colors.ink2} align="center">
+            <AppText variant="caption" color={colors.ink2} align="center" fit>
               {texts.profileStats[key]}
             </AppText>
           </View>

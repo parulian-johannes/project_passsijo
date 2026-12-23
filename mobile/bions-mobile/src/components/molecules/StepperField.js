@@ -129,9 +129,11 @@ const makeStyles = (colors) => StyleSheet.create({
   },
   labelRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: space.s12,
+    columnGap: space.s12,
+    rowGap: space.s4,
   },
   box: {
     minHeight: BOX_HEIGHT,

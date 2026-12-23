@@ -61,7 +61,14 @@ export default function Button({
           ) : null}
         </View>
       ) : (
-        <AppText variant={isLink ? 'label' : 'bodyStrong'} align="center" color={textColor} underline={isLink}>
+        // Satu kata tidak boleh terbelah di tombol sempit, jadi mengecil; judul beberapa kata membungkus.
+        <AppText
+          variant={isLink ? 'label' : 'bodyStrong'}
+          align="center"
+          color={textColor}
+          underline={isLink}
+          fit={!isLink && !title.includes(' ')}
+        >
           {title}
         </AppText>
       )}

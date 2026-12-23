@@ -49,7 +49,7 @@ const makeStyles = (colors) => StyleSheet.create({
   },
   theirs: {
     alignSelf: 'flex-start',
-    backgroundColor: colors.bg,
+    backgroundColor: colors.panel,
     borderBottomLeftRadius: radius.r8,
   },
 });

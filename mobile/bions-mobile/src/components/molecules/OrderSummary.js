@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import { texts } from '../../i18n/texts';
-import { radius, space, useTheme } from '../../theme';
+import { largeTextRow, radius, space, useTheme } from '../../theme';
 import { formatRupiah } from '../../utils/money';
 import AppText from '../atoms/AppText';
 
@@ -48,10 +48,11 @@ export default function OrderSummary({ side = 'BUY', buyingPower, sellableText, 
 }
 
 function Row({ label, value, strong = false, color }) {
-  const { colors, styles } = useTheme(makeStyles);
+  const { colors, styles, layoutScale } = useTheme(makeStyles);
+  const isLarge = layoutScale > 1.1;
   return (
-    <View style={styles.row} accessible accessibilityLabel={`${label}: ${value}`}>
-      <View style={styles.label}>
+    <View style={[styles.row, isLarge && largeTextRow.row]} accessible accessibilityLabel={`${label}: ${value}`}>
+      <View style={isLarge ? largeTextRow.label : styles.label}>
         <AppText color={colors.ink3}>{label}</AppText>
       </View>
       <AppText variant={strong ? 'bodyStrong' : 'body'} align="right" color={color}>
@@ -66,13 +67,13 @@ const makeStyles = (colors) => StyleSheet.create({
     gap: space.s8,
   },
   card: {
-    paddingHorizontal: space.s16,
+    paddingHorizontal: space.s20,
     paddingVertical: space.s4,
-    borderRadius: radius.r16,
+    borderRadius: radius.card,
     backgroundColor: colors.panel,
   },
   note: {
-    paddingHorizontal: space.s4,
+    paddingHorizontal: space.s8,
   },
   valueRow: {
     borderTopWidth: 1,

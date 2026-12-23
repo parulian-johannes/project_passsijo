@@ -3,7 +3,7 @@ import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import AppText from '../components/atoms/AppText';
 import Skeleton from '../components/atoms/Skeleton';
 import AppHeader from '../components/molecules/AppHeader';
-import { ListBoxBottom, ListBoxLine, ListBoxRow, ListBoxTop } from '../components/molecules/ListBox';
+import { ListBoxLine, ListBoxRow } from '../components/molecules/ListBox';
 import PageIntro from '../components/molecules/PageIntro';
 import EmptyState from '../components/molecules/EmptyState';
 import InlineError from '../components/molecules/InlineError';
@@ -123,7 +123,6 @@ export default function NotificationsScreen({ navigation, route }) {
     />
   );
 
-  const hasRows = Boolean(data?.data.length);
   const listHeader = (
     <View>
       <PageIntro text={texts.heroNotifications} />
@@ -134,7 +133,6 @@ export default function NotificationsScreen({ navigation, route }) {
           <StaleNotice updatedAt={list.updatedAt} error={list.error} onRetry={list.refetch} />
         ) : null}
       </View>
-      {hasRows ? <ListBoxTop /> : null}
     </View>
   );
 
@@ -166,7 +164,6 @@ export default function NotificationsScreen({ navigation, route }) {
 
   const footer = (
     <View>
-      {hasRows ? <ListBoxBottom /> : null}
       {data ? (
         <Pager
           page={data.page}
@@ -188,8 +185,8 @@ export default function NotificationsScreen({ navigation, route }) {
       <FlatList
         data={data ? data.data : []}
         keyExtractor={(item) => String(item.notificationId)}
-        renderItem={({ item }) => (
-          <ListBoxRow>
+        renderItem={({ item, index }) => (
+          <ListBoxRow first={index === 0} last={index === data.data.length - 1}>
             <NotificationRow
               notification={item}
               isRead={isRead(item)}
@@ -198,7 +195,7 @@ export default function NotificationsScreen({ navigation, route }) {
             />
           </ListBoxRow>
         )}
-        ItemSeparatorComponent={ListBoxLine}
+        ItemSeparatorComponent={RowLine}
         ListHeaderComponent={listHeader}
         ListEmptyComponent={empty}
         ListFooterComponent={footer}
@@ -208,6 +205,11 @@ export default function NotificationsScreen({ navigation, route }) {
       />
     </Screen>
   );
+}
+
+/** Garis selebar kartu: baris yang belum dibaca berlatar warna sampai ke tepi. */
+function RowLine() {
+  return <ListBoxLine full />;
 }
 
 const styles = StyleSheet.create({

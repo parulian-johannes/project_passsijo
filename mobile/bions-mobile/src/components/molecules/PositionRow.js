@@ -47,46 +47,35 @@ export default function PositionRow({ position, holding, hidden, onViewStock, on
         accessibilityHint={texts.positionHint}
         style={({ pressed }) => [styles.main, pressed && styles.pressed]}
       >
-        <View style={styles.row}>
-          <View style={styles.flex}>
-            <AppText variant="bodyStrong" numberOfLines={1}>
-              {position.symbol}
-            </AppText>
-            <AppText variant="small" color={colors.ink3} numberOfLines={1}>
-              {lots}
-            </AppText>
+        <View style={styles.lines}>
+          <View style={styles.titleRow}>
+            <AppText variant="bodyStrong">{position.symbol}</AppText>
+            <AppText variant="bodyStrong">{hidden ? HIDDEN_MONEY : marketValue}</AppText>
           </View>
-          <View style={styles.right}>
-            <AppText variant="bodyStrong" align="right">
-              {hidden ? HIDDEN_MONEY : marketValue}
-            </AppText>
+          <View style={styles.row}>
+            <View style={styles.flex}>
+              <AppText variant="caption" color={colors.ink3}>
+                {average ? `${lots} · ${texts.averagePrice(average)}` : lots}
+              </AppText>
+            </View>
             {price ? (
-              <AppText variant="caption" color={colors.ink3} align="right">
+              <AppText variant="caption" color={colors.ink3}>
                 {texts.priceLine(price)}
               </AppText>
             ) : null}
           </View>
         </View>
 
-        <View style={styles.row}>
-          <View style={styles.flex}>
-            {average ? (
-              <AppText variant="caption" color={colors.ink3}>
-                {texts.averagePrice(average)}
-              </AppText>
+        {pnlText ? (
+          <View style={[styles.pnl, { backgroundColor: pnlTint }]}>
+            {sign !== 0 ? (
+              <Icon name={sign === 1 ? 'caret-up-fill' : 'caret-down-fill'} size={12} color={pnlColor} />
             ) : null}
+            <AppText variant="caption" color={pnlColor}>
+              {hidden ? HIDDEN_MONEY : pnlText}
+            </AppText>
           </View>
-          {pnlText ? (
-            <View style={[styles.pnl, { backgroundColor: pnlTint }]}>
-              {sign !== 0 ? (
-                <Icon name={sign === 1 ? 'caret-up-fill' : 'caret-down-fill'} size={12} color={pnlColor} />
-              ) : null}
-              <AppText variant="caption" color={pnlColor}>
-                {hidden ? HIDDEN_MONEY : pnlText}
-              </AppText>
-            </View>
-          ) : null}
-        </View>
+        ) : null}
 
         {pendingBuys.map((item) => (
           <AppText key={`${item.dueAt}-${item.quantity}`} variant="caption" color={colors.warning}>
@@ -131,15 +120,20 @@ const makeStyles = (colors) => StyleSheet.create({
     alignItems: 'center',
     gap: space.s12,
   },
+  lines: {
+    gap: space.s4,
+  },
+  titleRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    columnGap: space.s12,
+  },
   flex: {
     flex: 1,
-    gap: space.s4,
-  },
-  right: {
-    alignItems: 'flex-end',
-    gap: space.s4,
   },
   pnl: {
+    alignSelf: 'flex-end',
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.s4,

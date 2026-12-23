@@ -89,6 +89,6 @@ const styles = StyleSheet.create({
     gap: space.s8,
   },
   note: {
-    paddingHorizontal: space.s4,
+    paddingHorizontal: space.s8,
   },
 });

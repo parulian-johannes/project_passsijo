@@ -69,21 +69,28 @@ export default function MarketSessionBoard({ session }) {
     title = texts.sessionHoliday;
     caption = texts.sessionHolidayBody;
   }
+  const captionColor = !hasDay ? colors.ink2 : state.kind === 'open' ? colors.gain : colors.warning;
   const percent = Math.round(state.progress / 10);
 
   return (
     <View style={styles.board} accessible accessibilityLabel={[title, side, caption].filter(Boolean).join(', ')}>
       <View style={styles.top}>
         <View style={[styles.dot, { backgroundColor: colors[DOT[state.kind]] ?? colors.line }]} />
-        <View style={styles.flex}>
+        <View style={styles.titles}>
           <AppText variant="sectionTitle">{title}</AppText>
+          {side ? (
+            <AppText variant="small" color={colors.ink2}>
+              {side}
+            </AppText>
+          ) : null}
         </View>
-        {side ? (
-          <AppText variant="small" color={colors.ink2}>
-            {side}
-          </AppText>
-        ) : null}
       </View>
+
+      {caption ? (
+        <AppText variant={hasDay ? 'captionStrong' : 'small'} color={captionColor}>
+          {caption}
+        </AppText>
+      ) : null}
 
       {hasDay ? (
         <View style={styles.timeline}>
@@ -100,20 +107,11 @@ export default function MarketSessionBoard({ session }) {
             <AppText variant="caption" color={colors.ink3} tabular>
               {opens}
             </AppText>
-            {caption ? (
-              <AppText variant="captionStrong" color={state.kind === 'open' ? colors.gain : colors.warning}>
-                {caption}
-              </AppText>
-            ) : null}
             <AppText variant="caption" color={colors.ink3} tabular>
               {closes}
             </AppText>
           </View>
         </View>
-      ) : caption ? (
-        <AppText variant="small" color={colors.ink2}>
-          {caption}
-        </AppText>
       ) : null}
     </View>
   );
@@ -136,8 +134,14 @@ const makeStyles = (colors) => StyleSheet.create({
     height: 10,
     borderRadius: radius.pill,
   },
-  flex: {
+  /** Di layar sempit atau teks besar, jam sesi turun ke bawah judulnya. */
+  titles: {
     flex: 1,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    columnGap: space.s8,
   },
   timeline: {
     gap: space.s8,
@@ -157,8 +161,9 @@ const makeStyles = (colors) => StyleSheet.create({
   },
   ends: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: space.s8,
+    columnGap: space.s8,
   },
 });

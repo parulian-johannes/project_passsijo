@@ -49,7 +49,8 @@ export default function AppHeader({
         <AppText
           variant={isStack ? 'sectionTitle' : 'headerTitle'}
           align={isStack ? 'left' : 'center'}
-          numberOfLines={1}
+          maxScale={1.25}
+          fit
         >
           {title}
         </AppText>

@@ -42,9 +42,11 @@ export default function Badge({ label, tone = 'neutral', icon, pill = false, acc
   return (
     <View style={[styles.badge, pill && styles.pill, { backgroundColor: bg }]} accessibilityLabel={accessibilityLabel}>
       {icon ? <Icon name={icon} size={14} color={fg} /> : null}
-      <AppText variant="caption" color={fg}>
-        {label}
-      </AppText>
+      <View style={styles.label}>
+        <AppText variant="caption" color={fg}>
+          {label}
+        </AppText>
+      </View>
     </View>
   );
 }
@@ -52,12 +54,17 @@ export default function Badge({ label, tone = 'neutral', icon, pill = false, acc
 const styles = StyleSheet.create({
   badge: {
     alignSelf: 'flex-start',
+    maxWidth: '100%',
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.s4,
     paddingVertical: space.s4,
     paddingHorizontal: space.s8,
     borderRadius: radius.badge,
+  },
+  /** Label panjang (mis. nama sponsor) membungkus, tidak keluar dari kartu. */
+  label: {
+    flexShrink: 1,
   },
   pill: {
     paddingHorizontal: space.s12,

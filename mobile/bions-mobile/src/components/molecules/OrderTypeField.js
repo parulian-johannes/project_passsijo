@@ -54,6 +54,7 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
+    paddingHorizontal: space.s8,
   },
   flex: {
     flex: 1,
