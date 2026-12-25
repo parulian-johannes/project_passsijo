@@ -20,13 +20,13 @@ import { testConfig } from './testConfig.js';
 
 export const DEMO_PASSWORD = 'correct-horse-battery-staple';
 
-export async function buildTestApp({ configOverrides = {}, now = '2026-12-02T03:00:10.000Z', ready = true, logger = createSilentLogger() } = {}) {
+export async function buildTestApp({ configOverrides = {}, now = '2026-12-02T03:00:10.000Z', ready = true, logger = createSilentLogger(), fetchImpl } = {}) {
   const config = testConfig(configOverrides);
   const clock = createFixedClock(now);
   const store = createStore();
   const db = createFakeDb(store);
   const mailer = createFakeMailer();
-  const services = createServices({ config, db, clock, logger, repositories: createFakeRepositories(store), mailer });
+  const services = createServices({ config, db, clock, logger, repositories: createFakeRepositories(store), mailer, fetchImpl });
 
   // Give every demo user the same password (like scripts/seed-dev.js does).
   const hash = await services.passwords.hash(DEMO_PASSWORD);
